@@ -207,7 +207,7 @@ section .item:last-child{margin-bottom:12px}
 .wkban{display:flex;width:100%;align-items:center;justify-content:space-between;background:var(--acc);color:#fff;border-radius:12px;min-height:52px;padding:0 16px;margin:0 0 16px;font-weight:600;text-align:left}.wkban[hidden]{display:none}
 
 .szr{display:flex;align-items:center;gap:10px}.szr input{flex:1}.szr button{flex:0 0 56px;min-height:40px;padding:0;font-size:.94rem}
-.pickb{width:100%;margin:2px 0 10px;display:flex;align-items:center;justify-content:center;gap:6px}
+.pickb{width:100%;margin:2px 0 12px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;background:var(--acc);color:#fff;font-size:1rem}.pickb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.pickb small{opacity:.85;font-weight:500}
 .pkh{display:flex;align-items:center;justify-content:space-between;min-height:36px}.pkh b{font-size:1.06rem}
 #pick .x{position:static;width:30px;min-height:30px;height:30px;border-radius:50%;background:var(--field);color:var(--sub);font-size:.8rem;padding:0}
 .closet.pk{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-bottom:76px}
@@ -270,8 +270,8 @@ section .item:last-child{margin-bottom:12px}
 
 <section class="mk">
 <h2>2. 오늘 입은 것 <small>이름 · 산 곳 · 가격</small></h2>
+<button id="pickOpen" class="pickb"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 8.2a2.6 2.6 0 1 1 2.6-2.6c0 1.5-2.6 2-2.6 3.8L3.8 17a1.6 1.6 0 0 0 1 2.9h18.4a1.6 1.6 0 0 0 1-2.9L14 9.4"/></svg><span>옷장에서 고르기</span><small id="pickCnt"></small></button><p class="note" id="matchMsg" hidden></p>
 <div id="items"></div>
-<button id="pickOpen" class="pickb">옷장에서 고르기</button><p class="note" id="matchMsg" hidden></p>
 <div class="row"><button id="add">+ 아이템 추가</button><button id="last">지난번 목록 불러오기</button></div>
 <datalist id="dlBrand"></datalist><datalist id="dlName"></datalist><datalist id="dlStore"></datalist><datalist id="dlColor"><option value="블랙"><option value="화이트"><option value="그레이"><option value="차콜"><option value="네이비"><option value="베이지"><option value="카키"><option value="올리브"><option value="브라운"><option value="카멜"><option value="크림"><option value="아이보리"><option value="인디고"><option value="연청"><option value="중청"><option value="진청"><option value="스카이블루"><option value="버건디"><option value="머스타드"><option value="그린"><option value="레드"><option value="핑크"><option value="라벤더"><option value="오렌지"><option value="옐로우"><option value="스트라이프"><option value="체크"></datalist>
 </section>
@@ -1108,10 +1108,11 @@ let pkCf='all';
 function renderPick(){const q=$('pickQ').value.trim().toLowerCase();const own=closet.filter(c=>!c.wish&&!c.unnamed&&c.name);
  const cats=['all',...Object.keys(CATS).filter(k=>own.some(c=>c.cat===k))];$('pickCf').innerHTML=cats.map(k=>`<button data-v="${k}" class="${k===pkCf?'on':''}">${k==='all'?'전체':esc(CATS[k])}</button>`).join('');
  const L=own.filter(c=>(pkCf==='all'||c.cat===pkCf)&&(!q||[c.brand,c.name,c.store].join(' ').toLowerCase().includes(q))).sort((a,b)=>String(b.last).localeCompare(String(a.last)));
- $('pickG').innerHTML=L.map(c=>pickCard(c)).join('')||'<div class="empt" style="grid-column:1/-1"><b>옷장에 이름 붙은 옷이 없어요</b>영상을 만들면 입은 옷이 여기에 모여요.</div>';
+ $('pickG').innerHTML=L.map(c=>pickCard(c)).join('')||(own.length?'<div class="empt" style="grid-column:1/-1"><b>찾는 옷이 없어요</b>검색어나 종류를 바꿔 보세요.</div>':'<div class="empt" style="grid-column:1/-1"><b>옷장이 비어 있어요</b>영상을 만들면 입은 옷이 여기에 모여요.<br>다른 앱(클로드 앱·웹앱)에서 쓰던 옷장은 그쪽 기록 탭의 "백업 파일 저장" → 여기 기록 탭의 "백업 불러오기"로 옮겨 와요.</div>');
  const sug=(vidMatch||[]).map(m=>`<div class="sug"><div class="k">영상 속 ${PNAME[m.p]} 닮은 옷</div><div class="sugr"><div class="cc" style="flex:0 0 96px;box-shadow:none"><img class="im" alt="" src="${esc(m.url)}"><div class="b"><div class="s">영상</div></div></div>${m.best.filter(x=>x.s>=.3).map(x=>pickCard(x.c,`<span class="pct">${Math.round(x.s*100)}% 비슷</span>`)).join('')}</div></div>`).join('');
  $('pickSug').innerHTML=sug||(loaded&&own.some(c=>c.img)?`<button id="pickVid" style="width:100%;margin-top:6px">${matchRun?'<span class="spin"></span>영상 속 옷 찾는 중…':'영상 속 옷과 닮은 옷 찾기'}</button>`:'');
  $('pickAdd').disabled=!pickSel.size;$('pickAdd').textContent=pickSel.size?`${pickSel.size}벌 넣기`:'골라 주세요'}
+function pickCount(){try{const n=closet.filter(c=>!c.wish&&!c.unnamed&&c.name).length;$('pickCnt').textContent=n?`· ${n}벌`:''}catch(e){}}
 $('pickOpen').onclick=()=>{hap();pickSel=new Set();$('pickQ').value='';renderPick();openSheet($('pick'))};
 $('pickX').onclick=()=>closeSheet($('pick'));$('pick').addEventListener('click',async e=>{if(e.target===$('pick')){closeSheet($('pick'));return}
  const cf2=e.target.closest('#pickCf button');if(cf2){pkCf=cf2.dataset.v;hap();renderPick();return}
@@ -1275,7 +1276,7 @@ const closetAct=async e=>{const b=e.target.closest('button');if(!b||!db)return;i
  if(b.dataset.cdel){if(!await ask('이 옷을 옷장에서 삭제할까요? 입은 기록도 함께 지워져요.','옷장에서 삭제'))return;closeSheet($('cDet'));try{await db.collection('closet').doc(b.dataset.cdel).delete();toast('삭제했어요')}catch(err){$('closetMsg').textContent='삭제에 실패했어요.'}}};
 $('closet').addEventListener('click',closetAct);$('cDetB').addEventListener('click',closetAct);
 (async()=>{for(let i=0;i<100&&!db;i++)await new Promise(r=>setTimeout(r,100));if(!db)return;
- db.collection('closet').limit(1000).onSnapshot(snap=>{closet=snap.docs.map(d=>({...d.data(),id:d.id}));renderCloset();try{fillLists()}catch(e){}if(closet.length&&$('closetMsg').textContent.startsWith('영상을 만들면 아이템'))$('closetMsg').textContent='';renderTips();if(!$('cDet').hidden&&curDet){const sc=$('cDet').querySelector('.sheet').scrollTop;openDetail(curDet);$('cDet').querySelector('.sheet').scrollTop=sc}},err=>{$('closetMsg').textContent='옷장을 불러올 수 없어요.'})})();
+ db.collection('closet').limit(1000).onSnapshot(snap=>{closet=snap.docs.map(d=>({...d.data(),id:d.id}));renderCloset();try{pickCount()}catch(e){}try{fillLists()}catch(e){}if(closet.length&&$('closetMsg').textContent.startsWith('영상을 만들면 아이템'))$('closetMsg').textContent='';renderTips();if(!$('cDet').hidden&&curDet){const sc=$('cDet').querySelector('.sheet').scrollTop;openDetail(curDet);$('cDet').querySelector('.sheet').scrollTop=sc}},err=>{$('closetMsg').textContent='옷장을 불러올 수 없어요.'})})();
 $('ig').onclick=async()=>{if(!blob)return;const t=$('cap').value;let copied=false;try{await navigator.clipboard.writeText(t);copied=true}catch(e){}
  if(!dl){$('saveMsg').textContent='여기서는 공유가 안 돼요. Claude 앱이나 claude.ai에서 이 페이지를 열어 주세요.';return}
  try{await dl.save({filename:`OOTD_${today().dot.replace(/\./g,'')}.${ext}`,data:blob});$('saveMsg').textContent=(copied?'캡션을 복사했어요. ':'')+'공유 창에서 Instagram을 고르고(안 보이면 "비디오 저장" 후 인스타에서 릴스로 올리기) 캡션 칸에 붙여넣기 하세요.'}
