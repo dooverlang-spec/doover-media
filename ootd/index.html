@@ -217,6 +217,13 @@ section .item:last-child{margin-bottom:12px}
 .sug{background:var(--card);border-radius:12px;padding:10px 12px;margin:8px 0}.sug .k{font-size:.8rem;color:var(--acc);font-weight:600;margin-bottom:6px}.sugr{display:flex;gap:8px;overflow-x:auto}.sugr .cc{flex:0 0 96px}
 .sug .pct{display:block;font-size:.66rem;color:var(--green);font-weight:600}
 .item.auto{position:relative}.item.auto::before{content:"자동";position:absolute;left:-2px;top:-8px;font-size:.62rem;font-weight:700;color:#fff;background:var(--acc);border-radius:6px;padding:1px 5px;z-index:1}
+
+#hud{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(0,0,0,.18);animation:fadeIn .2s}#hud[hidden]{display:none}
+.hudc{width:min(76vw,280px);background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);border-radius:16px;padding:22px 18px 18px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.hudc b{display:block;font-size:1.06rem;margin-top:12px}.hudc span#hudS{display:block;font-size:.8rem;color:var(--sub);margin-top:4px;min-height:1em}
+.hsp{display:inline-block;width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:rot .8s linear infinite}
+.hsp.done{animation:none;border-color:var(--green);position:relative}.hsp.done::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:var(--green);font-weight:700}
+.hbar{height:4px;border-radius:2px;background:var(--field);margin-top:12px;overflow:hidden}.hbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(prefers-contrast:more){:root{--sub:light-dark(#3a3a3c,#d1d1d6);--line:light-dark(rgba(60,60,67,.5),rgba(255,255,255,.4))}}
 </style>
@@ -354,6 +361,7 @@ section .item:last-child{margin-bottom:12px}
 <nav id="tabs" role="tablist"><button data-tab="make" class="on" role="tab"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3.5" y="7" width="15" height="14" rx="3"/><path d="M18.5 12l6-3.5v11l-6-3.5"/></svg>만들기</button><button data-tab="closet" role="tab"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 8.2a2.6 2.6 0 1 1 2.6-2.6c0 1.5-2.6 2-2.6 3.8L3.8 17a1.6 1.6 0 0 0 1 2.9h18.4a1.6 1.6 0 0 0 1-2.9L14 9.4"/></svg>옷장</button><button data-tab="log" role="tab"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="4" y="6" width="20" height="18" rx="3"/><path d="M4 11.5h20M9.5 3.5v4.5M18.5 3.5v4.5"/><circle cx="10" cy="16.5" r=".6"/><circle cx="14" cy="16.5" r=".6"/><circle cx="18" cy="16.5" r=".6"/></svg>코디 기록</button></nav>
 <label id="hap" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
 <div id="pick" class="sheetbg" hidden role="dialog" aria-modal="true"><div class="sheet"><div class="grab"></div><div class="pkh"><b>옷장에서 고르기</b><button id="pickX" class="x" aria-label="닫기">✕</button></div><div id="pickSug"></div><div class="srch" style="margin-top:6px"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><input id="pickQ" type="search" placeholder="브랜드, 이름 검색" aria-label="옷장 검색"></div><div class="chips" id="pickCf"></div><div id="pickG" class="closet pk"></div><div class="pkbar"><button class="main" id="pickAdd" disabled>골라 주세요</button></div></div></div>
+<div id="hud" hidden role="status" aria-live="polite"><div class="hudc"><span class="hsp"></span><b id="hudT">영상 가져오는 중…</b><span id="hudS"></span><div class="hbar"><i id="hudP"></i></div></div></div>
 <div id="ask" class="sheetbg" hidden><div class="sheet"><div class="act"><p id="askT"></p><button id="askOk" class="dz"></button></div><div class="act cn"><button id="askNo">취소</button></div></div></div>
 
 
@@ -728,17 +736,28 @@ $('items').addEventListener('input',()=>{capEdited=false});
 const once=(el,ev)=>new Promise(r=>el.addEventListener(ev,r,{once:true}));
 const say=(t,err)=>{$('msg').textContent=t;$('msg').classList.toggle('err',!!err)};
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
-$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;draftOff=false;let dr=null;try{dr=JSON.parse(localStorage.getItem('ootd.draft')||'null')}catch(_){}
+
+// ---- in-app loading for picking a video: shows on the main screen as soon as the photo picker hands the video over ----
+let hudT0=0,hudTm=null,picking=false;
+function hud(t,sub,p){$('hud').hidden=false;document.querySelector('#hud .hsp').classList.toggle('done',p===100);$('hudT').textContent=t;$('hudS').textContent=sub||'';$('hudP').style.width=(p==null?0:Math.max(0,Math.min(100,p)))+'%';$('hudP').parentNode.style.visibility=p==null?'hidden':'visible';clearTimeout(hudTm);hudTm=setTimeout(hudOff,30000)}
+function hudOff(){$('hud').hidden=true;clearTimeout(hudTm);picking=false}
+$('file').addEventListener('click',()=>{picking=true;hudT0=Date.now();hud('사진첩에서 영상 가져오는 중…','사진첩이 영상을 넘겨주면 바로 열어요',null)});
+$('file').addEventListener('cancel',()=>hudOff());
+const backFromPicker=()=>{if(!picking)return;setTimeout(()=>{if(picking&&!$('file').files.length)hudOff()},1800)};
+addEventListener('focus',backFromPicker);document.addEventListener('visibilitychange',()=>{if(!document.hidden)backFromPicker()});
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f){hudOff();return}picking=false;setTimeout(()=>{try{e.target.value=''}catch(_){}},0);hud('영상 여는 중…',`${f.size>=1e9?(f.size/1e9).toFixed(1)+'GB':Math.max(1,Math.round(f.size/1e6))+'MB'} 영상`,15);draftOff=false;let dr=null;try{dr=JSON.parse(localStorage.getItem('ootd.draft')||'null')}catch(_){}
  loadVideo(f,dr&&dr.sig===(f.name||'')+'|'+f.size?dr:null)});
 async function loadVideo(f,dr){anaToken++;try{vidMatch=null;$('matchMsg').hidden=true}catch(e){}analyzing=false;anaDone=false;samples=dr&&dr.anaV===3&&dr.samples||[];kf=dr&&dr.kf||[];hideSeg=dr&&Array.isArray(dr.hide)?dr.hide:[];hideA=null;trackPts=[];$('kfClr').hidden=!kf.length;if(!dr)readMeta(f);loaded=false;$('fname').textContent=f.name||'이어서 편집 중인 영상';curSig=(f.name||'')+'|'+f.size;curFile=f;badge(null);
- say('영상 여는 중…');v.src=URL.createObjectURL(f);v.muted=true;try{v.load()}catch(_){}
+ say('영상 여는 중…');if(!$('hud').hidden)hud('영상 여는 중…',$('hudS').textContent,30);v.src=URL.createObjectURL(f);v.muted=true;try{v.load()}catch(_){}
  const ok=await withTimeout(new Promise((res,rej)=>{if(v.readyState>=1)return res();v.addEventListener('loadedmetadata',res,{once:true});v.addEventListener('error',rej,{once:true})}),15000).then(()=>1,()=>0);
- if(!ok||!v.videoWidth){say('이 영상을 열 수 없어요. 다른 영상으로 해 주세요.',1);return}
+ if(!ok||!v.videoWidth){hudOff();say('이 영상을 열 수 없어요. 다른 영상으로 해 주세요.',1);return}
+ if(!$('hud').hidden)hud('첫 화면 준비 중…',`${Math.round(v.duration)}초 영상`,70);
  for(const id of['t0','t1','seek'])$(id).max=v.duration;$('t0').value=dr&&dr.t0!=null?dr.t0:0;$('t1').value=dr&&dr.t1!=null?dr.t1:v.duration;$('seek').value=0;showTrim();loaded=true;$('empty').hidden=true;
  if(dr&&samples.length){rebuild();anaDone=trackPts.length>0;$('faceMsg').textContent='저장된 얼굴 분석을 불러왔어요.'}
  $('pv').disabled=false;$('fsOpen').disabled=false;say(`${Math.round(v.duration)}초 영상 · 만드는 데 약 ${Math.round(v.duration)}초 걸려요. 화면을 켜 두세요.`);
  // iPhone loads no picture until the video has played once: play muted for a moment to get the first frame
  try{await withTimeout(v.play(),3000)}catch(_){}try{v.pause()}catch(_){}
+ if(!$('hud').hidden){hud('준비 끝!','이제 얼굴 분석을 시작해요',100);setTimeout(hudOff,450)}
  v.currentTime=dr&&dr.t0?dr.t0:0.05;await withTimeout(once(v,'seeked'),3000).catch(()=>{});refresh();facePreview()}
 const fmt=t=>{t=Math.max(0,t||0);const m=Math.floor(t/60);return m+':'+(t%60).toFixed(1).padStart(4,'0')};
 const T0=()=>+$('t0').value||0,T1=()=>+$('t1').value||v.duration;
