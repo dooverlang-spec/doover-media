@@ -197,6 +197,14 @@ section .item:last-child{margin-bottom:12px}
 
 .vcard .vrow{margin:0}.vcard .vrow select{flex:0 0 58px;width:58px}.vcard .vrow input{font-size:1rem;font-weight:600}
 #closetSec .vcard{margin-top:4px}.vcard .s{font-size:.72rem;margin-top:4px}
+
+.wk{scroll-margin-top:calc(var(--navh) + env(safe-area-inset-top) + 8px);background:var(--card);border-radius:12px;padding:14px 16px;margin-bottom:16px}.wkh{display:flex;justify-content:space-between;align-items:baseline}.wkh b{font-size:1.06rem}.wk .s{font-size:.8rem;color:var(--sub)}
+.wkpick{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}.wkpick::-webkit-scrollbar{display:none}
+.wkpick button{flex:0 0 74px;padding:0;min-height:0;background:var(--field);border-radius:10px;overflow:hidden;position:relative;color:var(--ink);font-weight:500;font-size:.72rem;opacity:.45}
+.wkpick button.on{opacity:1;box-shadow:inset 0 0 0 2px var(--acc)}
+.wkpick img,.wkpick .ph0{display:block;width:74px;height:131px;object-fit:cover;background:#222}.wkpick .ph0{display:grid;place-items:center;color:#aaa;font-size:.72rem;padding:4px;text-align:center}
+.wkpick span{display:block;padding:3px 0 4px}.wkpick button.on::after{content:"✓";position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:var(--acc);color:#fff;font-size:.72rem;line-height:20px;text-align:center}
+.wkban{display:flex;width:100%;align-items:center;justify-content:space-between;background:var(--acc);color:#fff;border-radius:12px;min-height:52px;padding:0 16px;margin:0 0 16px;font-weight:600;text-align:left}.wkban[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(prefers-contrast:more){:root{--sub:light-dark(#3a3a3c,#d1d1d6);--line:light-dark(rgba(60,60,67,.5),rgba(255,255,255,.4))}}
 </style>
@@ -219,6 +227,7 @@ section .item:last-child{margin-bottom:12px}
 <input type="range" id="seek" min="0" max="1" step="0.01" value="0" hidden><input type="range" id="t0" min="0" max="1" step="0.1" value="0" hidden><input type="range" id="t1" min="0" max="1" step="0.1" value="1" hidden>
 </div>
 
+<button id="wkBan" class="wkban mk" hidden></button>
 <section id="tipSec" class="mk">
 <h2>오늘의 추천 <small id="tipWx"></small></h2>
 <div class="tip"><div class="k">오늘의 색조합</div><div id="tipColor"></div></div>
@@ -296,6 +305,13 @@ section .item:last-child{margin-bottom:12px}
 
 <section id="logSec" data-tab="log">
 <h2>내 코디 기록 <small>영상을 만들면 자동 저장</small></h2>
+<div class="wk" id="wkSec"><div class="wkh"><b>일주일 코디 릴스</b><span id="wkCnt" class="s"></span></div>
+<p class="s" style="margin:2px 0 8px">하루 한 장씩 모아 요일·날씨를 넣은 릴스를 만들어요. 넣을 날을 눌러서 고르세요 (최대 10개).</p>
+<div class="wkpick" id="wkPick"></div>
+<button class="main" id="wkGo" style="margin-top:10px">일주일 코디 릴스 만들기</button>
+<div class="bar" id="wkBar" hidden><i id="wkProg"></i></div><p class="note" id="wkMsg"></p>
+<div id="wkRes" hidden><video class="out" id="wkOut" controls playsinline></video><button class="main" id="wkIg">인스타에 올리기</button><button id="wkSave" style="margin-top:8px;width:100%">폰에 저장하기</button><div class="lab">캡션</div><textarea id="wkCap" style="min-height:150px"></textarea></div>
+</div>
 <div class="seg wrap" id="tf"><button data-v="all" class="on">전체</button><button data-v="m">영하</button><button data-v="0">0~10°</button><button data-v="10">10~20°</button><button data-v="20">20°+</button></div>
 <div class="row" style="margin-top:6px"><select id="skyF"><option value="">날씨 전체</option><option>맑음</option><option>구름 조금</option><option>흐림</option><option>비</option><option>눈</option><option>바람</option></select><input id="qF" placeholder="아이템·매장 검색"></div>
 <div class="row" style="margin-top:6px"><button id="saveOnly">영상 없이 오늘 코디만 저장</button></div>
@@ -738,7 +754,7 @@ async function exportOffline(t0,t1,keep){
  say('만드는 중… 화면을 켜 두세요. 프레임마다 그려서 부드럽게 만들어요.');
  for(let i=0;i<n;i++){if(err)throw err;
   const t=Math.min(t0+i/fps+0.001,v.duration-0.01);v.currentTime=t;await withTimeout(once(v,'seeked'),4000).catch(()=>{});
-  drawFrame();const fr=new VideoFrame(cv,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(fr,{keyFrame:i%60===0});fr.close();
+  drawFrame();if(i===(n>>1))midShot=shotOf(cv);const fr=new VideoFrame(cv,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(fr,{keyFrame:i%60===0});fr.close();
   while(enc.encodeQueueSize>3)await new Promise(r=>setTimeout(r,4));
   if(i%3===0){const p=(i+1)/n*(acfg?95:100);$('prog').style.width=p+'%';badge(p,'영상 만드는 중')}}
  await enc.flush();enc.close();window.__lastMiss=fine&&fine.miss;fine=false;if(err)throw err;
@@ -749,7 +765,8 @@ async function exportOffline(t0,t1,keep){
    while(ae.encodeQueueSize>8)await new Promise(r=>setTimeout(r,2))}
   await ae.flush();ae.close();if(aerr)note='소리를 넣다 문제가 생겨 소리 없이 만들었어요.'}
  muxer.finalize();return{blob:new Blob([muxer.target.buffer],{type:'video/mp4'}),note}}
-$('go').onclick=async()=>{if(busy)return;if(pv)stopPv();if(!loaded){say('먼저 위 1번에서 영상을 골라 주세요. 고른 뒤 "영상 여는 중…"이 사라지면 눌러 주세요.',1);return}
+let midShot='';function shotOf(c){try{const t=document.createElement('canvas');t.width=540;t.height=960;t.getContext('2d').drawImage(c,0,0,540,960);return t.toDataURL('image/jpeg',.72)}catch(e){return ''}}
+$('go').onclick=async()=>{if(busy)return;midShot='';if(pv)stopPv();if(!loaded){say('먼저 위 1번에서 영상을 골라 주세요. 고른 뒤 "영상 여는 중…"이 사라지면 눌러 주세요.',1);return}
  const canOff=!!(window.VideoEncoder&&window.VideoFrame&&window.Mp4Muxer);
  if(!canOff&&(!window.MediaRecorder||!cv.captureStream)){say('이 브라우저는 영상 만들기를 지원하지 않아요. 사파리나 크롬에서 claude.ai로 열어 주세요.',1);return}
  const keep=$('audio').checked;
@@ -787,7 +804,7 @@ $('go').onclick=async()=>{if(busy)return;if(pv)stopPv();if(!loaded){say('먼저 
  const stopped=once(rec,'stop');
  say('준비 중…');v.currentTime=t0;await withTimeout(once(v,'seeked'),5000).catch(()=>{});drawFrame();
  let thumb='';try{const tc=document.createElement('canvas');tc.width=216;tc.height=384;tc.getContext('2d').drawImage(cv,0,0,216,384);thumb=tc.toDataURL('image/jpeg',.62)}catch(e){}
- rec.start();
+ if(!midShot)midShot=shotOf(cv);rec.start();
  await v.play();
  say('만드는 중… 화면을 끄지 마세요.');
  let last=-1,stall=0;
@@ -822,7 +839,7 @@ $('pv').onclick=async()=>{if(!loaded||busy)return;if(pv)return stopPv();
 let db=null,recs=[],tf='all';autoNo();try{refresh()}catch(e){}
 function record(thumb){const dt=vDate||new Date(),n=x=>{const m=String(x).match(/-?\d+(\.\d+)?/);return m?+m[0]:null};
  return{date:`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`,day:today().day,
-  title:$('title').value.trim()||'오늘의 OOTD',loc:$('loc').value.trim(),lo:n($('wLo').value),hi:n($('wHi').value),sky:$('wSky').value,cur:st.cur,items:items(),no:getNo(),thumb:thumb||'',created:Date.now()}}
+  title:$('title').value.trim()||'오늘의 OOTD',loc:$('loc').value.trim(),lo:n($('wLo').value),hi:n($('wHi').value),sky:$('wSky').value,cur:st.cur,items:items(),no:getNo(),thumb:thumb||'',shot:thumb?midShot:'',created:Date.now()}}
 async function saveRecord(thumb){if(!db){$('logMsg').textContent='코디 기록은 claude.ai나 Claude 앱에서 열었을 때만 저장돼요.';return}
  const r=record(thumb);if(!r.items.length&&r.lo==null&&r.hi==null)return;
  if(r.loc){st.lastLoc=r.loc;save()}
@@ -848,7 +865,7 @@ $('log').addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(!db){$('logMsg').textContent='코디 기록은 claude.ai나 Claude 앱에서 열었을 때만 보여요.';return}
  autoWeather();
  const tm=setTimeout(()=>{$('logMsg').textContent='기록을 아직 못 불러왔어요. 잠시 후 다시 열어 주세요.'},10000);
- db.collection('ootd').orderBy('created','desc').limit(1000).onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(tm);recs=snap.docs.map(d=>({id:d.id,...d.data()}));renderLog();autoNo();refresh()},
+ db.collection('ootd').orderBy('created','desc').limit(1000).onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(tm);recs=snap.docs.map(d=>({id:d.id,...d.data()}));renderLog();try{renderWeek()}catch(e){}autoNo();refresh()},
   err=>{clearTimeout(tm);$('logMsg').textContent='기록을 불러올 수 없어요.'})})();
 // today's weather, written each morning by a scheduled Claude task into weather/<YYYY-MM-DD>
 let wxUser=false;['wLo','wHi','wSky'].forEach(id=>$(id).addEventListener('input',()=>{wxUser=true}));
@@ -1012,6 +1029,69 @@ $('bkFile').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
 function setTab(t){document.body.dataset.tab=t;const T={make:'오늘의 OOTD',closet:'옷장',log:'코디 기록'}[t]||'';$('bigT').textContent=T;$('navT').textContent=T;for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.tab===t);document.querySelectorAll('section[data-tab]').forEach(x=>{x.style.display=x.dataset.tab===t?'':'none'});
  if(t!=='make'&&pv)stopPv();st.tab=t;save();window.scrollTo(0,0)}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hap();if(b.dataset.tab===document.body.dataset.tab){window.scrollTo({top:0,behavior:'smooth'});return}setTab(b.dataset.tab)});
+
+// ---- weekly reel: one frame per day -> 9:16 reel with day, weather, items; shared like the daily video ----
+const DOW=['일','월','화','수','목','금','토'],DOWE=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+let wkSel=null,wkBlob=null,wkN0=0;
+const recDate=r=>{const m=String(r.date||'').match(/^(\d{4})-(\d\d)-(\d\d)/);return m?new Date(+m[1],m[2]-1,+m[3]):new Date(r.created||Date.now())};
+const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
+function wkList(){const seen=new Set();return[...recs].sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.created||0)-(a.created||0)).filter(r=>{const k=r.date||r.id;if(seen.has(k))return false;seen.add(k);return true}).slice(0,21)}
+function renderWeek(){const L=wkList();if(!wkSel||!wkN0){const c=new Date();c.setDate(c.getDate()-6);const lim=`${c.getFullYear()}-${String(c.getMonth()+1).padStart(2,'0')}-${String(c.getDate()).padStart(2,'0')}`;
+  wkSel=new Set(L.filter(r=>String(r.date)>=lim).slice(0,7).map(r=>r.id));if(wkSel.size<2)wkSel=new Set(L.slice(0,7).map(r=>r.id))}
+ $('wkSec').hidden=!L.length;
+ $('wkPick').innerHTML=[...L].reverse().map(r=>{const d=recDate(r),im=r.shot||r.thumb;return`<button data-wk="${esc(r.id)}" class="${wkSel.has(r.id)?'on':''}" aria-pressed="${wkSel.has(r.id)}">${im&&String(im).startsWith('data:image/jpeg;base64,')?`<img alt="" src="${esc(im)}">`:`<div class="ph0">${esc((r.items||[]).map(i=>i.name).filter(Boolean).slice(0,3).join(', ')||'사진 없음')}</div>`}<span>${DOW[d.getDay()]} ${md(d)}</span></button>`}).join('');
+ const p=$('wkPick');p.scrollLeft=p.scrollWidth;$('wkCnt').textContent=`${wkSel.size}개 고름`;$('wkGo').disabled=wkSel.size<2||busy;
+ const last=st.lastWeekly||'',fresh=L.filter(r=>String(r.date)>last).length;const b=$('wkBan');b.hidden=fresh<7;b.innerHTML=`<span>일주일 코디 ${fresh}개가 모였어요! 릴스로 만들어 볼까요?</span><span>›</span>`}
+$('wkPick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wkN0=1;const id=b.dataset.wk;if(wkSel.has(id))wkSel.delete(id);else{if(wkSel.size>=10){toast('최대 10개까지 넣을 수 있어요');return}wkSel.add(id)}hap();renderWeek()});
+$('wkBan').onclick=()=>{hap();setTab('log');setTimeout(()=>$('wkSec').scrollIntoView({behavior:'smooth',block:'start'}),50)};
+function loadImg(src){return new Promise(res=>{if(!src||!String(src).startsWith('data:image/'))return res(null);const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src})}
+function wkCaption(days){const a=days[0].d,b=days[days.length-1].d;const lines=days.map(({r,d})=>{const w=[r.lo!=null&&r.hi!=null?`${r.lo}~${r.hi}°`:'',r.sky].filter(Boolean).join(' ');const it=(r.items||[]).map(i=>[i.brand,i.name].filter(Boolean).join(' ')).filter(Boolean).join(', ');return`${DOW[d.getDay()]} ${md(d)}${w?' · '+w:''}${it?'\n  '+it:''}`});
+ const nos=days.map(x=>x.r.no).filter(Boolean);return`이번 주 OOTD ${md(a)} – ${md(b)}${nos.length?` (#${Math.min(...nos)}–#${Math.max(...nos)})`:''}\n\n${lines.join('\n')}\n\n#일주일코디 #주간코디 #weeklyoutfit ${$('tags').value.trim()}`.trim()}
+function wkRR(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+function wkCover(x,im,X,Y,w,h,z){const s2=Math.max(w/im.width,h/im.height)*(z||1),dw=im.width*s2,dh=im.height*s2;x.drawImage(im,X+(w-dw)/2,Y+(h-dh)/2,dw,dh)}
+function wkCard(x,r,X,Y,w,h){x.fillStyle='#1c1c1e';x.fillRect(X,Y,w,h);x.fillStyle='#fff';x.textAlign='center';x.font=`700 ${Math.round(w*.09)}px ${FONT}`;const its=(r.items||[]).map(i=>[i.brand,i.name].filter(Boolean).join(' ')).filter(Boolean).slice(0,6);its.forEach((t,k)=>x.fillText(t,X+w/2,Y+h*.35+k*w*.13,w*.9));x.textAlign='left'}
+async function makeWeekly(){const L=wkList().filter(r=>wkSel.has(r.id)).sort((a,b)=>String(a.date).localeCompare(String(b.date)));if(L.length<2)return;
+ if(!(window.VideoEncoder&&window.VideoFrame&&window.Mp4Muxer)){$('wkMsg').textContent='이 브라우저는 릴스 만들기를 지원하지 않아요. 최신 사파리에서 열어 주세요.';return}
+ const days=[];for(const r of L)days.push({r,d:recDate(r),im:await loadImg(r.shot||r.thumb)});
+ const fps=30,IN=1.6,PER=1.9,XF=.3,OUT=3.0,dur=IN+PER*days.length+OUT,n=Math.round(dur*fps);let cfg=null;
+ for(const codec of['avc1.640028','avc1.4d0028','avc1.42e028']){const c={codec,width:W,height:H,bitrate:8e6,framerate:fps,avc:{format:'avc'}};try{const q=await VideoEncoder.isConfigSupported(c);if(q&&q.supported){cfg=c;break}}catch(e){}}
+ if(!cfg){$('wkMsg').textContent='이 폰에서는 영상을 만들 수 없어요.';return}
+ const c=document.createElement('canvas');c.width=W;c.height=H;let x=c.getContext('2d');
+ const a0=days[0].d,a1=days[days.length-1].d,nos=days.map(d=>d.r.no).filter(Boolean);
+ const intro=t=>{x.fillStyle='#111';x.fillRect(0,0,W,H);const k=Math.min(1,t/.5),e=1-Math.pow(1-k,3);x.globalAlpha=e;x.fillStyle='#fff';x.textAlign='center';
+   x.font=`800 120px ${FONT}`;x.fillText('이번 주',W/2,H*.42+(1-e)*40);x.fillText('OOTD',W/2,H*.42+140+(1-e)*40);x.fillStyle='#ff5a1f';x.font=`700 56px ${FONT}`;x.fillText(`${md(a0)} – ${md(a1)}`,W/2,H*.42+260);
+   if(nos.length){x.fillStyle='rgba(255,255,255,.7)';x.font=`600 42px ${FONT}`;x.fillText(`#${Math.min(...nos)} – #${Math.max(...nos)}`,W/2,H*.42+340)}x.textAlign='left';x.globalAlpha=1};
+ const day=(k,t)=>{const D=days[k],z=1+.06*(t/PER);x.fillStyle='#000';x.fillRect(0,0,W,H);if(D.im)wkCover(x,D.im,0,0,W,H,z);else wkCard(x,D.r,0,0,W,H);
+   const g=x.createLinearGradient(0,H*.7,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.7)');x.fillStyle=g;x.fillRect(0,H*.7,W,H*.3);
+   const e=Math.min(1,t/.35);x.globalAlpha=e;x.fillStyle='#fff';x.font=`800 110px ${FONT}`;x.fillText(DOWE[D.d.getDay()],64,H-250+(1-e)*30);
+   x.font=`600 52px ${FONT}`;const w=[D.r.lo!=null&&D.r.hi!=null?`${D.r.lo}~${D.r.hi}°C`:'',D.r.sky].filter(Boolean).join(' · ');x.fillText(`${DOW[D.d.getDay()]}요일 ${md(D.d)}${w?'  ·  '+w:''}`,68,H-170+(1-e)*30);
+   x.fillStyle='#ff5a1f';wkRR(x,64,H-120,(k+1)/days.length*(W-128),10,5);x.fill();x.fillStyle='rgba(255,255,255,.25)';wkRR(x,64+(k+1)/days.length*(W-128),H-120,(W-128)*(1-(k+1)/days.length),10,5);x.fill();x.globalAlpha=1};
+ const cols=days.length<=4?2:days.length<=6?3:4,rows=Math.ceil(days.length/cols),gap=18,tw=(W-80-gap*(cols-1))/cols,th=tw*16/9,gh=rows*(th+56)+(rows-1)*gap,gy=Math.max(330,(H-gh)/2+90);
+ const outro=t=>{x.fillStyle='#111';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.textAlign='center';x.font=`800 84px ${FONT}`;x.fillText('이번 주 OOTD',W/2,gy-110);x.fillStyle='#ff5a1f';x.font=`700 46px ${FONT}`;x.fillText(`${md(a0)} – ${md(a1)}`,W/2,gy-40);
+   days.forEach((D,k)=>{const e=Math.max(0,Math.min(1,(t-k*.08)/.35));if(!e)return;const r0=Math.floor(k/cols),cn=Math.min(cols,days.length-r0*cols),off=(W-(cn*tw+(cn-1)*gap))/2,X=off+(k%cols)*(tw+gap),Y=gy+r0*(th+56+gap);
+    x.globalAlpha=e;x.save();wkRR(x,X,Y+(1-e)*30,tw,th,18);x.clip();if(D.im)wkCover(x,D.im,X,Y+(1-e)*30,tw,th);else wkCard(x,D.r,X,Y+(1-e)*30,tw,th);x.restore();x.fillStyle='#fff';x.font=`600 34px ${FONT}`;x.fillText(`${DOW[D.d.getDay()]} ${md(D.d)}`,X+tw/2,Y+th+42);x.globalAlpha=1});x.textAlign='left'};
+ const draw=T=>{if(T<IN){intro(T);return}const u=T-IN;if(u<PER*days.length){const k=Math.min(days.length-1,Math.floor(u/PER));day(k,u-k*PER);return}outro(u-PER*days.length)};
+ const drawX=T=>{const u=T-IN;if(u>=0&&u<PER*days.length){const k=Math.floor(u/PER),t=u-k*PER;if(t<XF){if(k>0)day(k-1,PER+t);else intro(IN);x.save();x.globalAlpha=t/XF;x.drawImage(dayBuf(k,t),0,0);x.restore();return}}
+  if(u>=PER*days.length&&u<PER*days.length+XF){day(days.length-1,PER);x.save();x.globalAlpha=(u-PER*days.length)/XF;x.drawImage(outBuf(u-PER*days.length),0,0);x.restore();return}draw(T)};
+ const buf=document.createElement('canvas');buf.width=W;buf.height=H;const bx=buf.getContext('2d');
+ const dayBuf=(k,t)=>{const keep=x;bx.clearRect(0,0,W,H);swap(bx);day(k,t);swap(keep);return buf};const outBuf=t=>{const keep=x;swap(bx);outro(t);swap(keep);return buf};
+ function swap(nx){x=nx}
+ busy=true;wkBlob=null;$('wkRes').hidden=true;$('wkGo').disabled=true;$('wkBar').hidden=false;$('wkMsg').textContent='릴스 만드는 중… 화면을 켜 두세요.';
+ const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H,frameRate:fps},fastStart:'in-memory',firstTimestampBehavior:'offset'});
+ let err=null;const enc=new VideoEncoder({output:(ch,m)=>muxer.addVideoChunk(ch,m),error:e=>{err=e}});enc.configure(cfg);
+ try{for(let i=0;i<n;i++){if(err)throw err;drawX(i/fps);const fr=new VideoFrame(c,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(fr,{keyFrame:i%60===0});fr.close();
+   while(enc.encodeQueueSize>3)await new Promise(r=>setTimeout(r,4));if(i%6===0){$('wkProg').style.width=(i+1)/n*100+'%';await new Promise(r=>setTimeout(r,0))}}
+  await enc.flush();enc.close();muxer.finalize();wkBlob=new Blob([muxer.target.buffer],{type:'video/mp4'});
+  $('wkOut').src=URL.createObjectURL(wkBlob);$('wkCap').value=wkCaption(days);$('wkRes').hidden=false;$('wkProg').style.width='100%';
+  $('wkMsg').textContent=`완성! ${days.length}일 · ${Math.round(dur)}초 · ${(wkBlob.size/1e6).toFixed(1)}MB · 소리는 인스타에서 음악을 넣어 주세요.`+(days.some(d=>!d.r.shot)?' (예전 기록은 사진이 작아서 조금 흐릴 수 있어요)':'');
+  st.lastWeekly=String(days[days.length-1].r.date||'');save();renderWeek();setTimeout(()=>$('wkRes').scrollIntoView({behavior:'smooth',block:'center'}),100)}
+ catch(e){console.error(e);$('wkMsg').textContent='릴스를 만들다 문제가 생겼어요. 다시 눌러 주세요.'}finally{busy=false;$('wkGo').disabled=wkSel.size<2}}
+$('wkGo').onclick=()=>{if(!busy)makeWeekly()};
+const wkName=()=>`OOTD_week_${today().dot.replace(/\./g,'')}.mp4`;
+$('wkIg').onclick=async()=>{if(!wkBlob)return;let copied=false;try{await navigator.clipboard.writeText($('wkCap').value);copied=true}catch(e){}
+ if(!dl){$('wkMsg').textContent='여기서는 공유가 안 돼요.';return}try{await dl.save({filename:wkName(),data:wkBlob});$('wkMsg').textContent=(copied?'캡션을 복사했어요. ':'')+'공유 창에서 Instagram을 고르고(안 보이면 "비디오 저장" 후 인스타에서 릴스로 올리기) 캡션 칸에 붙여넣기 하세요.'}
+ catch(e){$('wkMsg').textContent=e&&e.code==='declined'?'취소했어요.':'공유 창을 열지 못했어요. "폰에 저장하기"를 눌러 주세요.'}};
+$('wkSave').onclick=async()=>{if(!wkBlob||!dl)return;try{await dl.save({filename:wkName(),data:wkBlob});toast('저장 창을 열었어요')}catch(e){}};
 
 // ---- iOS feel: haptic tick (Safari 18 switch trick), action sheet, sheets with swipe-down, nav bar, shrinking preview ----
 function hap(){try{$('hap').click()}catch(e){}try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
