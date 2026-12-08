@@ -237,6 +237,12 @@ section .item:last-child{margin-bottom:12px}
 .rouban .row{margin-top:6px}.rouban label.ck{margin:6px 0 0}
 #rRes .row{margin-top:8px}
 </style>
+<style>
+.fpick{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;scroll-snap-type:x proximity}.fpick::-webkit-scrollbar{display:none}
+.fpick button{flex:0 0 auto;width:128px;min-height:92px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;padding:12px;background:var(--field);color:var(--ink);border:2px solid transparent;border-radius:12px;text-align:left;scroll-snap-align:start}
+.fpick button.on{border-color:var(--acc);background:light-dark(#fff,#2c2c2e)}
+.fpick .fs{font-size:1.25rem;line-height:1.15;font-weight:700;letter-spacing:-.01em}.fpick small{font-size:.72rem;color:var(--sub);font-weight:500}
+</style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="OOTD"><meta name="theme-color" content="#ff5a1f"></head>
 <body>
 <header id="nav"><b id="navT">오늘의 OOTD</b><button id="newDraft" class="navbtn mk">초기화</button></header>
@@ -295,6 +301,7 @@ section .item:last-child{margin-bottom:12px}
 <h2>3. 모양</h2>
 <div class="lab">제목</div><input id="title" value="오늘의 OOTD">
 <div class="lab">번호 (영상 만들 때마다 1씩 자동으로 올라가요)</div><div style="display:flex;align-items:center;gap:10px"><label class="ck" style="margin:0"><input type="checkbox" id="showNo" checked>번호 넣기</label><b style="font-size:20px">#</b><input id="epNo" type="number" inputmode="numeric" min="1" style="width:110px"></div>
+<div class="lab">글씨체 <small>영상 글씨·룰렛에 들어가요</small></div><div class="fpick" id="fontPick"></div>
 <div class="lab">글자 스타일</div>
 <div class="seg" id="style"><button data-v="shadow" class="on">흰 글씨</button><button data-v="tag">태그 카드</button></div>
 <div class="lab">목록 위치</div>
@@ -388,7 +395,12 @@ section .item:last-child{margin-bottom:12px}
 {
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),v=$('src');
-const W=1080,H=1920,FONT='Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+const W=1080,H=1920,FBASE='Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';let FONT=FBASE;
+// fonts for the video text, shipped with the page (common Hangul subset), loaded as binary so every viewer serves them
+const FONTS=[{id:'sys',name:'기본 고딕',fam:null},{id:'plex',name:'플렉스 산스',fam:'OOTD Plex',files:[[500,'plex-5'],[700,'plex-7']]},{id:'myeongjo',name:'나눔명조',fam:'OOTD Myeongjo',files:[[400,'myeongjo-4'],[800,'myeongjo-8']]},{id:'gowun',name:'고운바탕',fam:'OOTD Gowun',files:[[400,'gowun-4'],[700,'gowun-7']]},{id:'hahmlet',name:'함렛',fam:'OOTD Hahmlet',files:[[400,'hahmlet-4'],[700,'hahmlet-7']]}];
+const fLoaded={};
+function loadFont(f){if(!f||!f.fam)return Promise.resolve();if(fLoaded[f.id])return fLoaded[f.id];fLoaded[f.id]=(async()=>{for(const[w,file]of f.files){const buf=await(await fetch(new URL('fonts/'+file+'.wasm',location.href))).arrayBuffer();const ff=new FontFace(f.fam,buf,{weight:String(w)});await ff.load();document.fonts.add(ff)}})().catch(e=>{console.warn(e);delete fLoaded[f.id]});return fLoaded[f.id]}
+const cormLoad=(async()=>{try{const buf=await(await fetch(new URL('fonts/corm-i.wasm',location.href))).arrayBuffer();const ff=new FontFace('OOTD Corm',buf,{style:'italic',weight:'500'});await ff.load();document.fonts.add(ff)}catch(e){}})();
 const KEY='ootd.v1';
 let st={style:'shadow',side:'left',cur:'₩',face:'auto',cover:'blur',stk:'😊',mx:.5,my:.15,fs:1,hist:[],last:[]};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
@@ -1356,7 +1368,7 @@ function rouPlan(R){const k=[R.seed,R.mode,(R.cols||[]).join(),R.item&&R.item.na
  const item=R.mode==='item',names=item?[R.item.name]:R.cols,pool=item?(R.pool&&R.pool.length>1?R.pool:[...ITEMS.mild,R.item.name]):Object.keys(PAL);
  const reels=names.map((tg,i)=>{const L=(item?26:15)+i*5,list=[];for(let j=0;j<L-1;j++){let x,g=0;do x=pool[Math.floor(rnd()*pool.length)];while(g++<20&&(x===list[j-1]||(j===L-2&&x===tg)));list.push(x)}list.push(tg);return{list,stop:item?2.1:1.1+0.5*i}});
  const p={reels,end:reels[reels.length-1].stop};rouPlans.set(k,p);return p}
-const SERIF='ui-serif,"New York","Iowan Old Style",Georgia,"Times New Roman",serif',PAPER='#F1EEE8',INK='#151515';
+const SERIF='"OOTD Corm",ui-serif,"New York","Iowan Old Style",Georgia,"Times New Roman",serif',PAPER='#F1EEE8',INK='#151515';
 const HOLD=1.15,EXIT=0.75;
 function introDur(R){return rouPlan(R).end+HOLD+EXIT}
 const eIO=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
@@ -1435,6 +1447,10 @@ function rouSpin(){if(rSpin)return;const R=rouPick(st.rMode,st.rN);rSpin=true;$(
  requestAnimationFrame(f)}
 $('rGo').onclick=rouSpin;$('rAgain').onclick=rouSpin;$('rUse').onclick=()=>setTab('make');
 if(st.rou&&st.rou.seed)$('rGo').textContent='룰렛 다시 돌리기';
+function renderFontPick(){$('fontPick').innerHTML=FONTS.map(f=>`<button data-v="${f.id}" class="${(st.font||'sys')===f.id?'on':''}"><span class="fs" style="font-family:${f.fam?`'${f.fam}',`:''}${FBASE.replace(/"/g,"'")}">오늘의 OOTD</span><small>${esc(f.name)}</small></button>`).join('')}
+async function setFont(id,quiet){const f=FONTS.find(x=>x.id===id)||FONTS[0];st.font=f.id;save();renderFontPick();await loadFont(f);await cormLoad;FONT=f.fam?`"${f.fam}",${FBASE}`:FBASE;refresh();try{rouIdle()}catch(e){}}
+$('fontPick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hap();setFont(b.dataset.v)});
+renderFontPick();setFont(st.font||'sys',true);setTimeout(()=>FONTS.forEach(f=>loadFont(f)),2500);
 window.__rouReady=true;rouIdle();rouBanner();refresh();
 
 $('copy').onclick=async()=>{const t=$('cap').value;try{await navigator.clipboard.writeText(t);$('copyMsg').textContent='복사했어요. 인스타 캡션에 붙여넣기 하세요.'}
