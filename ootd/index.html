@@ -243,6 +243,11 @@ section .item:last-child{margin-bottom:12px}
 .fpick button.on{border-color:var(--acc);background:light-dark(#fff,#2c2c2e)}
 .fpick .fs{font-size:1.25rem;line-height:1.15;font-weight:900;letter-spacing:-.01em}.fpick small{font-size:.72rem;color:var(--sub);font-weight:500}
 </style>
+<style>
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.mgrid button{aspect-ratio:1;min-height:0;padding:0;border-radius:10px;border:1px solid rgba(0,0,0,.12);position:relative}
+.mgrid button.on{outline:3px solid var(--acc);outline-offset:1px}.mgrid button b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:900}
+.mpick{flex:1;display:flex;align-items:center;gap:8px;background:var(--field);border-radius:10px;padding:0 10px;min-height:44px;font-weight:600;font-size:.9rem}.mpick input{width:34px;height:34px;border:0;padding:0;background:none}
+</style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="OOTD"><meta name="theme-color" content="#ff5a1f"></head>
 <body>
 <header id="nav"><b id="navT">오늘의 OOTD</b><button id="newDraft" class="navbtn mk">초기화</button></header>
@@ -265,7 +270,8 @@ section .item:last-child{margin-bottom:12px}
 <button id="wkBan" class="wkban mk" hidden></button>
 <section id="rouSec" data-tab="pick">
 <h2>오늘의 룰렛 <small id="tipWx"></small></h2>
-<div class="seg" id="rMode"><button data-v="color" class="on">색조합</button><button data-v="item">아이템</button></div>
+<div class="seg" id="rMode"><button data-v="color" class="on">색 룰렛</button><button data-v="manual">직접 고르기</button><button data-v="item">아이템</button></div>
+<div id="rMan" hidden><p class="note" style="margin:8px 0 4px">입을 색을 순서대로 눌러요 (최대 5개). 다시 누르면 빠져요.</p><div class="mgrid" id="mGrid"></div><div class="row" style="margin-top:8px"><label class="mpick"><input type="color" id="mColor" value="#7a5c3e"><span>다른 색</span></label><button id="mClr">비우기</button></div></div>
 <div class="seg" id="rN"><button data-v="1">1색</button><button data-v="2">2색</button><button data-v="3" class="on">3색</button><button data-v="4">4색</button><button data-v="5">5색</button></div>
 <div class="rwrap"><canvas id="rCv" width="1080" height="1080"></canvas></div>
 <button class="main" id="rGo">룰렛 돌리기</button>
@@ -1349,8 +1355,12 @@ renderTips();
 // ---- step 1: roulette for today's colour combo or item; the same drawing opens the finished video ----
 const NEUTRAL=['블랙','화이트','그레이','차콜','네이비','베이지','크림'];
 function srand(seed){let s=(seed>>>0)||1;return()=>{s=Math.imul(s^s>>>15,1|s);s^=s+Math.imul(s^s>>>7,61|s);return((s^s>>>14)>>>0)/4294967296}}
-function rgbOf(n){return PAL[n]?`rgb(${PAL[n].join(',')})`:'#888'}
-const lum=n=>{const c=PAL[n]||[128,128,128];return(c[0]*299+c[1]*587+c[2]*114)/1000};
+// a colour is a palette name (네이비) or a picked hex (#1E284B); cname gives the nearest palette name for labels
+function pal(n){if(PAL[n])return PAL[n];const m=/^#?([0-9a-f]{6})$/i.exec(n||'');return m?[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)):null}
+function cname(n){if(PAL[n]||!pal(n))return n;const c=pal(n);let b='',bd=1e9;for(const k in PAL){const q=PAL[k],d=(q[0]-c[0])**2+(q[1]-c[1])**2+(q[2]-c[2])**2;if(d<bd){bd=d;b=k}}return b}
+const cnames=a=>a.map(cname).join(' / ');
+function rgbOf(n){const c=pal(n);return c?`rgb(${c.join(',')})`:'#888'}
+const lum=n=>{const c=pal(n)||[128,128,128];return(c[0]*299+c[1]*587+c[2]*114)/1000};
 function wxBand(){const t=todayWx,tm=t?((Number.isFinite(t.lo)?t.lo:t.hi)+(Number.isFinite(t.hi)?t.hi:t.lo))/2:null;return tm==null||!Number.isFinite(tm)?'mild':tm<10?'cold':tm<20?'mild':'warm'}
 function rouPick(mode,n){const R=Math.random,any=a=>a[Math.floor(R()*a.length)];
  if(mode==='item'){const wk=dkey(new Date(Date.now()-7*864e5));
@@ -1373,7 +1383,7 @@ const HOLD=1.15,EXIT=0.75;
 function introDur(R){return rouPlan(R).end+HOLD+EXIT}
 const eIO=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
 const eOut=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
-function hexOf(n){const c=PAL[n]||[128,128,128];return c.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()}
+function hexOf(n){const c=pal(n)||[128,128,128];return c.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()}
 // letter-spaced small caps, drawn glyph by glyph so it works on every iPhone
 function spaced(c,txt,x,y,tr,align){const ws=[...txt].map(ch=>c.measureText(ch).width),tot=ws.reduce((a,b)=>a+b,0)+tr*(ws.length-1);let cx=align==='right'?x-tot:align==='center'?x-tot/2:x;
  const al=c.textAlign;c.textAlign='left';[...txt].forEach((ch,i)=>{c.fillText(ch,cx,y);cx+=ws[i]+tr});c.textAlign=al;return tot}
@@ -1393,7 +1403,7 @@ function drawRouScene(c,w,h,R,t,head,exit){const item=R&&R.mode==='item',idle=!R
    let nm=null,lock=false;if(!idle){const rl=P.reels[i],L=rl.list.length,k=Math.min(L-1,Math.floor(eOut(Math.max(0,t)/rl.stop)*(L-1)+1e-6));nm=rl.list[k];lock=t>=rl.stop}
    c.fillStyle=nm?rgbOf(nm):['#D9D5CE','#CFCAC2','#C4BFB6','#B9B3A9'][i%4];c.fillRect(x,band,x2-x+1,h-band);
    const dark=nm?lum(nm)>150:true,fg=dark?'rgba(20,20,20,.88)':'rgba(255,255,255,.92)',ly=h-m-(h>w*1.4?120*u:0);
-   let fs=Math.round(Math.min(66*u,(sw-36*u)/2.6));c.fillStyle=fg;c.font=`900 ${fs}px ${FONT}`;while(fs>24*u&&c.measureText(nm||'—').width>sw-40*u){fs-=2;c.font=`900 ${fs}px ${FONT}`}c.fillText(fit(c,nm||'—',sw-36*u),x+22*u,ly);
+   let fs=Math.round(Math.min(66*u,(sw-36*u)/2.6));c.fillStyle=fg;c.font=`900 ${fs}px ${FONT}`;while(fs>24*u&&c.measureText(nm?cname(nm):'—').width>sw-40*u){fs-=2;c.font=`900 ${fs}px ${FONT}`}c.fillText(fit(c,nm?cname(nm):'—',sw-36*u),x+22*u,ly);
    c.font=`700 ${Math.round(Math.min(fs*.5,30*u))}px ui-monospace,Menlo,monospace`;c.globalAlpha=.75;spaced(c,nm?'#'+hexOf(nm):'#——————',x+22*u,ly+fs*0.95,1.5*u);c.globalAlpha=1;
    if(lock){const a=eOut((t-P.reels[i].stop)/0.4);c.fillStyle=fg;c.fillRect(x+22*u,ly-fs*1.35,(sw-44*u)*a,2*u)}
    c.font=`800 ${Math.round(28*u)}px ${FONT}`;c.fillStyle=fg;c.globalAlpha=.8;spaced(c,String(i+1).padStart(2,'0'),x+22*u,band+48*u,2*u);c.globalAlpha=1;
@@ -1411,9 +1421,9 @@ function drawIntro(c,t,R,base){const P=rouPlan(R),ex=Math.max(0,t-P.end-HOLD)/EX
  const no=getNo(),dt=today(),wd=['SUN','MON','TUE','WED','THU','FRI','SAT'][(vDate||new Date()).getDay()];
  drawRouScene(c,W,H,R,t,{sub:`${no?'NO.'+no+'  ':''}${dt.dot.slice(5)} ${wd}`},Math.min(1,ex));c.restore()}
 function rouOn(){return!!(window.__rouReady&&st.rou&&st.rou.seed&&st.rouOn!==false)}
-function rouCap(){if(!rouOn())return'';const R=st.rou;return R.mode==='item'?`\n오늘의 아이템: ${R.item.name}`:`\n오늘의 색조합: ${R.cols.join(' / ')}`}
+function rouCap(){if(!rouOn())return'';const R=st.rou;return R.mode==='item'?`\n오늘의 아이템: ${R.item.name}`:`\n오늘의 색조합: ${cnames(R.cols)}`}
 // on the video: small square swatches + plain label, like a magazine caption
-function rouBadge(c,P,ly,tag,shadow){const R=st.rou,item=R.mode==='item',txt=item?`오늘의 아이템  ${R.item.name}`:R.cols.length>3?'오늘의 색조합':`오늘의 색조합  ${R.cols.join(' / ')}`;
+function rouBadge(c,P,ly,tag,shadow){const R=st.rou,item=R.mode==='item',txt=item?`오늘의 아이템  ${R.item.name}`:R.cols.length>3?'오늘의 색조합':`오늘의 색조합  ${cnames(R.cols)}`;
  c.save();c.font=`800 40px ${FONT}`;const n=item?0:R.cols.length,q=38,dw=n?n*q+20:0,tw=Math.min(c.measureText(txt).width,W-2*P-dw);
  if(tag){c.fillStyle='rgba(255,255,255,.94)';rr(c,P-26,ly-48,tw+dw+52,68,14);c.fill()}
  for(let i=0;i<n;i++){c.shadowColor='transparent';c.fillStyle=rgbOf(R.cols[i]);c.fillRect(P+i*q,ly-q+4,q,q);}
@@ -1425,25 +1435,30 @@ if(!st.rMode)st.rMode='color';if(!st.rN)st.rN=3;
 if(st.rou&&st.rou.date){const age=(Date.now()-new Date(st.rou.date+'T00:00').getTime())/864e5;if(age>=2)st.rouOn=false}
 function rPaint(R,t){rCx.clearRect(0,0,1080,1080);const dt=new Date(),wd=['SUN','MON','TUE','WED','THU','FRI','SAT'][dt.getDay()];
  drawRouScene(rCx,1080,1080,R,t,{sub:`${String(dt.getMonth()+1).padStart(2,'0')}.${String(dt.getDate()).padStart(2,'0')} ${wd}`})}
-function rouSync(){for(const b of $('rMode').children)b.classList.toggle('on',b.dataset.v===st.rMode);for(const b of $('rN').children)b.classList.toggle('on',+b.dataset.v===+st.rN);$('rN').hidden=st.rMode==='item'}
+function rouSync(){for(const b of $('rMode').children)b.classList.toggle('on',b.dataset.v===st.rMode);for(const b of $('rN').children)b.classList.toggle('on',+b.dataset.v===+st.rN);$('rN').hidden=st.rMode!=='color';$('rMan').hidden=st.rMode!=='manual';if(st.rMode==='manual')renderMan();$('rGo').textContent=st.rMode==='manual'?'이 색으로 정하기':(st.rou&&st.rou.seed?'룰렛 다시 돌리기':'룰렛 돌리기')}
 function rouRes(){const R=st.rou;if(!R||!R.seed){$('rRes').hidden=true;return}$('rRes').hidden=false;const item=R.mode==='item';$('rK').textContent=(R.date===dkey(new Date())?'오늘의 ':`${R.date.slice(5).replace('-','/')} `)+(item?'아이템':'색조합');
  let h='';if(item){h=`<div class="rres"><b>${esc(R.item.name)}</b></div>`+(R.item.img?`<div class="tcl"><img alt="" src="${esc(R.item.img)}"></div><div>내 옷장에 있는 옷이에요. 오랜만에 꺼내 볼까요?</div>`:'')}
- else{const used=new Set(),got=[];for(const n of R.cols){const cc=PAL[n]&&nearCloset(PAL[n],used);if(cc){used.add(cc.id);got.push(cc)}}
-  h=`<div class="rres">${R.cols.map(n=>`<span class="sw" style="background:${rgbOf(n)}"></span>`).join('')}<b>${esc(R.cols.join(' / '))}</b></div>`+(got.length?`<div style="margin-top:4px">내 옷장에서 맞는 옷</div><div class="tcl">${got.map(c=>`<img alt="" src="${esc(c.img)}">`).join('')}</div>`:'')}
+ else{const used=new Set(),got=[];for(const n of R.cols){const cc=pal(n)&&nearCloset(pal(n),used);if(cc){used.add(cc.id);got.push(cc)}}
+  h=`<div class="rres">${R.cols.map(n=>`<span class="sw" style="background:${rgbOf(n)}"></span>`).join('')}<b>${esc(cnames(R.cols))}</b></div>`+(got.length?`<div style="margin-top:4px">내 옷장에서 맞는 옷</div><div class="tcl">${got.map(c=>`<img alt="" src="${esc(c.img)}">`).join('')}</div>`:'')}
  $('rTxt').innerHTML=h}
-function rouIdle(){if(rSpin)return;rouSync();const R=st.rou;const same=R&&R.seed&&R.mode===st.rMode&&(R.mode==='item'||R.cols.length===+st.rN);rPaint(same?R:{mode:st.rMode,n:+st.rN},same?99:0);rouRes()}
+function rouIdle(){if(rSpin)return;rouSync();const R=st.rou;const im=st.rMode==='item',same=R&&R.seed&&(R.mode==='item')===im&&(im||(st.rMode==='manual'?!!R.manual:(!R.manual&&R.cols.length===+st.rN)));if(same||st.rMode!=='manual')rPaint(same?R:{mode:im?'item':'color',n:+st.rN},same?99:0);rouRes()}
 function rouBanner(){const b=$('rouBan'),R=st.rou;if(!R||!R.seed){b.innerHTML=`<div class="k">오늘의 색조합</div><div style="font-size:.88rem">추천 탭에서 룰렛을 돌리면, 완성 영상 맨 앞에 룰렛이 돌아가며 색조합이 나오고 이어서 내 영상이 나와요.</div><div class="row"><button id="rbGo">룰렛 돌리러 가기</button></div>`;$('rbGo').onclick=()=>setTab('pick');return}
- const item=R.mode==='item';b.innerHTML=`<div class="k">${item?'오늘의 아이템':'오늘의 색조합'}</div><div class="rres">${item?'':R.cols.map(n=>`<span class="sw" style="background:${rgbOf(n)}"></span>`).join('')}<b>${esc(item?R.item.name:R.cols.join(' / '))}</b></div>
+ const item=R.mode==='item';b.innerHTML=`<div class="k">${item?'오늘의 아이템':'오늘의 색조합'}</div><div class="rres">${item?'':R.cols.map(n=>`<span class="sw" style="background:${rgbOf(n)}"></span>`).join('')}<b>${esc(item?R.item.name:cnames(R.cols))}</b></div>
  <label class="ck"><input type="checkbox" id="rbOn"${st.rouOn!==false?' checked':''}>영상 맨 앞에 룰렛 넣기</label><div class="row"><button id="rbPv">룰렛 미리보기</button><button id="rbGo">다시 고르기</button></div>`;
  $('rbOn').onchange=()=>{st.rouOn=$('rbOn').checked;save();capEdited=false;refresh()};$('rbGo').onclick=()=>setTab('pick');
  $('rbPv').onclick=()=>{if(busy||rSpin)return;if(pv)stopPv();const base=document.createElement('canvas');base.width=W;base.height=H;const bx=base.getContext('2d');if(loaded){drawFrame();bx.drawImage(cv,0,0)}else{bx.fillStyle='#333';bx.fillRect(0,0,W,H)}
   const bl=blurOf(base),D=introDur(R),s0=performance.now();rSpin=true;window.scrollTo({top:0,behavior:'smooth'});const f=()=>{const t=(performance.now()-s0)/1000;if(t>=D){rSpin=false;if(loaded)drawFrame();else ctx.drawImage(base,0,0);return}drawIntro(ctx,t,R,base,bl);requestAnimationFrame(f)};f()}}
 $('rMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||rSpin)return;st.rMode=b.dataset.v;save();rouIdle()});
 $('rN').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||rSpin)return;st.rN=+b.dataset.v;save();rouIdle()});
-function rouSpin(){if(rSpin)return;const R=rouPick(st.rMode,st.rN);rSpin=true;$('rGo').disabled=true;$('rAgain')&&($('rAgain').disabled=true);$('rRes').hidden=true;
+function renderMan(){const sel=st.mSel||[];$('mGrid').innerHTML=Object.keys(PAL).map(k=>{const i=sel.indexOf(k);return`<button data-c="${esc(k)}" class="${i>=0?'on':''}" style="background:${rgbOf(k)};color:${lum(k)>150?'#111':'#fff'}" aria-label="${esc(k)}">${i>=0?`<b>${i+1}</b>`:''}</button>`}).join('')+sel.filter(x=>!PAL[x]).map(x=>`<button data-c="${esc(x)}" class="on" style="background:${rgbOf(x)};color:${lum(x)>150?'#111':'#fff'}"><b>${sel.indexOf(x)+1}</b></button>`).join('');if(!rSpin){const R=st.rou;if(!(R&&R.manual&&R.cols.join()===sel.join()))rPaint(sel.length?{mode:'color',cols:sel,seed:1,date:''}:{mode:'color',n:3},sel.length?99:0)}}
+function mToggle(c){let sel=[...(st.mSel||[])];const i=sel.indexOf(c);if(i>=0)sel.splice(i,1);else{if(sel.length>=5){toast('색은 5개까지 고를 수 있어요');return}sel.push(c)}st.mSel=sel;save();hap();renderMan()}
+$('mGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(b)mToggle(b.dataset.c)});
+$('mColor').addEventListener('change',e=>mToggle(e.target.value.toUpperCase()));
+$('mClr').onclick=()=>{st.mSel=[];save();renderMan()};
+function rouSpin(){if(rSpin)return;if(st.rMode==='manual'&&!(st.mSel||[]).length){toast('먼저 색을 골라 주세요');return}const R=st.rMode==='manual'?{mode:'color',date:dkey(new Date()),cols:[...st.mSel],seed:(Math.random()*1e9)|0,manual:true}:rouPick(st.rMode==='item'?'item':'color',st.rN);rSpin=true;$('rGo').disabled=true;$('rAgain')&&($('rAgain').disabled=true);$('rRes').hidden=true;
  const P=rouPlan(R),stops=P.reels.map(r=>r.stop),D=P.end+1.2,s0=performance.now();let si=0;
  const f=()=>{const t=(performance.now()-s0)/1000;while(si<stops.length&&t>=stops[si]){si++;hap()}rPaint(R,Math.min(t,D));if(t<D)return requestAnimationFrame(f);
-  rSpin=false;$('rGo').disabled=false;$('rAgain').disabled=false;st.rou=R;st.rouOn=true;save();rouRes();rouBanner();capEdited=false;refresh();$('rGo').textContent='룰렛 다시 돌리기';setTimeout(()=>$('rRes').scrollIntoView({behavior:'smooth',block:'nearest'}),50)};
+  rSpin=false;$('rGo').disabled=false;$('rAgain').disabled=false;st.rou=R;st.rouOn=true;save();rouRes();rouBanner();capEdited=false;refresh();rouSync();setTimeout(()=>$('rRes').scrollIntoView({behavior:'smooth',block:'nearest'}),50)};
  requestAnimationFrame(f)}
 $('rGo').onclick=rouSpin;$('rAgain').onclick=rouSpin;$('rUse').onclick=()=>setTab('make');
 if(st.rou&&st.rou.seed)$('rGo').textContent='룰렛 다시 돌리기';
