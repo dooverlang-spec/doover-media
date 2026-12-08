@@ -237,6 +237,12 @@ section .item:last-child{margin-bottom:12px}
 .rouban .row{margin-top:6px}.rouban label.ck{margin:6px 0 0}
 #rRes .row{margin-top:8px}
 </style>
+<style>
+.fpick{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;scroll-snap-type:x proximity}.fpick::-webkit-scrollbar{display:none}
+.fpick button{flex:0 0 auto;width:128px;min-height:92px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;padding:12px;background:var(--field);color:var(--ink);border:2px solid transparent;border-radius:12px;text-align:left;scroll-snap-align:start}
+.fpick button.on{border-color:var(--acc);background:light-dark(#fff,#2c2c2e)}
+.fpick .fs{font-size:1.25rem;line-height:1.15;font-weight:900;letter-spacing:-.01em}.fpick small{font-size:.72rem;color:var(--sub);font-weight:500}
+</style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="OOTD"><meta name="theme-color" content="#ff5a1f"></head>
 <body>
 <header id="nav"><b id="navT">오늘의 OOTD</b><button id="newDraft" class="navbtn mk">초기화</button></header>
@@ -260,7 +266,7 @@ section .item:last-child{margin-bottom:12px}
 <section id="rouSec" data-tab="pick">
 <h2>오늘의 룰렛 <small id="tipWx"></small></h2>
 <div class="seg" id="rMode"><button data-v="color" class="on">색조합</button><button data-v="item">아이템</button></div>
-<div class="seg" id="rN"><button data-v="1">1색</button><button data-v="2">2색</button><button data-v="3" class="on">3색</button><button data-v="4">4색</button></div>
+<div class="seg" id="rN"><button data-v="1">1색</button><button data-v="2">2색</button><button data-v="3" class="on">3색</button><button data-v="4">4색</button><button data-v="5">5색</button></div>
 <div class="rwrap"><canvas id="rCv" width="1080" height="1080"></canvas></div>
 <button class="main" id="rGo">룰렛 돌리기</button>
 <div id="rRes" hidden><div class="tip"><div class="k" id="rK">오늘의 색조합</div><div id="rTxt"></div></div>
@@ -295,6 +301,7 @@ section .item:last-child{margin-bottom:12px}
 <h2>3. 모양</h2>
 <div class="lab">제목</div><input id="title" value="오늘의 OOTD">
 <div class="lab">번호 (영상 만들 때마다 1씩 자동으로 올라가요)</div><div style="display:flex;align-items:center;gap:10px"><label class="ck" style="margin:0"><input type="checkbox" id="showNo" checked>번호 넣기</label><b style="font-size:20px">#</b><input id="epNo" type="number" inputmode="numeric" min="1" style="width:110px"></div>
+<div class="lab">글씨체 <small>영상 글씨·룰렛에 들어가요</small></div><div class="fpick" id="fontPick"></div>
 <div class="lab">글자 스타일</div>
 <div class="seg" id="style"><button data-v="shadow" class="on">흰 글씨</button><button data-v="tag">태그 카드</button></div>
 <div class="lab">목록 위치</div>
@@ -388,7 +395,12 @@ section .item:last-child{margin-bottom:12px}
 {
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),v=$('src');
-const W=1080,H=1920,FONT='Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+const W=1080,H=1920,FBASE='Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';let FONT=FBASE;
+// fonts for the video text, shipped with the page (common Hangul subset), loaded as binary so every viewer serves them
+const FONTS=[{id:'sansb',name:'고딕 블랙',fam:'OOTD SansB',files:[[700,'sansb-7'],[900,'sansb-9']]},{id:'serifb',name:'세리프 블랙',fam:'OOTD SerifB',files:[[700,'serifb-7'],[900,'serifb-9']]},{id:'sys',name:'기본 고딕',fam:null},{id:'plex',name:'플렉스 산스',fam:'OOTD Plex',files:[[500,'plex-5'],[700,'plex-7']]},{id:'myeongjo',name:'나눔명조',fam:'OOTD Myeongjo',files:[[400,'myeongjo-4'],[800,'myeongjo-8']]},{id:'gowun',name:'고운바탕',fam:'OOTD Gowun',files:[[400,'gowun-4'],[700,'gowun-7']]},{id:'hahmlet',name:'함렛',fam:'OOTD Hahmlet',files:[[400,'hahmlet-4'],[700,'hahmlet-7'],[900,'hahmlet-9']]}];
+const fLoaded={};
+function loadFont(f){if(!f||!f.fam)return Promise.resolve();if(fLoaded[f.id])return fLoaded[f.id];fLoaded[f.id]=(async()=>{for(const[w,file]of f.files){const buf=await(await fetch(new URL('fonts/'+file+'.wasm',location.href))).arrayBuffer();const ff=new FontFace(f.fam,buf,{weight:String(w)});await ff.load();document.fonts.add(ff)}})().catch(e=>{console.warn(e);delete fLoaded[f.id]});return fLoaded[f.id]}
+const cormLoad=(async()=>{try{const buf=await(await fetch(new URL('fonts/corm-i.wasm',location.href))).arrayBuffer();const ff=new FontFace('OOTD Corm',buf,{style:'italic',weight:'500'});await ff.load();document.fonts.add(ff);const b2=await(await fetch(new URL('fonts/corm-b.wasm',location.href))).arrayBuffer();const f2=new FontFace('OOTD Corm',b2,{style:'italic',weight:'700'});await f2.load();document.fonts.add(f2)}catch(e){}})();
 const KEY='ootd.v1';
 let st={style:'shadow',side:'left',cur:'₩',face:'auto',cover:'blur',stk:'😊',mx:.5,my:.15,fs:1,hist:[],last:[]};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
@@ -449,13 +461,13 @@ function dotColor(n){n=String(n||'').replace(/\s/g,'');if(!n)return null;if(DOTC
 function makeOverlay(){const o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d');
  const tag=st.style==='tag',P=72,list=items(),dt=today(),title=$('title').value.trim()||'오늘의 OOTD';
  c.textBaseline='alphabetic';
- const shadow=on=>{c.shadowColor=on?'rgba(0,0,0,.6)':'transparent';c.shadowBlur=on?22:0;c.shadowOffsetY=on?3:0};
+ const shadow=on=>{c.shadowColor=on?'rgba(0,0,0,.7)':'transparent';c.shadowBlur=on?26:0;c.shadowOffsetY=on?3:0};
  // title
- c.font=`800 92px ${FONT}`;const tw=Math.min(c.measureText(title).width,W-2*P);
+ c.font=`900 96px ${FONT}`;const tw=Math.min(c.measureText(title).width,W-2*P);
  if(tag){c.fillStyle='#fff';rr(c,P-26,190,tw+52,128,22);c.fill();c.fillStyle='#ff5a1f';c.beginPath();c.arc(P-12,206,8,0,7);c.fill();c.fillStyle='#111'}else{shadow(true);c.fillStyle='#fff'}
  c.fillText(fit(c,title,W-2*P),P,286);
- const no=getNo();if(no){c.save();c.font=`800 60px ${FONT}`;const nt='#'+no;if(tag){const w=c.measureText(nt).width;c.shadowColor='transparent';c.fillStyle='#111';rr(c,P-26,108,w+52,74,18);c.fill();c.fillStyle='#fff'}else{shadow(true);c.fillStyle='#fff'}c.fillText(nt,P,166);c.restore()}
- let ly=375;const pill=(txt,bg)=>{c.font=`600 40px ${FONT}`;if(tag){const w=c.measureText(txt).width;c.fillStyle=bg;rr(c,P-26,ly-45,w+52,64,16);c.fill();c.fillStyle='#fff'}else{shadow(true);c.fillStyle='rgba(255,255,255,.94)'}c.fillText(fit(c,txt,W-2*P),P,ly);ly+=74};
+ const no=getNo();if(no){c.save();c.font=`900 60px ${FONT}`;const nt='#'+no;if(tag){const w=c.measureText(nt).width;c.shadowColor='transparent';c.fillStyle='#111';rr(c,P-26,108,w+52,74,18);c.fill();c.fillStyle='#fff'}else{shadow(true);c.fillStyle='#fff'}c.fillText(nt,P,166);c.restore()}
+ let ly=375;const pill=(txt,bg)=>{c.font=`800 42px ${FONT}`;if(tag){const w=c.measureText(txt).width;c.fillStyle=bg;rr(c,P-26,ly-45,w+52,64,16);c.fill();c.fillStyle='#fff'}else{shadow(true);c.fillStyle='rgba(255,255,255,.94)'}c.fillText(fit(c,txt,W-2*P),P,ly);ly+=74};
  if($('showDate').checked)pill(`${dt.dot} (${dt.day})`,'#ff5a1f');
  const wx=weather();if(wx)pill(wx,'#111');
  const lc=$('loc').value.trim();if(lc)pill(lc,'#2f6f4f');
@@ -465,16 +477,16 @@ function makeOverlay(){const o=document.createElement('canvas');o.width=W;o.heig
  // items block
  const K=Math.max(.6,Math.min(1.6,+st.isz||1)),showP=$('showPrice').checked,maxW=Math.round(Math.min(W*.82,W*.6*Math.max(1,K))),lh=[60*K,44*K],gap=26*K;
  const rows=list.map(i=>({dot:dotColor(i.color),a:[i.brand,i.name].filter(Boolean).join(' '),b:[i.store,showP&&i.price?money(i.price,i.cur):''].filter(Boolean).join(' · ')}));
- c.font=`700 ${Math.round(54*K)}px ${FONT}`;let bw=0;rows.forEach(r=>{r.a=fit(c,r.a,maxW);bw=Math.max(bw,c.measureText(r.a).width)});
- c.font=`500 ${Math.round(38*K)}px ${FONT}`;rows.forEach(r=>{r.b=fit(c,r.b,maxW);bw=Math.max(bw,c.measureText(r.b).width)});
+ c.font=`900 ${Math.round(56*K)}px ${FONT}`;let bw=0;rows.forEach(r=>{r.a=fit(c,r.a,maxW);bw=Math.max(bw,c.measureText(r.a).width)});
+ c.font=`700 ${Math.round(38*K)}px ${FONT}`;rows.forEach(r=>{r.b=fit(c,r.b,maxW);bw=Math.max(bw,c.measureText(r.b).width)});
  const bh=rows.reduce((s,r)=>s+lh[0]+(r.b?lh[1]:0)+gap,0)-gap;const bottom=Math.round(H*.74),top=bottom-bh;
  const right=st.side==='right',x=right?W-P:P;c.textAlign=right?'right':'left';
  if(tag){c.fillStyle='rgba(255,255,255,.94)';rr(c,right?W-P-bw-56*K:P-28,top-52*K,bw+84*K,bh+84*K,26);c.fill()}
  else{const g=c.createLinearGradient(0,top-140,0,bottom+120);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.35,'rgba(0,0,0,.28)');g.addColorStop(.75,'rgba(0,0,0,.28)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,top-140,W,bh+260)}
  let y=top;rows.forEach(r=>{y+=lh[0]-10*K;const dx=right?x-(tag?28*K:0):x+(tag?28*K:0);
   c.beginPath();c.arc(right?dx+24*K:dx-24*K,y-18*K,(r.dot?12:7)*K,0,7);c.fillStyle=r.dot||'#ff5a1f';c.fill();if(r.dot){c.lineWidth=3;c.strokeStyle=tag?'rgba(0,0,0,.25)':'rgba(255,255,255,.9)';c.stroke()}
-  shadow(!tag);c.font=`700 ${Math.round(54*K)}px ${FONT}`;c.fillStyle=tag?'#111':'#fff';c.fillText(r.a,dx,y);
-  if(r.b){y+=lh[1];c.font=`500 ${Math.round(38*K)}px ${FONT}`;c.fillStyle=tag?'#555':'rgba(255,255,255,.88)';c.fillText(r.b,dx,y)}
+  shadow(!tag);c.font=`900 ${Math.round(56*K)}px ${FONT}`;c.fillStyle=tag?'#111':'#fff';c.fillText(r.a,dx,y);
+  if(r.b){y+=lh[1];c.font=`700 ${Math.round(38*K)}px ${FONT}`;c.fillStyle=tag?'#555':'rgba(255,255,255,.88)';c.fillText(r.b,dx,y)}
   shadow(false);y+=gap+10*K});
  return o}
 
@@ -1345,7 +1357,7 @@ function rouPick(mode,n){const R=Math.random,any=a=>a[Math.floor(R()*a.length)];
   let cl0=[];try{cl0=closet}catch(e){}const mine=cl0.filter(c=>!c.unnamed&&!c.wish&&c.name&&(!c.last||c.last<wk)).map(c=>({name:[c.brand,c.name].filter(Boolean).join(' '),img:typeof c.img==='string'&&c.img.startsWith('data:image/')?c.img:'',id:c.id}));
   const gen=ITEMS[wxBand()].map(x=>({name:x}));const pool=[...gen,...mine.slice(0,8)];const it=any(pool);
   return{mode,date:dkey(new Date()),item:it,pool:[...new Set(pool.map(x=>x.name))].slice(0,16),seed:(R()*1e9)|0}}
- n=Math.max(1,Math.min(4,+n||3));let c;
+ n=Math.max(1,Math.min(5,+n||3));let c;
  if(n===1)c=[any(Object.keys(PAL))];
  else{const cs=COMBOS.map(x=>[...new Set(x)]).filter(x=>x.length>=Math.min(n,3));c=[...any(cs)];
   while(c.length<n){const neu=NEUTRAL.filter(k=>!c.includes(k));c.push(any(neu.length?neu:Object.keys(PAL).filter(k=>!c.includes(k))))}
@@ -1356,7 +1368,7 @@ function rouPlan(R){const k=[R.seed,R.mode,(R.cols||[]).join(),R.item&&R.item.na
  const item=R.mode==='item',names=item?[R.item.name]:R.cols,pool=item?(R.pool&&R.pool.length>1?R.pool:[...ITEMS.mild,R.item.name]):Object.keys(PAL);
  const reels=names.map((tg,i)=>{const L=(item?26:15)+i*5,list=[];for(let j=0;j<L-1;j++){let x,g=0;do x=pool[Math.floor(rnd()*pool.length)];while(g++<20&&(x===list[j-1]||(j===L-2&&x===tg)));list.push(x)}list.push(tg);return{list,stop:item?2.1:1.1+0.5*i}});
  const p={reels,end:reels[reels.length-1].stop};rouPlans.set(k,p);return p}
-const SERIF='ui-serif,"New York","Iowan Old Style",Georgia,"Times New Roman",serif',PAPER='#F1EEE8',INK='#151515';
+const SERIF='"OOTD Corm",ui-serif,"New York","Iowan Old Style",Georgia,"Times New Roman",serif',PAPER='#F1EEE8',INK='#151515';
 const HOLD=1.15,EXIT=0.75;
 function introDur(R){return rouPlan(R).end+HOLD+EXIT}
 const eIO=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
@@ -1372,27 +1384,27 @@ function drawRouScene(c,w,h,R,t,head,exit){const item=R&&R.mode==='item',idle=!R
  c.save();c.textBaseline='alphabetic';
  if(item){c.save();c.translate(0,slide(0));c.fillStyle=PAPER;c.fillRect(0,0,w,h);
   const rl=P&&P.reels[0],L=rl?rl.list.length:1,k=rl?Math.min(L-1,Math.floor(eOut(Math.max(0,t)/rl.stop)*(L-1)+1e-6)):0,nm=idle?'—':rl.list[k],lock=rl&&t>=rl.stop;
-  c.fillStyle=INK;c.font=`700 ${Math.round(130*u)}px ${FONT}`;let fz=130*u;while(fz>70*u&&c.measureText(nm).width>w-2*m){fz-=4*u;c.font=`700 ${Math.round(fz)}px ${FONT}`}
+  c.fillStyle=INK;c.font=`900 ${Math.round(140*u)}px ${FONT}`;let fz=140*u;while(fz>70*u&&c.measureText(nm).width>w-2*m){fz-=4*u;c.font=`900 ${Math.round(fz)}px ${FONT}`}
   const y=h*0.6;c.fillText(nm,m,y);
-  if(lock){const a=eOut((t-rl.stop)/0.45);c.fillRect(m,y+40*u,(w-2*m)*a,3*u);c.font=`500 ${Math.round(30*u)}px ${FONT}`;c.globalAlpha=a;c.fillStyle='#6b6862';c.fillText('오늘 꼭 넣어서 입기',m,y+96*u);c.globalAlpha=1}
+  if(lock){const a=eOut((t-rl.stop)/0.45);c.fillRect(m,y+40*u,(w-2*m)*a,3*u);c.font=`800 ${Math.round(38*u)}px ${FONT}`;c.globalAlpha=a;c.fillStyle='#3d3a35';c.fillText('오늘 꼭 넣어서 입기',m,y+96*u);c.globalAlpha=1}
   c.restore()}
  else{const sw=w/n;
   for(let i=0;i<n;i++){const x=Math.round(i*sw),x2=Math.round((i+1)*sw);c.save();c.translate(0,slide(i+1));
    let nm=null,lock=false;if(!idle){const rl=P.reels[i],L=rl.list.length,k=Math.min(L-1,Math.floor(eOut(Math.max(0,t)/rl.stop)*(L-1)+1e-6));nm=rl.list[k];lock=t>=rl.stop}
    c.fillStyle=nm?rgbOf(nm):['#D9D5CE','#CFCAC2','#C4BFB6','#B9B3A9'][i%4];c.fillRect(x,band,x2-x+1,h-band);
    const dark=nm?lum(nm)>150:true,fg=dark?'rgba(20,20,20,.88)':'rgba(255,255,255,.92)',ly=h-m-(h>w*1.4?120*u:0);
-   const fs=Math.round(Math.min(46*u,(sw-36*u)/3.2));c.fillStyle=fg;c.font=`600 ${fs}px ${FONT}`;c.fillText(fit(c,nm||'—',sw-36*u),x+22*u,ly);
-   c.font=`500 ${Math.round(fs*.62)}px ui-monospace,Menlo,monospace`;c.globalAlpha=.75;spaced(c,nm?'#'+hexOf(nm):'#——————',x+22*u,ly+fs*0.95,1.5*u);c.globalAlpha=1;
+   let fs=Math.round(Math.min(66*u,(sw-36*u)/2.6));c.fillStyle=fg;c.font=`900 ${fs}px ${FONT}`;while(fs>24*u&&c.measureText(nm||'—').width>sw-40*u){fs-=2;c.font=`900 ${fs}px ${FONT}`}c.fillText(fit(c,nm||'—',sw-36*u),x+22*u,ly);
+   c.font=`700 ${Math.round(Math.min(fs*.5,30*u))}px ui-monospace,Menlo,monospace`;c.globalAlpha=.75;spaced(c,nm?'#'+hexOf(nm):'#——————',x+22*u,ly+fs*0.95,1.5*u);c.globalAlpha=1;
    if(lock){const a=eOut((t-P.reels[i].stop)/0.4);c.fillStyle=fg;c.fillRect(x+22*u,ly-fs*1.35,(sw-44*u)*a,2*u)}
-   c.font=`500 ${Math.round(22*u)}px ${FONT}`;c.fillStyle=fg;c.globalAlpha=.7;spaced(c,String(i+1).padStart(2,'0'),x+22*u,band+48*u,2*u);c.globalAlpha=1;
+   c.font=`800 ${Math.round(28*u)}px ${FONT}`;c.fillStyle=fg;c.globalAlpha=.8;spaced(c,String(i+1).padStart(2,'0'),x+22*u,band+48*u,2*u);c.globalAlpha=1;
    c.restore()}}
  // header band
  c.save();c.translate(0,slide(0));c.fillStyle=PAPER;c.fillRect(0,0,w,item?0:band);c.fillStyle=INK;
- const top=item?h*0.12:band*0.3;c.font=`600 ${Math.round(22*u)}px ${FONT}`;spaced(c,item?'ITEM OF THE DAY':'COLOR OF THE DAY',m,top,5*u);
+ const top=item?h*0.12:band*0.3;c.font=`800 ${Math.round(30*u)}px ${FONT}`;spaced(c,item?'ITEM OF THE DAY':'COLOR OF THE DAY',m,top,5*u);
  if(head&&head.sub)spaced(c,head.sub,w-m,top,3*u,'right');
- c.fillRect(m,top+22*u,w-2*m,1.5*u);
- c.font=`italic 400 ${Math.round(112*u)}px ${SERIF}`;const ty=item?h*0.12+150*u:band*0.3+(band*0.7)*0.62;c.fillText(item?'Pick of the Day':'Today’s Palette',m-4*u,ty);
- c.font=`500 ${Math.round(28*u)}px ${FONT}`;c.fillStyle='#6b6862';c.fillText(item?'오늘의 아이템':`오늘의 색조합 · ${n}색`,m,ty+52*u);
+ c.fillRect(m,top+24*u,w-2*m,3*u);
+ c.font=`italic 700 ${Math.round(128*u)}px ${SERIF}`;const ty=item?h*0.12+150*u:band*0.3+(band*0.7)*0.62;c.fillText(item?'Pick of the Day':'Today’s Palette',m-4*u,ty);
+ c.font=`800 ${Math.round(40*u)}px ${FONT}`;c.fillStyle='#3d3a35';c.fillText(item?'오늘의 아이템':`오늘의 색조합 · ${n}색`,m,ty+64*u);
  c.restore();c.restore()}
 function blurOf(){return null}
 function drawIntro(c,t,R,base){const P=rouPlan(R),ex=Math.max(0,t-P.end-HOLD)/EXIT;c.save();c.drawImage(base,0,0,W,H);
@@ -1401,8 +1413,8 @@ function drawIntro(c,t,R,base){const P=rouPlan(R),ex=Math.max(0,t-P.end-HOLD)/EX
 function rouOn(){return!!(window.__rouReady&&st.rou&&st.rou.seed&&st.rouOn!==false)}
 function rouCap(){if(!rouOn())return'';const R=st.rou;return R.mode==='item'?`\n오늘의 아이템: ${R.item.name}`:`\n오늘의 색조합: ${R.cols.join(' / ')}`}
 // on the video: small square swatches + plain label, like a magazine caption
-function rouBadge(c,P,ly,tag,shadow){const R=st.rou,item=R.mode==='item',txt=item?`오늘의 아이템  ${R.item.name}`:`오늘의 색조합  ${R.cols.join(' / ')}`;
- c.save();c.font=`500 36px ${FONT}`;const n=item?0:R.cols.length,q=34,dw=n?n*q+20:0,tw=Math.min(c.measureText(txt).width,W-2*P-dw);
+function rouBadge(c,P,ly,tag,shadow){const R=st.rou,item=R.mode==='item',txt=item?`오늘의 아이템  ${R.item.name}`:R.cols.length>3?'오늘의 색조합':`오늘의 색조합  ${R.cols.join(' / ')}`;
+ c.save();c.font=`800 40px ${FONT}`;const n=item?0:R.cols.length,q=38,dw=n?n*q+20:0,tw=Math.min(c.measureText(txt).width,W-2*P-dw);
  if(tag){c.fillStyle='rgba(255,255,255,.94)';rr(c,P-26,ly-48,tw+dw+52,68,14);c.fill()}
  for(let i=0;i<n;i++){c.shadowColor='transparent';c.fillStyle=rgbOf(R.cols[i]);c.fillRect(P+i*q,ly-q+4,q,q);}
  if(n){c.lineWidth=2;c.strokeStyle=tag?'rgba(0,0,0,.25)':'rgba(255,255,255,.85)';c.strokeRect(P,ly-q+4,n*q,q)}
@@ -1435,6 +1447,10 @@ function rouSpin(){if(rSpin)return;const R=rouPick(st.rMode,st.rN);rSpin=true;$(
  requestAnimationFrame(f)}
 $('rGo').onclick=rouSpin;$('rAgain').onclick=rouSpin;$('rUse').onclick=()=>setTab('make');
 if(st.rou&&st.rou.seed)$('rGo').textContent='룰렛 다시 돌리기';
+function renderFontPick(){$('fontPick').innerHTML=FONTS.map(f=>`<button data-v="${f.id}" class="${(st.font||'sys')===f.id?'on':''}"><span class="fs" style="font-family:${f.fam?`'${f.fam}',`:''}${FBASE.replace(/"/g,"'")}">오늘의 OOTD</span><small>${esc(f.name)}</small></button>`).join('')}
+async function setFont(id,quiet){const f=FONTS.find(x=>x.id===id)||FONTS[0];st.font=f.id;save();renderFontPick();await loadFont(f);await cormLoad;FONT=f.fam?`"${f.fam}",${FBASE}`:FBASE;refresh();try{rouIdle()}catch(e){}}
+$('fontPick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hap();setFont(b.dataset.v)});
+renderFontPick();setFont(st.font||'sys',true);setTimeout(()=>FONTS.forEach(f=>loadFont(f)),2500);
 window.__rouReady=true;rouIdle();rouBanner();refresh();
 
 $('copy').onclick=async()=>{const t=$('cap').value;try{await navigator.clipboard.writeText(t);$('copyMsg').textContent='복사했어요. 인스타 캡션에 붙여넣기 하세요.'}
