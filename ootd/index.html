@@ -26,13 +26,15 @@ html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;touch-ac
 #wCv{display:block;height:100%;width:100%;object-fit:contain;touch-action:manipulation;cursor:crosshair}
 .wempty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:.78rem;line-height:1.4;color:var(--sub);padding:8px;background:var(--field)}
 .wside{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.wlab{font-weight:700;font-size:.9rem}.wlab small{font-weight:500;color:var(--sub)}
-.wpal{display:flex;flex-wrap:wrap;gap:6px;min-height:34px;align-items:center;font-size:.8rem;color:var(--sub)}.wpal button{width:34px;height:34px;min-height:0;padding:0;border-radius:8px;border:1px solid rgba(128,128,128,.35)}
+.wpal[hidden]{display:none!important}.wpal{display:flex;flex-wrap:wrap;gap:6px;min-height:34px;align-items:center;font-size:.8rem;color:var(--sub)}.wpal button{width:34px;height:34px;min-height:0;padding:0;border-radius:8px;border:1px solid rgba(128,128,128,.35)}
 .wtip{font-size:.78rem;line-height:1.35;color:var(--sub);margin:0}.wbtns{margin-top:auto;display:flex;flex-direction:column;gap:6px}.wsm{min-height:36px;font-size:.82rem;padding:0 10px}#fsTl .hd{display:none}#fsTl .tl{cursor:pointer}.tpls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 10px}
 .tpls button{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:6px;border-radius:14px;background:var(--field);border:2px solid transparent;min-height:0;text-align:left;color:var(--ink)}
 .tpls button.on{border-color:var(--acc);background:light-dark(#fff,#2c2c2e)}
 .tpls .mock{aspect-ratio:4/5;border-radius:10px;background:linear-gradient(#3a3a3c,#1c1c1e);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:6px;font-weight:900;font-size:.9rem;line-height:1.1;overflow:hidden}
 .tpls .mock small{display:block;font-size:.62rem;font-weight:700;opacity:.75;margin-top:4px}.tpls b{font-size:.84rem;padding:0 2px}.tpls i{font-style:normal;font-size:.7rem;color:var(--sub);line-height:1.3;padding:0 2px 2px}
 .tplnow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--field);border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:.88rem}.tplnow button{min-height:32px;padding:0 12px;font-size:.8rem}
+.phist{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}.phist button{flex:0 0 64px;height:80px;padding:0;border-radius:10px;overflow:hidden;border:2px solid transparent;background:var(--field);min-height:0}.phist button.on{border-color:var(--acc)}.phist img{width:100%;height:100%;object-fit:cover;display:block}
+.rcwrap{position:relative;display:flex;justify-content:center}#rcCv{max-width:100%;max-height:56vh;touch-action:none;border-radius:12px;display:block}.rcbox{position:absolute;border:3px solid var(--acc);border-radius:6px;background:rgba(255,90,31,.12);pointer-events:none}.rcbox[hidden]{display:none}
 .wclr{background:var(--field);color:#d70015;font-weight:700}
 .item .cob{min-height:0;height:100%;min-width:0;padding:0;border-radius:10px;border:1px solid rgba(128,128,128,.35);background:var(--field);position:relative}
 .item .cob.none::after{content:"색";position:absolute;inset:0;display:grid;place-items:center;font-size:.85rem;color:var(--sub);font-weight:500}
@@ -65,7 +67,7 @@ button.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight
 button:disabled{opacity:.45;cursor:default}
 .file{display:block;text-align:center;padding:14px;border:2px dashed var(--line);border-radius:12px;cursor:pointer;font-weight:600}
 .file input{display:none}
-.item{display:grid;grid-template-columns:24px minmax(0,.75fr) minmax(0,1fr) 62px minmax(0,.8fr) 40px;grid-template-areas:'h b b n n n' 'h o s c p x';gap:6px;margin-bottom:12px}.item .br{grid-area:b}.item .nm{grid-area:n}.item .sr{grid-area:s}.item .pr{grid-area:p}.item .co{grid-area:o}.item .cob{grid-area:o}.item .hdl{grid-area:h;min-height:0;padding:0;margin:0 -4px;background:none;border:0;border-radius:8px;touch-action:none;color:var(--sub);cursor:grab;display:grid;place-items:center}.item .hdl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.item.drag{position:relative;z-index:4;background:var(--card);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.22);transition:none}.item.drag .hdl{color:var(--acc)}.item .cu{grid-area:c;padding:0 4px;font-size:0.882rem}.item button{grid-area:x}
+.item{display:grid;grid-template-columns:24px 40px minmax(0,.8fr) minmax(0,1.2fr) 44px;grid-template-areas:'h o k n x' 'h o b s s' 'h o c p p';gap:6px;margin-bottom:12px}.item .br{grid-area:b}.item .nm{grid-area:n}.item .sr{grid-area:s}.item .pr{grid-area:p}.item .co{grid-area:o}.item .cob{grid-area:o}.item .ki{grid-area:k;padding:0 18px 0 8px!important;font-size:.86rem!important;background-position:right 4px center}.item .ki:invalid,.item .ki option[value='']{color:var(--sub)}.item .hdl{grid-area:h;min-height:0;padding:0;margin:0 -4px;background:none;border:0;border-radius:8px;touch-action:none;color:var(--sub);cursor:grab;display:grid;place-items:center}.item .hdl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.item.drag{position:relative;z-index:4;background:var(--card);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.22);transition:none}.item.drag .hdl{color:var(--acc)}.item .cu{grid-area:c;padding:0 4px;font-size:0.882rem}.item button{grid-area:x}
 .item button{padding:0;color:var(--sub)}
 
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -298,7 +300,7 @@ section .item:last-child{margin-bottom:12px}
 </div>
 
 <div id="wHead" class="whead wr"><div class="wshot" id="wShot"><canvas id="wCv" width="9" height="16"></canvas><div class="wempty" id="wEmpty">영상을 고르면<br>옷이 다 보이는<br>장면이 여기 떠요</div></div>
-<div class="wside"><div class="wlab">옷 색 <small>위→아래</small></div><div id="palRow" class="wpal"></div><p class="wtip" id="wTip">사진을 톡 누르면 그 자리 색을 찍어요</p><div class="wbtns"><button id="wNext" class="wsm" disabled>다른 장면</button><button id="wAuto" class="wsm" hidden>자동 색으로</button><button id="wClr" class="wsm wclr" hidden>자동 입력 전부 지우기</button></div></div></div>
+<div class="wside"><div class="wlab">옷 색 찍기</div><div id="palRow" class="wpal" hidden></div><p class="wtip" id="wTip">사진을 톡 누르면 그 자리 색을 찍어요</p><div class="wbtns"><button id="wNext" class="wsm" disabled>다른 장면</button><button id="wAuto" class="wsm" hidden>자동 색으로</button><button id="wClr" class="wsm wclr" hidden>자동 입력 전부 지우기</button></div></div></div>
 <section class="wr">
 <h2>오늘 찍은 영상</h2>
 <label class="file"><input type="file" id="file" accept="video/*"><span id="fname">사진첩에서 영상 선택</span></label>
@@ -387,7 +389,7 @@ section .item:last-child{margin-bottom:12px}
 <p class="note" id="faceMsg"></p><button id="kfClr" hidden>직접 고친 얼굴 위치 모두 지우기</button>
 <label class="ck"><input type="checkbox" id="showDate" checked>날짜 표시</label>
 <label class="ck"><input type="checkbox" id="showPrice">가격도 영상에 표시 (끄면 캡션에만)</label>
-<label class="ck"><input type="checkbox" id="showPal" checked>입은 옷 색을 영상 옆에 표시 (위→아래)</label>
+<input type="checkbox" id="showPal" hidden>
 <label class="ck"><input type="checkbox" id="showTotal">총액도 영상에 표시 (목록 맨 아래)</label>
 <label class="ck"><input type="checkbox" id="audio" checked>원본 소리 살리기</label>
 </section>
@@ -449,6 +451,7 @@ section .item:last-child{margin-bottom:12px}
 <details style="margin-top:6px"><summary>위시리스트에 추가</summary><div class="row" style="margin-top:6px"><input id="wB" placeholder="브랜드"><input id="wN" placeholder="이름 (예: 울 코트)"><select id="wC" style="max-width:64px"><option value="₩">₩</option><option value="¥">¥</option><option value="$">$</option><option value="€">€</option></select><input id="wP" placeholder="가격" inputmode="decimal" style="max-width:90px"><button id="wAdd" style="max-width:70px">추가</button></div></details>
 <div class="row" style="margin-top:6px"><button id="closetNow">지금 영상으로 옷장에 담기</button></div>
 <div id="cDet" class="sheetbg" hidden role="dialog" aria-modal="true"><div class="sheet"><div class="grab"></div><button id="cDetX" class="x" aria-label="닫기">✕</button><div id="cDetB"></div></div></div>
+<div id="rc" class="sheetbg" hidden role="dialog" aria-modal="true"><div class="sheet"><div class="grab"></div><button id="rcX" class="x" aria-label="닫기">✕</button><h2 style="margin:4px 0 6px">옷 사진 다시 찍기</h2><p class="note" id="rcMsg">사진에서 이 옷 부분을 손가락으로 끌어 네모를 그려 주세요</p><div class="rcwrap"><canvas id="rcCv" width="9" height="16"></canvas><div id="rcBox" class="rcbox" hidden></div></div><div class="row" style="margin-top:8px"><button id="rcScene">다른 장면</button><button id="rcAuto" hidden>자동으로 자르기</button></div><button class="main" id="rcOk" disabled>이 부분으로 바꾸기</button></div></div>
 </section>
 </main>
 <nav id="tabs" role="tablist"><button data-tab="pick" role="tab"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10.5"/><circle cx="14" cy="14" r="2.2"/><path d="M14 3.5v8.3M14 16.2v8.3M3.5 14h8.3M16.2 14h8.3"/></svg>추천</button><button data-tab="wear" role="tab"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 4.5h11.5l5 5V23a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5z"/><path d="M9.5 12h9M9.5 16h9M9.5 20h5"/></svg>옷 기입</button><button data-tab="make" role="tab"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3.5" y="7" width="15" height="14" rx="3"/><path d="M18.5 12l6-3.5v11l-6-3.5"/></svg>편집</button><button data-tab="log" role="tab"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="4" y="4.5" width="20" height="19" rx="4"/><path d="M11.5 10v8l6.5-4z"/></svg>결과물</button><button data-tab="closet" role="tab"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 8.2a2.6 2.6 0 1 1 2.6-2.6c0 1.5-2.6 2-2.6 3.8L3.8 17a1.6 1.6 0 0 0 1 2.9h18.4a1.6 1.6 0 0 0 1-2.9L14 9.4"/></svg>옷장</button></nav>
@@ -489,7 +492,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 if(st.tags)$('tags').value=st.tags;
 if(st.title)$('title').value=st.title;$('showNo').checked=st.noOn!==false;
 // settings that should outlive each video: remembered in st, not only in the per-video draft
-for(const k of['showDate','showPrice','showTotal','showPal','autoParts','autoTags','audio','hook','stagger','loopEnd','capCta']){if(typeof st[k]==='boolean')$(k).checked=st[k];$(k).addEventListener('change',()=>{st[k]=$(k).checked;save()})}
+$('showPal').checked=false;st.showPal=false;for(const k of['showDate','showPrice','showTotal','autoParts','autoTags','audio','hook','stagger','loopEnd','capCta']){if(typeof st[k]==='boolean')$(k).checked=st[k];$(k).addEventListener('change',()=>{st[k]=$(k).checked;save()})}
 for(const k of['hookTxt','hook','capCta'])$(k).addEventListener(k==='hookTxt'?'input':'change',()=>{if(!busy)refresh()});
 if(st.fs)$('fsize').value=st.fs;
 let autoOff=false,autoPal=null,palMan=false,vidPal=null,palShot=null,palP=null,partsCache=null,bodyT=null,cutT=null,vidTok=0;
@@ -518,11 +521,14 @@ seg('style','style');seg('maxLen','maxLen');{const SN={walk:'멀리서 걸어 �
 
 const CURS=[['₩','₩ 원'],['¥','¥ 엔'],['$','$'],['€','€']];
 const RATE={'¥':1,'₩':.11,'$':150,'€':160};// rough, for sorting only
+const KOPTS=['모자','아우터','셔츠','티셔츠','니트','맨투맨·후드','바지','스커트','신발','가방','기타'],KCAT={'모자':'hat','아우터':'outer','셔츠':'top','티셔츠':'top','니트':'top','맨투맨·후드':'top','바지':'bottom','스커트':'bottom','신발':'shoes','가방':'bag','기타':'etc'},CAT2K={hat:'모자',outer:'아우터',bottom:'바지',shoes:'신발',bag:'가방'};
+function kindOpts(k){const L=k&&!KOPTS.includes(k)?[...KOPTS,k]:KOPTS;return'<option value="">종류</option>'+L.map(x=>`<option${x===k?' selected':''}>${esc(x)}</option>`).join('')}
+function kindFor(c){if(!c)return'';if(c.kind&&KOPTS.includes(c.kind))return c.kind;if(c.cat==='top'){const k=kindOf(c);return k==='스웨트'||k==='후디'?'맨투맨·후드':KOPTS.includes(k)?k:''}if(c.cat==='bottom'&&kindOf(c)==='스커트')return'스커트';return CAT2K[c.cat]||''}
 function addItem(it={}){const d=document.createElement('div');d.className='item';
- d.innerHTML=`<button type="button" class="hdl" aria-label="순서 바꾸기 (끌어서 옮기기)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M3 8h10M3 11h10"/></svg></button><input class="br" autocomplete="off" autocorrect="off" placeholder="브랜드" list="dlBrand" value="${esc(it.brand||'')}"><input class="nm" autocomplete="off" autocorrect="off" placeholder="예: 울 코트" list="dlName" value="${esc(it.name||'')}"><input class="co" type="hidden" value="${esc(it.color||'')}"><button type="button" class="cob" aria-label="색 찍기"></button><input class="sr" autocomplete="off" autocorrect="off" placeholder="산 곳 (예: 무신사)" list="dlStore" value="${esc(it.store||'')}"><select class="cu" aria-label="통화">${CURS.map(([v,n])=>`<option value="${v}"${v===(it.cur||st.cur)?' selected':''}>${n}</option>`).join('')}</select><input class="pr" autocomplete="off" autocorrect="off" placeholder="가격" inputmode="decimal" value="${esc(it.price||'')}"><button aria-label="삭제">✕</button>`;
+ d.innerHTML=`<button type="button" class="hdl" aria-label="순서 바꾸기 (끌어서 옮기기)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M3 8h10M3 11h10"/></svg></button><input class="br" autocomplete="off" autocorrect="off" placeholder="브랜드" list="dlBrand" value="${esc(it.brand||'')}"><input class="nm" autocomplete="off" autocorrect="off" placeholder="예: 울 코트" list="dlName" value="${esc(it.name||'')}"><select class="ki" aria-label="종류">${kindOpts(it.kind)}</select><input class="co" type="hidden" value="${esc(it.color||'')}"><button type="button" class="cob" aria-label="색 찍기"></button><input class="sr" autocomplete="off" autocorrect="off" placeholder="산 곳 (예: 무신사)" list="dlStore" value="${esc(it.store||'')}"><select class="cu" aria-label="통화">${CURS.map(([v,n])=>`<option value="${v}"${v===(it.cur||st.cur)?' selected':''}>${n}</option>`).join('')}</select><input class="pr" autocomplete="off" autocorrect="off" placeholder="가격" inputmode="decimal" value="${esc(it.price||'')}"><button aria-label="삭제">✕</button>`;
  d.querySelector('button[aria-label="삭제"]').onclick=()=>{if(pickRow===d)pickMode(null);d.remove();refresh()};
- paintSw(d);d.addEventListener('input',refresh);d.querySelector('.cu').addEventListener('change',e=>{st.cur=e.target.value;save();capEdited=false;refresh()});$('items').appendChild(d)}
-const items=()=>[...$('items').children].map(d=>({brand:d.querySelector('.br').value.trim(),name:d.querySelector('.nm').value.trim(),store:d.querySelector('.sr').value.trim(),price:d.querySelector('.pr').value.trim(),cur:d.querySelector('.cu').value||st.cur,color:d.querySelector('.co').value.trim()})).filter(i=>i.name);
+ paintSw(d);d.addEventListener('input',refresh);d.querySelector('.ki').addEventListener('change',()=>{d.classList.remove('auto');placeRow(d);capEdited=false;refresh()});d.querySelector('.cu').addEventListener('change',e=>{st.cur=e.target.value;save();capEdited=false;refresh()});$('items').appendChild(d)}
+const items=()=>[...$('items').children].map(d=>({brand:d.querySelector('.br').value.trim(),name:d.querySelector('.nm').value.trim(),store:d.querySelector('.sr').value.trim(),price:d.querySelector('.pr').value.trim(),cur:d.querySelector('.cu').value||st.cur,color:d.querySelector('.co').value.trim(),kind:d.querySelector('.ki').value})).filter(i=>i.name);
 function fillLists(){const u=a=>[...new Set(a.filter(Boolean))].slice(0,60).map(x=>`<option value="${esc(x)}">`).join('');
  let K2=[];try{K2=closet.filter(c=>!c.wish&&!c.unnamed)}catch(e){}$('dlBrand').innerHTML=u([...K2.map(c=>c.brand),...st.hist.map(h=>h.brand)]);$('dlName').innerHTML=u([...K2.map(c=>c.name),...st.hist.map(h=>h.name)]);$('dlStore').innerHTML=u(st.hist.map(h=>h.store))}
 ['아우터','상의','하의','신발'].forEach(n=>addItem({}));
@@ -531,7 +537,7 @@ fillLists();
 $('add').onclick=()=>{addItem({});const d=$('items').lastElementChild;d.querySelectorAll('input').forEach(e=>{e.value=''});d.querySelector('.cu').value=st.cur;paintSw(d);d.querySelector('.nm').placeholder='예: 셔츠';d.querySelector('.br').focus()};
 $('last').onclick=()=>{if(!st.last.length){$('copyMsg').textContent='아직 저장된 목록이 없어요.';return}$('items').innerHTML='';st.last.forEach(addItem);refresh()};
 // autofill store/price when a known item name is picked
-function known(){const m=new Map();for(const c of closet)if(!c.wish&&!c.unnamed&&c.name)m.set(((c.brand||'')+'|'+c.name).toLowerCase(),{brand:c.brand||'',name:c.name,store:c.store||'',price:c.price||'',cur:c.cur||'',color:colOf(c)||'',cat:c.cat,n:c.n||0,img:c.img||'',id:c.id});
+function known(){const m=new Map();for(const c of closet)if(!c.wish&&!c.unnamed&&c.name)m.set(((c.brand||'')+'|'+c.name).toLowerCase(),{kind:kindFor(c),brand:c.brand||'',name:c.name,store:c.store||'',price:c.price||'',cur:c.cur||'',color:colOf(c)||'',cat:c.cat,n:c.n||0,img:c.img||'',id:c.id});
  for(const h of st.hist){const k=((h.brand||'')+'|'+h.name).toLowerCase();if(h.name&&!m.has(k))m.set(k,{...h,n:0})}return[...m.values()]}
 function matchText(d){const br=d.querySelector('.br').value.trim().toLowerCase(),nm=d.querySelector('.nm').value.trim().toLowerCase();if(!nm)return null;
  let L=known().filter(k=>k.name.toLowerCase()===nm||((k.brand+' '+k.name).toLowerCase()===nm));if(br)L=L.filter(k=>!k.brand||k.brand.toLowerCase()===br);if(!L.length)return null;
@@ -539,12 +545,12 @@ function matchText(d){const br=d.querySelector('.br').value.trim().toLowerCase()
 function paintSw(d){const b=d.querySelector('.cob'),c=dotColor(d.querySelector('.co').value);b.style.background=c||'';b.classList.toggle('none',!c)}
 function nameOf(c){c=String(c||'');if(!/^#[0-9a-f]{6}$/i.test(c))return c;const r=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));let best='',bd=1e9;for(const[k,v]of Object.entries(PAL)){const d=(v[0]-r[0])**2+(v[1]-r[1])**2+(v[2]-r[2])**2;if(d<bd){bd=d;best=k}}return best}
 const rgbHex=c=>'#'+c.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('');
-let pickRow=null;function pickMode(d){if(pickRow)pickRow.querySelector('.cob').classList.remove('on');pickRow=d;if(d)d.querySelector('.cob').classList.add('on');$('wHead').classList.toggle('pickc',!!d);
+let pickRow=null,lastRow=null;function pickMode(d){if(pickRow)pickRow.querySelector('.cob').classList.remove('on');pickRow=d;if(d)d.querySelector('.cob').classList.add('on');$('wHead').classList.toggle('pickc',!!d);
  if(d)$('wTip').textContent='사진에서 이 옷을 톡 누르면 그 색이 들어가요';else renderPal()}
 function setRowCol(d,val){d.querySelector('.co').value=val;paintSw(d);capEdited=false;refresh()}
 function fillRow(d,h,force){const set=(sel,v)=>{const el=d.querySelector(sel);if(v&&(force||!el.value))el.value=v};
  if((h.brand+' '+h.name).toLowerCase()===d.querySelector('.nm').value.trim().toLowerCase())d.querySelector('.nm').value=h.name;
- set('.br',h.brand);set('.nm',h.name);set('.sr',h.store);if(h.price&&(force||!d.querySelector('.pr').value)){d.querySelector('.pr').value=h.price;if(h.cur)d.querySelector('.cu').value=h.cur}set('.co',h.color);paintSw(d)}
+ set('.br',h.brand);set('.nm',h.name);set('.sr',h.store);if(h.price&&(force||!d.querySelector('.pr').value)){d.querySelector('.pr').value=h.price;if(h.cur)d.querySelector('.cu').value=h.cur}set('.co',h.color);paintSw(d);const kk=h.kind||kindFor(h);if(kk&&(force||!d.querySelector('.ki').value)){const ki=d.querySelector('.ki');if(![...ki.options].some(o=>o.value===kk))ki.insertAdjacentHTML('beforeend',`<option>${esc(kk)}</option>`);ki.value=kk}}
 const onMatch=e=>{const t=e.target;if(!t.classList||!(t.classList.contains('nm')||t.classList.contains('br')))return;if(e.type==='input'&&e.inputType&&e.inputType!=='insertReplacementText')return;
  const d=t.closest('.item'),h=matchText(d);if(!h)return;const before=d.querySelector('.sr').value+d.querySelector('.pr').value+d.querySelector('.co').value+d.querySelector('.br').value;fillRow(d,h,false);
  if(before!==d.querySelector('.sr').value+d.querySelector('.pr').value+d.querySelector('.co').value+d.querySelector('.br').value){toast(`입었던 옷이라 내용을 채웠어요`);capEdited=false}refresh()};
@@ -559,6 +565,7 @@ $('items').addEventListener('pointerdown',e=>{const h=e.target.closest('.hdl');i
   const vh=innerHeight;if(y<120)scrollBy(0,-8);else if(y>vh-120)scrollBy(0,8)};
  const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);d.style.transform='';d.classList.remove('drag');capEdited=false;refresh()};
  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
+$('items').addEventListener('focusin',e=>{const d=e.target.closest&&e.target.closest('.item');if(d)lastRow=d});
 $('items').addEventListener('change',onMatch);$('items').addEventListener('input',onMatch);
 
 let vDate=null;const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1141,7 +1148,7 @@ function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('ootd',
 async function idbPut(f){try{const d=await idb();d.transaction('f','readwrite').objectStore('f').put(f,'draft')}catch(e){}}
 async function idbGet(){try{const d=await idb();return await new Promise(res=>{const q=d.transaction('f').objectStore('f').get('draft');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
 async function idbDel(){try{const d=await idb();d.transaction('f','readwrite').objectStore('f').delete('draft')}catch(e){}}
-function draft(){const rows=[...$('items').children].map(d=>({brand:d.querySelector('.br').value,name:d.querySelector('.nm').value,store:d.querySelector('.sr').value,price:d.querySelector('.pr').value}));
+function draft(){const rows=[...$('items').children].map(d=>({brand:d.querySelector('.br').value,name:d.querySelector('.nm').value,store:d.querySelector('.sr').value,price:d.querySelector('.pr').value,cur:d.querySelector('.cu').value,color:d.querySelector('.co').value,kind:d.querySelector('.ki').value}));
  return{sig:curSig,items:rows,hookTxt:$('hookTxt').value,title:$('title').value,tags:$('tags').value,cap:capEdited?$('cap').value:null,wLo:$('wLo').value,wHi:$('wHi').value,wSky:$('wSky').value,wxUser,loc:$('loc').value,locAuto,
   t0:loaded?T0():null,t1:loaded?T1():null,zm:$('zm').value,px:$('px').value,py:$('py').value,showDate:$('showDate').checked,showPrice:$('showPrice').checked,audio:$('audio').checked,pal:vidPal,bodyT,cutT,
   vDate:vDate?dkey(vDate):null,samples:anaDone?samples:[],anaV:3,kf,hide:hideSeg}}
@@ -1166,7 +1173,7 @@ $('save').onclick=async()=>{if(!blob)return;const d=today().dot.replace(/\./g,''
 
 // ---- my closet: cut each garment out of the best full-body frame and keep it per item ----
 const CATS={outer:'아우터',top:'상의',bottom:'하의',shoes:'신발',hat:'모자',bag:'가방',etc:'기타'};
-function catOf(i){const s=((i.brand||'')+' '+(i.name||'')).toLowerCase();
+function catOf(i){if(i.kind&&KCAT[i.kind])return KCAT[i.kind];const s=((i.brand||'')+' '+(i.name||'')).toLowerCase();
  const t=[['hat',/모자|캡|비니|버킷햇|볼캡|베레모|\bcap\b|\bhat\b|beanie|beret/],['shoes',/신발|스니커|운동화|부츠|로퍼|구두|샌들|슬리퍼|더비|뮬|sneaker|shoe|boot|loafer|sandal|slipper|에어포스|덩크|조던/],
   ['bag',/가방|백팩|토트|숄더백|크로스백|에코백|파우치|\bbag\b|backpack|tote/],['bottom',/하의|바지|팬츠|데님|청바지|슬랙스|치노|카고|조거|쇼츠|반바지|스커트|치마|pants|jeans|denim|slacks|shorts|skirt|trouser|chino/],
   ['outer',/코트|자켓|재킷|점퍼|패딩|파카|블루종|가디건|카디건|베스트|조끼|아우터|후리스|플리스|집업|coat|jacket|parka|blouson|cardigan|vest|fleece|anorak/],['top',/상의|티셔츠|반팔|긴팔|티(\s|$)|셔츠|니트|스웨터|맨투맨|후드|후디|블라우스|폴로|스웨트|탑|t-shirt|tee|shirt|knit|sweater|hoodie|sweat|polo|top|롱슬리브/]];
@@ -1253,7 +1260,7 @@ function vidCol(rgb){const mx=Math.max(...rgb),mn=Math.min(...rgb);const r=mx<90
 function autoParts(){if(st.autoParts===false||autoOff)return;const parts=partsCache&&partsCache.tok===vidTok?partsCache.parts:null;if(!parts)return;let ch=false;
  const rows=()=>[...$('items').children],val=(d,s2)=>d.querySelector(s2).value.trim(),HC={hat:['hat'],outer:['outer'],upper:parts.outer?['top']:['top','outer'],lower:['bottom'],shoes:['shoes']},have=p=>rows().some(d=>{const n=val(d,'.nm');return n&&HC[p].includes(catOf({brand:val(d,'.br'),name:n}))});
  for(const p of['hat','outer','upper','lower','shoes']){const pt=parts[p];if(!pt||!pt.rgb||pt.weak||have(p))continue;const col=vidCol(pt.rgb);if(!col)continue;
-  const empty=rows().find(d=>!val(d,'.nm')&&!val(d,'.br'));const d=empty||(addItem({}),$('items').lastElementChild);fillRow(d,{brand:'',name:`${col} ${PART_KO[p]}`,store:'',price:'',color:rgbHex(pt.rgb)},true);d.classList.add('auto');ch=true}
+  const empty=rows().find(d=>!val(d,'.nm')&&!val(d,'.br'));const d=empty||(addItem({}),$('items').lastElementChild);fillRow(d,{kind:{hat:'모자',outer:'아우터',lower:'바지',shoes:'신발'}[p]||'',brand:'',name:`${col} ${PART_KO[p]}`,store:'',price:'',color:rgbHex(pt.rgb)},true);d.classList.add('auto');ch=true}
  for(const d of rows()){const n=val(d,'.nm');if(!n||val(d,'.co'))continue;const cc=catOf({brand:val(d,'.br'),name:n}),p=cc==='outer'&&parts.outer?'outer':CAT2PART[cc];const pt=p&&parts[p];if(pt&&pt.rgb){d.querySelector('.co').value=rgbHex(pt.rgb);paintSw(d);ch=true}}
  const R=rows(),key=d=>{const n=val(d,'.nm');return n?RANK[catOf({brand:val(d,'.br'),name:n})]??6:9},sorted=[...R].sort((a,b)=>key(a)-key(b));if(sorted.some((d,i)=>d!==R[i])){sorted.forEach(d=>$('items').appendChild(d));ch=true}
  if(ch){capEdited=false;refresh()}}
@@ -1264,7 +1271,7 @@ function autoTags(){if(st.autoTags===false)return'';const list=items(),have=new 
  const lo=num($('wLo').value),hi=num($('wHi').value),tm=lo!=null&&hi!=null?(lo+hi)/2:(hi??lo),mo=(vDate||new Date()).getMonth()+1;if(tm!=null)add(tm<5?'한겨울코디':tm<12?'겨울코디':tm<20?(mo>=7?'가을코디':'봄코디'):'여름코디');
  const mine=($('tags').value.match(/#\S+/g)||[]).length;return out.slice(0,Math.max(0,5-mine)).join(' ')}
 function renderPal(){const el=$('palRow'),P=vidPal||[];el.innerHTML=P.length?P.map((c,i)=>`<button data-i="${i}" aria-label="이 색 빼기" style="background:rgb(${c.join(',')})"></button>`).join(''):'<span>아직 없어요</span>';
- $('wAuto').hidden=!(autoPal&&JSON.stringify(P)!==JSON.stringify(autoPal));try{updClr()}catch(e){}if(loaded&&palShot)$('wTip').textContent=P.length?'사진을 톡 누르면 그 자리 색으로 바꿔요 · 색을 누르면 빠져요':'사진을 톡 누르면 그 자리 색을 찍어요'}
+ $('wAuto').hidden=true;try{updClr()}catch(e){}if(loaded&&palShot)$('wTip').textContent='옷 줄의 색 칸을 누르고 사진에서 그 옷을 톡 누르면, 그 색이 옷 이름 앞에 들어가요'}
 $('palRow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!vidPal)return;hap();vidPal.splice(+b.dataset.i,1);palMan=true;if(!vidPal.length)vidPal=null;renderPal();refresh()});
 // the clearest full-body frame stays pinned above the form while typing; tap it to pick a colour
 function wearShot(){const c=$('wCv');let src=palShot;if(!src&&loaded&&v.readyState>=2&&v.videoWidth)src=v;if(!src){$('wEmpty').hidden=false;$('wNext').disabled=true;return}
@@ -1275,12 +1282,12 @@ $('wAuto').onclick=()=>{if(!autoPal)return;hap();vidPal=autoPal.map(c=>c.slice()
 $('wCv').addEventListener('click',e=>{if(!$('wEmpty').hidden)return;const c=$('wCv'),r=c.getBoundingClientRect(),s2=Math.min(r.width/c.width,r.height/c.height),ox=(r.width-c.width*s2)/2,oy=(r.height-c.height*s2)/2,
  x=Math.round((e.clientX-r.left-ox)/s2),y=Math.round((e.clientY-r.top-oy)/s2);if(x<0||y<0||x>=c.width||y>=c.height)return;const k=Math.max(3,Math.round(c.width/120));
  const d=c.getContext('2d',{willReadFrequently:true}).getImageData(Math.max(0,x-k),Math.max(0,y-k),2*k+1,2*k+1).data,ch=[[],[],[]];for(let i=0;i<d.length;i+=4){ch[0].push(d[i]);ch[1].push(d[i+1]);ch[2].push(d[i+2])}
- const col=ch.map(a=>a.sort((p,q)=>p-q)[a.length>>1]);if(pickRow){const d=pickRow;d.classList.remove('auto');pickMode(null);hap();setRowCol(d,rgbHex(col));return}if(!palMan||!vidPal){vidPal=[];palMan=true}if(vidPal.length>=6)vidPal.shift();vidPal.push(col);hap();renderPal();refresh()});
+ const col=ch.map(a=>a.sort((p,q)=>p-q)[a.length>>1]);if(!pickRow){const R2=[...$('items').children];pickRow=(lastRow&&lastRow.isConnected?lastRow:null)||R2.find(d=>d.querySelector('.nm').value.trim()&&!d.querySelector('.co').value)||R2.find(d=>!d.querySelector('.co').value)||null}if(pickRow){const d=pickRow;d.classList.remove('auto');pickMode(null);hap();setRowCol(d,rgbHex(col));return}if(!palMan||!vidPal){vidPal=[];palMan=true}if(vidPal.length>=6)vidPal.shift();vidPal.push(col);hap();renderPal();refresh()});
 // wrong guess? one tap clears everything the app filled in by itself; tapping an auto field selects it so typing replaces it
-function updClr(){const on=!!$('items').querySelector('.item.auto')||(!!vidPal&&!palMan&&!!autoPal);$('wClr').hidden=!on}
+function updClr(){const on=!!$('items').querySelector('.item.auto');$('wClr').hidden=!on}
 new MutationObserver(updClr).observe($('items'),{subtree:true,attributes:true,attributeFilter:['class'],childList:true});
 $('wClr').onclick=()=>{hap();autoOff=true;vidMatch=null;$('matchMsg').hidden=true;for(const d of[...$('items').querySelectorAll('.item.auto')])d.remove();if(!palMan){vidPal=null}
- if(!$('items').children.length)addItem({});capEdited=false;renderPal();updClr();refresh();$('wTip').textContent='지웠어요. 사진을 보면서 직접 적고, 사진을 톡톡 눌러 색을 찍어요'};
+ if(!$('items').children.length)addItem({});capEdited=false;renderPal();updClr();refresh();$('wTip').textContent='지웠어요. 사진을 보면서 직접 적고, 색 칸을 누른 뒤 사진을 톡 눌러 색을 넣어요'};
 $('items').addEventListener('focusin',e=>{const el=e.target;if(el.matches&&el.matches('input')&&el.closest('.item.auto'))setTimeout(()=>{try{el.select()}catch(_){}},0)});
 $('items').addEventListener('input',e=>{const d=e.target.closest&&e.target.closest('.item.auto');if(d)d.classList.remove('auto')});
 // CapCut-style templates: one tap sets format, hook, reveal, loop, length, font
@@ -1317,7 +1324,7 @@ $('eyeChips').addEventListener('click',e=>{const b=e.target.closest('button');if
 $('eyeClr').onclick=()=>{eyeCols=[];eyeDraw()};
 $('eyeX').onclick=()=>closeSheet($('eye'));
 $('eyeOk').onclick=()=>{vidPal=eyeCols.length?eyeCols.map(c=>c.slice()):null;closeSheet($('eye'));renderPal();refresh()};
-async function palRun(){if((vidPal&&palShot)||palP||!loaded)return palP;palP=(async()=>{const keep=vidPal;const el=$('palRow');el.hidden=false;el.innerHTML='<span class="spin"></span><span>찾는 중…</span>';$('wTip').textContent='옷이 다 보이는 장면을 찾는 중이에요…';
+async function palRun(){if((vidPal&&palShot)||palP||!loaded)return palP;palP=(async()=>{const keep=vidPal;const el=$('palRow');el.innerHTML='<span class="spin"></span><span>찾는 중…</span>';$('wTip').textContent='옷이 다 보이는 장면을 찾는 중이에요…';
  try{let a=T0();if(st.shoot==='trans'){if(cutT==null)cutT=await findCut(T0(),T1());if(cutT!=null)a=cutT}await grabParts(a,T1(),()=>{})}catch(e){console.warn(e)}if(keep)vidPal=keep;renderPal();wearShot();refresh()})();return palP}
 let closet=[],cf='all';
 const KINDS={outer:[['아우터',/아우터|outer/],['코트',/코트|coat/],['트렌치',/트렌치|trench/],['패딩',/패딩|다운|down|puffer/],['자켓',/자켓|재킷|jacket|블루종|점퍼|아노락/],['블레이저',/블레이저|blazer/],['가디건',/가디건|카디건|cardigan/],['플리스',/플리스|후리스|fleece/],['베스트',/베스트|조끼|vest/]],
@@ -1397,10 +1404,10 @@ const PCAT={upper:['top','outer'],lower:['bottom'],shoes:['shoes'],hat:['hat']},
 let vidMatch=null,matchRun=false,pickSel=new Set();
 $('matchMsg').addEventListener('click',e=>{const b=e.target.closest('.sugb');if(!b)return;const c=closet.find(x=>x.id===b.dataset.cid);if(c&&addFromCloset(c,true)){hap();refresh()}b.remove()});
 const inItems=c=>items().some(i=>(i.brand||'').toLowerCase()===(c.brand||'').toLowerCase()&&i.name.toLowerCase()===String(c.name||'').toLowerCase());
-function rankRow(d){const n=d.querySelector('.nm').value.trim();if(!n)return 99;return RANK[catOf({brand:d.querySelector('.br').value.trim(),name:n})]??6}
+function rankRow(d){const n=d.querySelector('.nm').value.trim(),k=d.querySelector('.ki').value;if(!n&&!k)return 99;return RANK[catOf({brand:d.querySelector('.br').value.trim(),name:n,kind:k})]??6}
 function placeRow(d){const L=$('items'),r=rankRow(d);if(r===99)return;const t=[...L.children].find(o=>o!==d&&rankRow(o)>r);if(t)L.insertBefore(d,t);else L.appendChild(d)}
 function addFromCloset(c,auto){if(inItems(c))return false;const empty=[...$('items').children].find(d=>!d.querySelector('.nm').value&&!d.querySelector('.br').value);
- const d=empty||(addItem({}),$('items').lastElementChild);fillRow(d,{brand:c.brand||'',name:c.name,store:c.store||'',price:c.price||'',cur:c.cur||'',color:colOf(c)||''},true);d.classList.toggle('auto',!!auto);placeRow(d);capEdited=false;return true}
+ const d=empty||(addItem({}),$('items').lastElementChild);fillRow(d,{kind:kindFor(c),brand:c.brand||'',name:c.name,store:c.store||'',price:c.price||'',cur:c.cur||'',color:colOf(c)||''},true);d.classList.toggle('auto',!!auto);placeRow(d);capEdited=false;return true}
 async function matchVideo(force){if(matchRun||!loaded||busy||(vidMatch&&!force))return vidMatch;const cand=closet.filter(c=>!c.wish&&!c.unnamed&&c.name&&typeof c.img==='string'&&c.img.startsWith('data:image/'));if(!cand.length)return null;
  matchRun=true;let parts=partsCache&&partsCache.tok===vidTok?partsCache.parts:null;$('matchMsg').hidden=false;$('matchMsg').innerHTML='<span class="spin"></span>영상 속 옷을 옷장과 맞춰 보는 중…';
  if(!parts)try{parts=await grabParts(T0(),T1(),t=>{$('matchMsg').innerHTML='<span class="spin"></span>영상 속 옷을 옷장과 맞춰 보는 중… '+(t.match(/\d+%/)||[''])[0]})}catch(e){console.warn(e)}
@@ -1546,14 +1553,32 @@ let curDet='',detDirty=false;$('cDetB')&&0;function openDetail(id){const c=close
   `<div class="tip"><div class="k">1번 입을 때마다의 가치</div><b>${p!=null&&w.length?esc(cu+Math.round(p/w.length).toLocaleString('ko-KR')):'가격을 적으면 계산돼요'}</b>${x?`<div>${x.ok?`기준(1번에 ${esc(st.vr.cur+st.vr.amt.toLocaleString('ko-KR'))})으로 ${x.need}번이면 본전인데 ${x.n}번 입어서 값어치를 했어요.`:`기준(1번에 ${esc(st.vr.cur+st.vr.amt.toLocaleString('ko-KR'))})으로 ${x.need}번은 입어야 본전이에요. 지금 ${x.n}번, ${x.left}번 남았어요.`}</div>${valHtml(c)}`:''}</div>`+
   `<div class="tip"><div class="k">언제 입었나</div><b>${w.length}번</b> · 처음 ${esc(c.first||w[0]||'-')} · 마지막 ${esc(c.last||'-')}${w.length?`<div>많이 입은 달: ${esc(topMonths(w))}</div><div>계절별: ${Object.entries(sea).filter(([,n])=>n).map(([k,n])=>k+' '+n).join(' · ')}</div>`:''}${monthChart(w)}<div class="s" style="margin-top:4px">최근 12개월 · 달마다 입은 횟수</div></div>`;
  $('cDetB').insertAdjacentHTML('beforeend',detActs(c));if($('cDet').hidden)openSheet($('cDet'))}
-$('cDetX').onclick=()=>closeSheet($('cDet'));$('cDetB').addEventListener('focusout',()=>setTimeout(()=>{if(detDirty&&!$('cDetB').contains(document.activeElement)&&!$('cDet').hidden&&curDet){detDirty=false;const sh=$('cDet').querySelector('.sheet'),sc=sh.scrollTop;openDetail(curDet);sh.scrollTop=sc}},200));$('cDetB').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||!e.target.matches('input'))return;e.preventDefault();const l=[...$('cDetB').querySelectorAll('input')],i=l.indexOf(e.target);if(i>=0&&i<l.length-1)l[i+1].focus();else e.target.blur()});$('cDet').addEventListener('click',e=>{if(e.target===$('cDet'))closeSheet($('cDet'))});
+$('cDetX').onclick=()=>closeSheet($('cDet'));
+// re-take a closet photo from the current video: draw a box over the item (or take the automatic cut), old photos stay in the history
+let rcId=null,rcSel=null,rcAutoUrl=null,rcIdx=0;
+function rcDraw(src){const c=$('rcCv'),w=src.videoWidth||src.width,h=src.videoHeight||src.height,sc=Math.min(1,900/Math.max(w,h));c.width=Math.round(w*sc);c.height=Math.round(h*sc);c.getContext('2d').drawImage(src,0,0,c.width,c.height);rcSel=null;$('rcBox').hidden=true;$('rcOk').disabled=true}
+function rcOpen(id){if(!loaded){toast('먼저 옷 기입 탭에서 이 옷이 잘 보이는 영상을 골라 주세요');return}const src=$('wEmpty').hidden?$('wCv'):(v.readyState>=2?v:null);if(!src)return;rcId=id;rcDraw(src);
+ const c=closet.find(x=>x.id===id),parts=partsCache&&partsCache.tok===vidTok?partsCache.parts:null,pk=c&&({top:'upper',outer:'upper',bottom:'lower',shoes:'shoes',hat:'hat'})[c.cat];rcAutoUrl=parts&&pk&&parts[pk]&&parts[pk].url||null;$('rcAuto').hidden=!rcAutoUrl;openSheet($('rc'))}
+{let p0=null;const cv2=$('rcCv'),pos=e=>{const r=cv2.getBoundingClientRect();return{x:Math.max(0,Math.min(r.width,e.clientX-r.left)),y:Math.max(0,Math.min(r.height,e.clientY-r.top)),r}};
+ cv2.addEventListener('pointerdown',e=>{e.preventDefault();try{cv2.setPointerCapture(e.pointerId)}catch(_){}p0=pos(e)});
+ cv2.addEventListener('pointermove',e=>{if(!p0)return;const p=pos(e),x=Math.min(p0.x,p.x),y=Math.min(p0.y,p.y),w=Math.abs(p.x-p0.x),h=Math.abs(p.y-p0.y),b=$('rcBox');b.hidden=false;b.style.left=(x+cv2.offsetLeft)+'px';b.style.top=(y+cv2.offsetTop)+'px';b.style.width=w+'px';b.style.height=h+'px';const k=cv2.width/p.r.width;rcSel={x:x*k,y:y*k,w:w*k,h:h*k};$('rcOk').disabled=!(w>20&&h>20)});
+ for(const ev of['touchstart','touchmove'])cv2.addEventListener(ev,e=>e.stopPropagation(),{passive:true});
+ const end=()=>{p0=null};cv2.addEventListener('pointerup',end);cv2.addEventListener('pointercancel',end)}
+async function rcSave(url){const c=closet.find(x=>x.id===rcId);if(!c||!db)return;const hist=[...new Set([c.img,...(c.imgs||[])].filter(Boolean))].filter(u=>u!==url).slice(0,5);const{id:_,...rest}=c;
+ try{await db.collection('closet').doc(c.id).set({...rest,img:url,imgs:hist,updated:Date.now()});hap();toast('사진을 바꿨어요. 예전 사진도 남아 있어요');closeSheet($('rc'))}catch(e){toast('저장에 실패했어요')}}
+$('rcOk').onclick=()=>{if(!rcSel)return;const c=$('rcCv'),o=document.createElement('canvas'),sc=Math.min(1,480/Math.max(rcSel.w,rcSel.h));o.width=Math.max(1,Math.round(rcSel.w*sc));o.height=Math.max(1,Math.round(rcSel.h*sc));o.getContext('2d').drawImage(c,rcSel.x,rcSel.y,rcSel.w,rcSel.h,0,0,o.width,o.height);rcSave(o.toDataURL('image/jpeg',.85))};
+$('rcAuto').onclick=()=>{if(rcAutoUrl)rcSave(rcAutoUrl)};
+$('rcX').onclick=()=>closeSheet($('rc'));$('rc').addEventListener('click',e=>{if(e.target===$('rc'))closeSheet($('rc'))});
+$('rcScene').onclick=async()=>{if(!loaded)return;hap();const b=$('rcScene');b.disabled=true;const N=8;rcIdx=(rcIdx+1)%N;const t=T0()+(T1()-T0())*(rcIdx+.5)/N;try{await lockA(async()=>{const V=await seekA(t);rcDraw(V)})}catch(e){}b.disabled=false};$('cDetB').addEventListener('focusout',()=>setTimeout(()=>{if(detDirty&&!$('cDetB').contains(document.activeElement)&&!$('cDet').hidden&&curDet){detDirty=false;const sh=$('cDet').querySelector('.sheet'),sc=sh.scrollTop;openDetail(curDet);sh.scrollTop=sc}},200));$('cDetB').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||!e.target.matches('input'))return;e.preventDefault();const l=[...$('cDetB').querySelectorAll('input')],i=l.indexOf(e.target);if(i>=0&&i<l.length-1)l[i+1].focus();else e.target.blur()});$('cDet').addEventListener('click',e=>{if(e.target===$('cDet'))closeSheet($('cDet'))});
 
 function detActs(c){const id=esc(c.id),opt=(arr,v,ph)=>`<option value="">${ph}</option>`+arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
  const nm=c.unnamed?`<div class="glist"><div class="nmrow b"><div class="s" style="margin-bottom:6px">이 옷의 이름을 붙여 주세요</div><input data-nb="${id}" placeholder="브랜드"><input data-nn="${id}" placeholder="${esc(CATS[c.cat]||'')} 이름"><button data-name="${id}" class="main" style="min-height:44px;font-size:1rem">이름 저장</button></div></div>`:'';
  const acts=`<div class="glist">${c.unnamed||c.wish?'':`<button data-wear="${id}">오늘 입은 옷에 넣기</button>`}<button data-fav="${id}">${c.fav?'즐겨찾기에서 빼기':'즐겨찾기'}</button></div>`;
  const inf=`<div class="lab" style="margin-left:16px">정보 <small>누르면 바로 고칠 수 있어요</small></div><div class="glist gin" data-ed="${id}"><label><span>브랜드</span><input data-f="brand" autocomplete="off" autocorrect="off" value="${esc(c.brand||'')}" placeholder="없음"></label><label><span>이름</span><input data-f="name" autocomplete="off" autocorrect="off" value="${esc(c.name||'')}" placeholder="${esc(CATS[c.cat]||'이름')}"></label><label><span>산 곳</span><input data-f="store" autocomplete="off" autocorrect="off" value="${esc(c.store||'')}" placeholder="없음"></label><label><span>가격</span><span class="prw"><select data-f="cur">${CURS.map(([k])=>`<option${k===(c.cur||st.cur)?' selected':''}>${k}</option>`).join('')}</select><input data-f="price" inputmode="decimal" autocomplete="off" value="${esc(c.price||'')}" placeholder="0"></span></label></div>`;
  const ed=`<div class="glist" data-ed="${id}"><label><span>종류 묶음</span><select data-f="cat">${Object.entries(CATS).map(([k,n])=>`<option value="${k}"${k===c.cat?' selected':''}>${n}</option>`).join('')}</select></label><label><span>종류</span><select data-f="kind">${opt((KINDS[c.cat]||[]).map(x=>x[0]),kindOf(c),'선택')}</select></label><label><span>재질</span><select data-f="mat">${opt(MATS.map(x=>x[0]),matOf(c),'선택')}</select></label><label><span>색</span><select data-f="color">${opt(Object.keys(PAL),colOf(c),'선택')}</select></label><label><span>계절</span><select data-f="season">${opt(['봄·가을','여름','겨울','사계절'],seasonOf(c),'선택')}</select></label></div>`;
- return nm+acts+(c.unnamed?'':inf)+`<div class="lab" style="margin-left:16px">정리</div>`+ed+`<div class="glist"><button class="dz" data-cdel="${id}">옷장에서 삭제</button></div>`}
+ const ph=[c.img,...(c.imgs||[])].filter(Boolean);
+ const pho=`<div class="lab" style="margin-left:16px">사진 <small>${ph.length>1?'누르면 대표 사진이 돼요':''}</small></div><div class="glist">${ph.length?`<div class="phist">${ph.map((u,i)=>`<button data-rep="${id}" data-i="${i}" class="${i?'':'on'}" aria-label="대표 사진으로"><img alt="" src="${esc(u)}"></button>`).join('')}</div>`:''}<button data-recap="${id}">지금 영상에서 이 옷 사진 다시 찍기</button></div>`;
+ return nm+acts+pho+(c.unnamed?'':inf)+`<div class="lab" style="margin-left:16px">정리</div>`+ed+`<div class="glist"><button class="dz" data-cdel="${id}">옷장에서 삭제</button></div>`}
 function closetStats(){const own=closet.filter(c=>!c.wish);if(!own.length){$('cStats').hidden=true;return}
  const tot=sumBy(own),old=own.filter(c=>daysSince(c.last)>=90).length,top=[...own].filter(c=>!c.unnamed).sort((a,b)=>(b.n||0)-(a.n||0)).slice(0,3);
  const cols={};own.forEach(c=>{const k=colOf(c);if(k)cols[k]=(cols[k]||0)+1});const cl=Object.entries(cols).sort((a,b)=>b[1]-a[1]).slice(0,6);
@@ -1568,7 +1593,7 @@ $('wAdd').onclick=async()=>{if(!db)return;const b=$('wB').value.trim(),n=$('wN')
 
 const ckey=i=>{let h=2166136261;for(const ch of((i.brand||'')+'|'+(i.name||'')).toLowerCase().replace(/\s+/g,'')){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return 'i_'+h.toString(16)};
 async function upsert(id,f,img,date){const ex=closet.find(c=>c.id===id)||{};const worn=[...new Set([...(ex.worn||[]),date])].sort().slice(-300);
- const{id:_x,...keep}=ex;const d={...keep,cat:ex.cat||f.cat,brand:f.brand||'',name:f.name||'',store:f.store||ex.store||'',price:f.price||ex.price||'',cur:(f.price?f.cur:ex.cur)||f.cur||st.cur,unnamed:!!f.unnamed&&!(f.brand||f.name),wish:false,...(f.color?{color:f.color}:{}),worn,n:worn.length,last:worn[worn.length-1],first:ex.first||worn[0],img:img?img.url:(ex.img||''),rgb:img&&img.rgb?img.rgb:(ex.rgb||null),updated:Date.now()};
+ const{id:_x,...keep}=ex;const d={...keep,cat:ex.cat||f.cat,brand:f.brand||'',name:f.name||'',store:f.store||ex.store||'',price:f.price||ex.price||'',cur:(f.price?f.cur:ex.cur)||f.cur||st.cur,unnamed:!!f.unnamed&&!(f.brand||f.name),wish:false,...(f.color?{color:f.color}:{}),...(f.kind?{kind:f.kind}:{}),worn,n:worn.length,last:worn[worn.length-1],first:ex.first||worn[0],img:img?img.url:(ex.img||''),rgb:img&&img.rgb?img.rgb:(ex.rgb||null),updated:Date.now()};
  await db.collection('closet').doc(id).set(d)}
 let closetRun=false;async function buildCloset(t0,t1,snap){if(!db){$('closetMsg').textContent='옷장은 claude.ai나 Claude 앱에서 열었을 때만 저장돼요.';return}if(closetRun||!loaded)return;closetRun=true;
  const say2=t=>{$('closetMsg').textContent=t};let parts=null;
@@ -1576,12 +1601,12 @@ let closetRun=false;async function buildCloset(t0,t1,snap){if(!db){$('closetMsg'
  try{if(!parts){say2('전신이 나온 장면을 못 찾아서 옷을 못 잘랐어요. 아이템 이름만 옷장에 담았어요.');parts={}}
   const used=new Set(),saved=[];
   for(const i of snap.items){if(!i.name&&!i.brand)continue;const c=catOf(i),p=c==='outer'||c==='top'?'upper':c==='bottom'?'lower':c==='shoes'?'shoes':c==='hat'?'hat':null;if(p)used.add(p);
-   await upsert(ckey(i),{cat:c,brand:i.brand,name:i.name,store:i.store,price:i.price,cur:i.cur||st.cur,color:nameOf(i.color)},p&&parts[p]||null,snap.date);saved.push(CATS[c]);
+   await upsert(ckey(i),{cat:c,brand:i.brand,name:i.name,store:i.store,price:i.price,cur:i.cur||st.cur,color:nameOf(i.color),kind:i.kind||''},p&&parts[p]||null,snap.date);saved.push(CATS[c]);
    const w=closet.find(x=>x.id==='w_'+ckey(i).slice(2));if(w)try{await db.collection('closet').doc(w.id).delete()}catch(e){}}
   for(const p of['upper','lower','shoes','hat'])if(!used.has(p)&&parts[p]){const c={upper:'top',lower:'bottom',shoes:'shoes',hat:'hat'}[p];await upsert(`u_${snap.date}_${p}`,{cat:c,unnamed:true},parts[p],snap.date);saved.push(CATS[c]+'(이름 없음)')}
   if(saved.length)say2(`옷장에 담았어요: ${saved.join(', ')}`);else if(Object.keys(parts).length)say2('잘라낸 옷이 없어요.')}
  catch(e){console.error(e);say2('옷장 저장에 실패했어요. "지금 영상으로 옷장에 담기"를 다시 눌러 주세요.')}finally{closetRun=false}}
-async function recordWear(snap){if(!db)return;try{for(const i of snap.items){if(!i.name&&!i.brand)continue;await upsert(ckey(i),{cat:catOf(i),brand:i.brand,name:i.name,store:i.store,price:i.price,cur:i.cur||st.cur,color:nameOf(i.color)},null,snap.date)}$('closetMsg').textContent='오늘 입은 옷을 옷장 기록에 더했어요.'}catch(e){}}
+async function recordWear(snap){if(!db)return;try{for(const i of snap.items){if(!i.name&&!i.brand)continue;await upsert(ckey(i),{cat:catOf(i),brand:i.brand,name:i.name,store:i.store,price:i.price,cur:i.cur||st.cur,color:nameOf(i.color),kind:i.kind||''},null,snap.date)}$('closetMsg').textContent='오늘 입은 옷을 옷장 기록에 더했어요.'}catch(e){}}
 function closetSnap(){return{items:items(),date:dkey(vDate||new Date())}}
 $('closetNow').onclick=()=>{if(!loaded){$('closetMsg').textContent='먼저 옷 기입 탭에서 영상을 골라 주세요.';return}if(busy)return;buildCloset(T0(),T1(),closetSnap())};
 function renderCloset(){fillCF();const fk=ck,fm=$('mF').value,fcol=ccol,q=$('qC').value.trim().toLowerCase(),fb=$('bF').value;const list=closet.filter(c=>cf==='all'||(cf==='etc'?!['outer','top','bottom','shoes','hat'].includes(c.cat):c.cat===cf)).filter(c=>(!fk||kindOf(c)===fk)&&(!fm||matOf(c)===fm)&&(!fcol||colOf(c)===fcol)&&(!fb||c.brand===fb)&&(!q||[c.brand,c.name,c.store,kindOf(c),colOf(c)].join(' ').toLowerCase().includes(q))).filter(c=>{const se=$('sF').value,sx=$('stF').value;if(se&&seasonOf(c)!==se)return false;if(sx==='wish')return !!c.wish;if(c.wish)return false;if(sx==='fav')return !!c.fav;if(sx==='old')return daysSince(c.last)>=90;return true});
@@ -1598,9 +1623,11 @@ const closetChg=async e=>{const sl=e.target.closest('select[data-f],input[data-f
  try{const{id:_,...rest}=c;await db.collection('closet').doc(id).set({...rest,[sl.dataset.f]:val,...(sl.dataset.f==='cat'?{kind:''}:{}),updated:Date.now()})}catch(err){toast('저장에 실패했어요')}};$('cDetB').addEventListener('change',closetChg);
 const closetAct=async e=>{const b=e.target.closest('button');if(!b||!db)return;if(b.closest('#cDetB')||b.dataset.fav)hap();
  if(b.dataset.det){openDetail(b.dataset.det);return}
+ if(b.dataset.recap){rcOpen(b.dataset.recap);return}
+ if(b.dataset.rep){const c=closet.find(x=>x.id===b.dataset.rep);if(!c)return;const ph=[c.img,...(c.imgs||[])].filter(Boolean),i=+b.dataset.i;if(!i||!ph[i])return;const{id:_,...rest}=c;try{await db.collection('closet').doc(c.id).set({...rest,img:ph[i],imgs:ph.filter((u,k)=>k!==i),updated:Date.now()})}catch(err){toast('저장에 실패했어요')}return}
  if(b.dataset.fav){const c=closet.find(x=>x.id===b.dataset.fav);if(!c)return;const{id:_,...rest}=c;try{await db.collection('closet').doc(c.id).set({...rest,fav:!c.fav,updated:Date.now()})}catch(err){}return}
  if(b.dataset.edit){const d=b.closest('.b').querySelector('[data-ed]');d.hidden=!d.hidden;return}
- if(b.dataset.wear){const c=closet.find(x=>x.id===b.dataset.wear);if(!c)return;const its=items();if(!its.some(i=>(i.brand||'')===c.brand&&i.name===c.name)){const empty=[...$('items').children].find(d=>!d.querySelector('.nm').value&&!d.querySelector('.br').value);if(empty)empty.remove();addItem({brand:c.brand,name:c.name,store:c.store,price:c.price,cur:c.cur,color:c.color||''});placeRow($('items').lastElementChild);capEdited=false;refresh()}closeSheet($('cDet'));toast(`"${c.brand?c.brand+' ':''}${c.name}"을 오늘 입은 옷에 넣었어요`);return}
+ if(b.dataset.wear){const c=closet.find(x=>x.id===b.dataset.wear);if(!c)return;const its=items();if(!its.some(i=>(i.brand||'')===c.brand&&i.name===c.name)){const empty=[...$('items').children].find(d=>!d.querySelector('.nm').value&&!d.querySelector('.br').value);if(empty)empty.remove();addItem({kind:kindFor(c),brand:c.brand,name:c.name,store:c.store,price:c.price,cur:c.cur,color:c.color||''});placeRow($('items').lastElementChild);capEdited=false;refresh()}closeSheet($('cDet'));toast(`"${c.brand?c.brand+' ':''}${c.name}"을 오늘 입은 옷에 넣었어요`);return}
  if(b.dataset.name){const id=b.dataset.name,c=closet.find(x=>x.id===id);const br=b.parentNode.querySelector('[data-nb]').value.trim(),nm=b.parentNode.querySelector('[data-nn]').value.trim();if(!c||!(br||nm))return;
   const nid=ckey({brand:br,name:nm});try{const ex=closet.find(x=>x.id===nid);const worn=[...new Set([...(ex&&ex.worn||[]),...(c.worn||[])])].sort();
    const base=ex||c;await db.collection('closet').doc(nid).set({cat:base.cat||c.cat,brand:br,name:nm,store:base.store||'',price:base.price||'',cur:base.cur||st.cur,unnamed:false,img:c.img||(ex&&ex.img)||'',worn,n:worn.length,last:worn[worn.length-1],first:worn[0],updated:Date.now()});await db.collection('closet').doc(id).delete()}catch(err){$('closetMsg').textContent='이름 저장에 실패했어요.'}return}
