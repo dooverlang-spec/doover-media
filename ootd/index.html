@@ -330,6 +330,7 @@ section .item:last-child{margin-bottom:12px}
 <div class="wx" style="margin-top:6px"><input id="wLo" inputmode="numeric" placeholder="최저 °C"><input id="wHi" inputmode="numeric" placeholder="최고 °C"><select id="wSky"><option value="">하늘</option><option>맑음</option><option>구름 조금</option><option>흐림</option><option>비</option><option>눈</option><option>바람</option></select></div>
 <button id="wxNow" style="width:100%;margin-top:6px">☀ 날씨 자동으로 불러오기</button>
 <label class="ck"><input type="checkbox" id="showPrice">가격도 영상에 표시 (끄면 캡션에만)</label>
+<label class="ck"><input type="checkbox" id="showTotal">총액도 영상에 표시 (목록 맨 아래)</label>
 <label class="ck"><input type="checkbox" id="audio" checked>원본 소리 살리기</label>
 </section>
 
@@ -419,7 +420,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 if(st.tags)$('tags').value=st.tags;
 if(st.title)$('title').value=st.title;$('showNo').checked=st.noOn!==false;
 // settings that should outlive each video: remembered in st, not only in the per-video draft
-for(const k of['showDate','showPrice','audio']){if(typeof st[k]==='boolean')$(k).checked=st[k];$(k).addEventListener('change',()=>{st[k]=$(k).checked;save()})}
+for(const k of['showDate','showPrice','showTotal','audio']){if(typeof st[k]==='boolean')$(k).checked=st[k];$(k).addEventListener('change',()=>{st[k]=$(k).checked;save()})}
 if(st.fs)$('fsize').value=st.fs;
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 window.__dbg=()=>({samples,faceAt,v,grabParts,catOf,T0,T1,isBack,rebuild,faceOval});function badge(p,t){const e=$('pct');if(p==null){e.hidden=true;return}e.hidden=false;e.firstChild.textContent=Math.max(0,Math.min(100,Math.round(p)))+'%';e.lastChild.textContent=t||''}
@@ -491,6 +492,7 @@ function makeOverlay(){const o=document.createElement('canvas');o.width=W;o.heig
  // items block
  const K=Math.max(.6,Math.min(1.6,+st.isz||1)),showP=$('showPrice').checked,maxW=Math.round(Math.min(W*.82,W*.6*Math.max(1,K))),lh=[60*K,44*K],gap=26*K;
  const rows=list.map(i=>({dot:dotColor(i.color),a:[i.brand,i.name].filter(Boolean).join(' '),b:[i.store,showP&&i.price?money(i.price,i.cur):''].filter(Boolean).join(' · ')}));
+ {const sm=$('showTotal').checked&&list.some(i=>num(i.price)!=null)?sumBy(list):'';if(sm)rows.push({total:true,a:'총액 '+sm,b:''})}
  c.font=`900 ${Math.round(56*K)}px ${FONT}`;let bw=0;rows.forEach(r=>{r.a=fit(c,r.a,maxW);bw=Math.max(bw,c.measureText(r.a).width)});
  c.font=`700 ${Math.round(38*K)}px ${FONT}`;rows.forEach(r=>{r.b=fit(c,r.b,maxW);bw=Math.max(bw,c.measureText(r.b).width)});
  const bh=rows.reduce((s,r)=>s+lh[0]+(r.b?lh[1]:0)+gap,0)-gap;const bottom=Math.round(H*.74),top=bottom-bh;
@@ -498,7 +500,8 @@ function makeOverlay(){const o=document.createElement('canvas');o.width=W;o.heig
  if(tag){c.fillStyle='rgba(255,255,255,.94)';rr(c,right?W-P-bw-56*K:P-28,top-52*K,bw+84*K,bh+84*K,26);c.fill()}
  else{const g=c.createLinearGradient(0,top-140,0,bottom+120);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.35,'rgba(0,0,0,.28)');g.addColorStop(.75,'rgba(0,0,0,.28)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,top-140,W,bh+260)}
  let y=top;rows.forEach(r=>{y+=lh[0]-10*K;const dx=right?x-(tag?28*K:0):x+(tag?28*K:0);
-  c.beginPath();c.arc(right?dx+24*K:dx-24*K,y-18*K,(r.dot?12:7)*K,0,7);c.fillStyle=r.dot||'#ff5a1f';c.fill();if(r.dot){c.lineWidth=3;c.strokeStyle=tag?'rgba(0,0,0,.25)':'rgba(255,255,255,.9)';c.stroke()}
+  if(r.total){c.fillStyle=tag?'rgba(0,0,0,.35)':'rgba(255,255,255,.8)';c.fillRect(right?dx-bw:dx,y-lh[0]+4*K,bw,3*K)}
+  if(!r.total){c.beginPath();c.arc(right?dx+24*K:dx-24*K,y-18*K,(r.dot?12:7)*K,0,7);c.fillStyle=r.dot||'#ff5a1f';c.fill();if(r.dot){c.lineWidth=3;c.strokeStyle=tag?'rgba(0,0,0,.25)':'rgba(255,255,255,.9)';c.stroke()}}
   shadow(!tag);c.font=`900 ${Math.round(56*K)}px ${FONT}`;c.fillStyle=tag?'#111':'#fff';c.fillText(r.a,dx,y);
   if(r.b){y+=lh[1];c.font=`700 ${Math.round(38*K)}px ${FONT}`;c.fillStyle=tag?'#555':'rgba(255,255,255,.88)';c.fillText(r.b,dx,y)}
   shadow(false);y+=gap+10*K});
@@ -773,7 +776,7 @@ function refresh(){overlay=makeOverlay();if(!busy)drawFrame();if(!capEdited)$('c
  st.tags=$('tags').value;st.title=$('title').value;save()}
 ['title','tags'].forEach(id=>$(id).addEventListener('input',()=>{capEdited=false;refresh()}));
 $('epNo').addEventListener('input',()=>{st.noManual=true;save();capEdited=false;refresh()});$('showNo').addEventListener('change',()=>{st.noOn=$('showNo').checked;save();capEdited=false;refresh()});
-['showDate','showPrice','wSky'].forEach(id=>$(id).addEventListener('change',()=>{capEdited=false;refresh()}));['wLo','wHi','loc'].forEach(id=>$(id).addEventListener('input',()=>{capEdited=false;refresh()}));
+['showDate','showPrice','showTotal','wSky'].forEach(id=>$(id).addEventListener('change',()=>{capEdited=false;refresh()}));['wLo','wHi','loc'].forEach(id=>$(id).addEventListener('input',()=>{capEdited=false;refresh()}));
 $('cur').addEventListener('click',()=>{setTimeout(()=>{for(const d of $('items').children)if(!d.querySelector('.pr').value)d.querySelector('.cu').value=st.cur;capEdited=false;refresh()})});
 $('items').addEventListener('input',()=>{capEdited=false});
 
