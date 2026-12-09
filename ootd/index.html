@@ -252,6 +252,9 @@ section .item:last-child{margin-bottom:12px}
 .sugs{display:flex;flex-direction:column;gap:6px;margin:8px 0 16px}.sugb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--field);border:0;border-radius:12px;padding:6px 10px 6px 6px;min-height:56px;color:var(--ink);font-weight:500;font-size:.9rem}
 .sugb img{width:44px;height:44px;object-fit:cover;border-radius:8px;background:#eee;flex:0 0 44px}.sugb span{flex:1}.sugb em{font-style:normal;color:var(--acc);font-weight:700}
 </style>
+<style>
+.palrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px;font-size:.82rem;color:var(--sub)}.palrow i{display:inline-block;width:26px;height:26px;border-radius:6px;border:1px solid rgba(0,0,0,.15)}.palrow span{margin-right:4px}
+</style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="OOTD"><meta name="theme-color" content="#ff5a1f"></head>
 <body>
 <header id="nav"><b id="navT">오늘의 OOTD</b><button id="newDraft" class="navbtn mk">초기화</button></header>
@@ -301,7 +304,7 @@ section .item:last-child{margin-bottom:12px}
 
 <section class="mk">
 <h2>2. 오늘 입은 것 <small>이름 · 산 곳 · 가격</small></h2>
-<button id="pickOpen" class="pickb"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 8.2a2.6 2.6 0 1 1 2.6-2.6c0 1.5-2.6 2-2.6 3.8L3.8 17a1.6 1.6 0 0 0 1 2.9h18.4a1.6 1.6 0 0 0 1-2.9L14 9.4"/></svg><span>옷장에서 고르기</span><small id="pickCnt"></small></button><p class="note" id="matchMsg" hidden></p>
+<button id="pickOpen" class="pickb"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 8.2a2.6 2.6 0 1 1 2.6-2.6c0 1.5-2.6 2-2.6 3.8L3.8 17a1.6 1.6 0 0 0 1 2.9h18.4a1.6 1.6 0 0 0 1-2.9L14 9.4"/></svg><span>옷장에서 고르기</span><small id="pickCnt"></small></button><div id="palRow" class="palrow" hidden></div><p class="note" id="matchMsg" hidden></p>
 <div id="items"></div>
 <div class="row"><button id="add">+ 아이템 추가</button><button id="last">지난번 목록 불러오기</button></div>
 <datalist id="dlBrand"></datalist><datalist id="dlName"></datalist><datalist id="dlStore"></datalist><datalist id="dlColor"><option value="블랙"><option value="화이트"><option value="그레이"><option value="차콜"><option value="네이비"><option value="베이지"><option value="카키"><option value="올리브"><option value="브라운"><option value="카멜"><option value="크림"><option value="아이보리"><option value="인디고"><option value="연청"><option value="중청"><option value="진청"><option value="스카이블루"><option value="버건디"><option value="머스타드"><option value="그린"><option value="레드"><option value="핑크"><option value="라벤더"><option value="오렌지"><option value="옐로우"><option value="스트라이프"><option value="체크"></datalist>
@@ -330,6 +333,9 @@ section .item:last-child{margin-bottom:12px}
 <div class="wx" style="margin-top:6px"><input id="wLo" inputmode="numeric" placeholder="최저 °C"><input id="wHi" inputmode="numeric" placeholder="최고 °C"><select id="wSky"><option value="">하늘</option><option>맑음</option><option>구름 조금</option><option>흐림</option><option>비</option><option>눈</option><option>바람</option></select></div>
 <button id="wxNow" style="width:100%;margin-top:6px">☀ 날씨 자동으로 불러오기</button>
 <label class="ck"><input type="checkbox" id="showPrice">가격도 영상에 표시 (끄면 캡션에만)</label>
+<label class="ck"><input type="checkbox" id="autoParts" checked>영상에서 옷 목록 자동으로 채우기 (예: 블랙 상의)</label>
+<label class="ck"><input type="checkbox" id="autoTags" checked>해시태그 자동 추가 (브랜드·색·계절)</label>
+<label class="ck"><input type="checkbox" id="showPal" checked>입은 옷 색을 영상 옆에 표시 (위→아래)</label>
 <label class="ck"><input type="checkbox" id="showTotal">총액도 영상에 표시 (목록 맨 아래)</label>
 <label class="ck"><input type="checkbox" id="audio" checked>원본 소리 살리기</label>
 </section>
@@ -420,8 +426,9 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 if(st.tags)$('tags').value=st.tags;
 if(st.title)$('title').value=st.title;$('showNo').checked=st.noOn!==false;
 // settings that should outlive each video: remembered in st, not only in the per-video draft
-for(const k of['showDate','showPrice','showTotal','audio']){if(typeof st[k]==='boolean')$(k).checked=st[k];$(k).addEventListener('change',()=>{st[k]=$(k).checked;save()})}
+for(const k of['showDate','showPrice','showTotal','showPal','autoParts','autoTags','audio']){if(typeof st[k]==='boolean')$(k).checked=st[k];$(k).addEventListener('change',()=>{st[k]=$(k).checked;save()})}
 if(st.fs)$('fsize').value=st.fs;
+let vidPal=null,palP=null,partsCache=null;
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 window.__dbg=()=>({samples,faceAt,v,grabParts,catOf,T0,T1,isBack,rebuild,faceOval});function badge(p,t){const e=$('pct');if(p==null){e.hidden=true;return}e.hidden=false;e.firstChild.textContent=Math.max(0,Math.min(100,Math.round(p)))+'%';e.lastChild.textContent=t||''}
 let curFile=null,overlay=null,loaded=false,busy=false,actx=null,srcNode=null,dest=null,blob=null,ext='mp4';
@@ -488,6 +495,7 @@ function makeOverlay(){const o=document.createElement('canvas');o.width=W;o.heig
  const lc=$('loc').value.trim();if(lc)pill(lc,'#2f6f4f');
  if(rouOn()){shadow(false);ly=rouBadge(c,P,ly,tag,shadow)}
  shadow(false);
+ if($('showPal').checked&&vidPal&&vidPal.length){const q=84,g=18,px=st.side==='right'?P:W-P-q;let py=Math.round(H*.3);c.save();for(const col of vidPal){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=14;c.fillStyle=`rgb(${col.join(',')})`;rr(c,px,py,q,q,14);c.fill();c.shadowColor='transparent';c.lineWidth=4;c.strokeStyle='rgba(255,255,255,.95)';c.stroke();py+=q+g}c.restore()}
  if(!list.length)return o;
  // items block
  const K=Math.max(.6,Math.min(1.6,+st.isz||1)),showP=$('showPrice').checked,maxW=Math.round(Math.min(W*.82,W*.6*Math.max(1,K))),lh=[60*K,44*K],gap=26*K;
@@ -664,7 +672,7 @@ async function analyze(){if(!loaded||st.face!=='auto')return;const tok=++anaToke
  if(tok!==anaToken)return;analyzing=false;if(!busy)badge(null);
  const ok=samples.filter(x=>x.ok).length;rebuild();anaDone=trackPts.length>0;
  msg(anaDone?`분석 끝: ${Math.round(ok/samples.length*100)}% 구간에서 얼굴을 찾았고 나머지는 앞뒤로 이어서 가려요. 놓친 곳은 미리보기에서 얼굴을 톡.`:'얼굴을 못 찾았어요. 미리보기에서 얼굴을 톡 눌러 위치를 알려 주세요.');
- v.currentTime=T0();setTimeout(()=>{if(!busy&&!pv&&(!items().length||[...$('items').children].some(d=>!d.querySelector('.nm').value&&!d.querySelector('.br').value)))matchVideo(false)},300)}
+ v.currentTime=T0();setTimeout(async()=>{if(busy||pv)return;try{await palRun()}catch(e){}if(!busy&&!pv&&(!items().length||[...$('items').children].some(d=>!d.querySelector('.nm').value&&!d.querySelector('.br').value))){try{await matchVideo(false)}catch(e){}autoParts()}else autoParts()},300)}
 function cleanTrack(){// drop single-sample jumps, then merge manual keyframes
  const ok=samples.filter(x=>x.ok);const out=[];
  for(let i=0;i<ok.length;i++){const a=ok[i-1],b=ok[i],c=ok[i+1];if(a&&c){const da=Math.hypot(b.cx-a.cx,b.cy-a.cy),dc=Math.hypot(b.cx-c.cx,b.cy-c.cy),dac=Math.hypot(a.cx-c.cx,a.cy-c.cy);if(da>b.r*4&&dc>b.r*4&&dac<b.r*2)continue}out.push(b)}
@@ -769,14 +777,14 @@ function weather(){const n=x=>{const m=String(x).match(/-?\d+(\.\d+)?/);return m
 function caption(){const dt=today(),list=items(),wx=weather();const no=getNo();let t=`${no?'#'+no+' ':''}${$('title').value.trim()||'오늘의 OOTD'} · ${dt.ko} (${dt.day})${wx?'\n날씨 '+wx.replace('  ·  ',' · '):''}${$('loc').value.trim()?'\n장소 '+$('loc').value.trim():''}${rouCap()}\n\n`;
  t+=list.map(i=>`· ${i.brand?i.brand+' ':''}${i.name}${i.color&&!i.name.includes(i.color)?' ('+i.color+')':''}${i.store?' — '+i.store:''}${i.price?' / '+money(i.price,i.cur):''}`).join('\n');
  if(list.filter(i=>num(i.price)!=null).length>1)t+=`\n\n합계 ${sumBy(list)}`;
- const tg=$('tags').value.trim();if(tg)t+='\n\n'+tg;return t}
+ const tg=[$('tags').value.trim(),autoTags()].filter(Boolean).join(' ');if(tg)t+='\n\n'+tg;return t}
 
 let capEdited=false;$('cap').addEventListener('input',()=>capEdited=true);
 function refresh(){overlay=makeOverlay();if(!busy)drawFrame();if(!capEdited)$('cap').value=caption();
  st.tags=$('tags').value;st.title=$('title').value;save()}
 ['title','tags'].forEach(id=>$(id).addEventListener('input',()=>{capEdited=false;refresh()}));
 $('epNo').addEventListener('input',()=>{st.noManual=true;save();capEdited=false;refresh()});$('showNo').addEventListener('change',()=>{st.noOn=$('showNo').checked;save();capEdited=false;refresh()});
-['showDate','showPrice','showTotal','wSky'].forEach(id=>$(id).addEventListener('change',()=>{capEdited=false;refresh()}));['wLo','wHi','loc'].forEach(id=>$(id).addEventListener('input',()=>{capEdited=false;refresh()}));
+['showDate','showPrice','showTotal','showPal','autoTags','wSky'].forEach(id=>$(id).addEventListener('change',()=>{capEdited=false;refresh()}));['wLo','wHi','loc'].forEach(id=>$(id).addEventListener('input',()=>{capEdited=false;refresh()}));
 $('cur').addEventListener('click',()=>{setTimeout(()=>{for(const d of $('items').children)if(!d.querySelector('.pr').value)d.querySelector('.cu').value=st.cur;capEdited=false;refresh()})});
 $('items').addEventListener('input',()=>{capEdited=false});
 
@@ -794,7 +802,7 @@ const backFromPicker=()=>{if(!picking)return;setTimeout(()=>{if(picking&&!$('fil
 addEventListener('focus',backFromPicker);document.addEventListener('visibilitychange',()=>{if(!document.hidden)backFromPicker()});
 $('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f){hudOff();return}picking=false;setTimeout(()=>{try{e.target.value=''}catch(_){}},0);hud('영상 여는 중…',`${f.size>=1e9?(f.size/1e9).toFixed(1)+'GB':Math.max(1,Math.round(f.size/1e6))+'MB'} 영상`,15);draftOff=false;let dr=null;try{dr=JSON.parse(localStorage.getItem('ootd.draft')||'null')}catch(_){}
  loadVideo(f,dr&&dr.sig===(f.name||'')+'|'+f.size?dr:null)});
-async function loadVideo(f,dr){anaToken++;try{vidMatch=null;$('matchMsg').hidden=true}catch(e){}analyzing=false;anaDone=false;samples=dr&&dr.anaV===3&&dr.samples||[];kf=dr&&dr.kf||[];hideSeg=dr&&Array.isArray(dr.hide)?dr.hide:[];hideA=null;trackPts=[];$('kfClr').hidden=!kf.length;if(!dr)readMeta(f);loaded=false;$('fname').textContent=f.name||'이어서 편집 중인 영상';curSig=(f.name||'')+'|'+f.size;curFile=f;badge(null);
+async function loadVideo(f,dr){anaToken++;try{vidMatch=null;$('matchMsg').hidden=true;vidPal=dr&&Array.isArray(dr.pal)?dr.pal:null;palP=null;partsCache=null;renderPal()}catch(e){}analyzing=false;anaDone=false;samples=dr&&dr.anaV===3&&dr.samples||[];kf=dr&&dr.kf||[];hideSeg=dr&&Array.isArray(dr.hide)?dr.hide:[];hideA=null;trackPts=[];$('kfClr').hidden=!kf.length;if(!dr)readMeta(f);loaded=false;$('fname').textContent=f.name||'이어서 편집 중인 영상';curSig=(f.name||'')+'|'+f.size;curFile=f;badge(null);
  say('영상 여는 중…');if(!$('hud').hidden)hud('영상 여는 중…',$('hudS').textContent,30);v.src=URL.createObjectURL(f);v.muted=true;try{v.load()}catch(_){}
  const ok=await withTimeout(new Promise((res,rej)=>{if(v.readyState>=1)return res();v.addEventListener('loadedmetadata',res,{once:true});v.addEventListener('error',rej,{once:true})}),15000).then(()=>1,()=>0);
  if(!ok||!v.videoWidth){hudOff();say('이 영상을 열 수 없어요. 다른 영상으로 해 주세요.',1);return}
@@ -999,7 +1007,7 @@ async function idbGet(){try{const d=await idb();return await new Promise(res=>{c
 async function idbDel(){try{const d=await idb();d.transaction('f','readwrite').objectStore('f').delete('draft')}catch(e){}}
 function draft(){const rows=[...$('items').children].map(d=>({brand:d.querySelector('.br').value,name:d.querySelector('.nm').value,store:d.querySelector('.sr').value,price:d.querySelector('.pr').value}));
  return{sig:curSig,items:rows,title:$('title').value,tags:$('tags').value,cap:capEdited?$('cap').value:null,wLo:$('wLo').value,wHi:$('wHi').value,wSky:$('wSky').value,wxUser,loc:$('loc').value,locAuto,
-  t0:loaded?T0():null,t1:loaded?T1():null,zm:$('zm').value,px:$('px').value,py:$('py').value,showDate:$('showDate').checked,showPrice:$('showPrice').checked,audio:$('audio').checked,
+  t0:loaded?T0():null,t1:loaded?T1():null,zm:$('zm').value,px:$('px').value,py:$('py').value,showDate:$('showDate').checked,showPrice:$('showPrice').checked,audio:$('audio').checked,pal:vidPal,
   vDate:vDate?dkey(vDate):null,samples:anaDone?samples:[],anaV:3,kf,hide:hideSeg}}
 let lastDraft='',draftOff=false;async function clearDraft(){draftOff=true;try{localStorage.removeItem(DKEY)}catch(e){}await idbDel()}
 setInterval(()=>{if(busy||analyzing||draftOff)return;try{const j=JSON.stringify(draft());if(j!==lastDraft){localStorage.setItem(DKEY,j);lastDraft=j}}catch(e){}},2000);
@@ -1024,8 +1032,8 @@ $('save').onclick=async()=>{if(!blob)return;const d=today().dot.replace(/\./g,''
 const CATS={outer:'아우터',top:'상의',bottom:'하의',shoes:'신발',hat:'모자',bag:'가방',etc:'기타'};
 function catOf(i){const s=((i.brand||'')+' '+(i.name||'')).toLowerCase();
  const t=[['hat',/모자|캡|비니|버킷햇|볼캡|베레모|\bcap\b|\bhat\b|beanie|beret/],['shoes',/신발|스니커|운동화|부츠|로퍼|구두|샌들|슬리퍼|더비|뮬|sneaker|shoe|boot|loafer|sandal|slipper|에어포스|덩크|조던/],
-  ['bag',/가방|백팩|토트|숄더백|크로스백|에코백|파우치|\bbag\b|backpack|tote/],['bottom',/바지|팬츠|데님|청바지|슬랙스|치노|카고|조거|쇼츠|반바지|스커트|치마|pants|jeans|denim|slacks|shorts|skirt|trouser|chino/],
-  ['outer',/코트|자켓|재킷|점퍼|패딩|파카|블루종|가디건|카디건|베스트|조끼|아우터|후리스|플리스|집업|coat|jacket|parka|blouson|cardigan|vest|fleece|anorak/],['top',/티셔츠|반팔|긴팔|티(\s|$)|셔츠|니트|스웨터|맨투맨|후드|후디|블라우스|폴로|스웨트|탑|t-shirt|tee|shirt|knit|sweater|hoodie|sweat|polo|top|롱슬리브/]];
+  ['bag',/가방|백팩|토트|숄더백|크로스백|에코백|파우치|\bbag\b|backpack|tote/],['bottom',/하의|바지|팬츠|데님|청바지|슬랙스|치노|카고|조거|쇼츠|반바지|스커트|치마|pants|jeans|denim|slacks|shorts|skirt|trouser|chino/],
+  ['outer',/코트|자켓|재킷|점퍼|패딩|파카|블루종|가디건|카디건|베스트|조끼|아우터|후리스|플리스|집업|coat|jacket|parka|blouson|cardigan|vest|fleece|anorak/],['top',/상의|티셔츠|반팔|긴팔|티(\s|$)|셔츠|니트|스웨터|맨투맨|후드|후디|블라우스|폴로|스웨트|탑|t-shirt|tee|shirt|knit|sweater|hoodie|sweat|polo|top|롱슬리브/]];
  for(const[c,r]of t)if(r.test(s))return c;return 'etc'}
 let segm=null;async function loadSeg(){if(segm)return segm;await loadDet();const base=new URL('mp/',location.href).href;const mp=await import(base+'vision_bundle.mjs');
  const buf=new Uint8Array(await (await fetch(base+'seg_model.wasm')).arrayBuffer());
@@ -1064,6 +1072,7 @@ async function grabParts(t0,t1,say2){await loadSeg();for(let i=0;i<50&&!pose;i++
  if(!(ok(11)||ok(12))||!(ok(23)||ok(24)))return null;
  const sh=avg([11,12].filter(ok),'y'),hp=avg([23,24].filter(ok),'y'),T=Math.max(20,hp-sh);
  const xs=L.filter(p=>p.ok).map(p=>p.x),bx0=Math.min(...xs)-T*.35,bx1=Math.max(...xs)+T*.35;
+ try{const ey=[2,5].filter(ok);const top=ey.length?avg(ey,'y')-T*1.3:sh-T*1.2;const ft=[27,28,29,30,31,32].filter(ok);const bot=ft.length?Math.max(...ft.map(i=>L[i].y))+T*.25:mh;vidPal=wearPal(m,mw,mh,bx0,top,bx1,bot,T)}catch(e){console.warn(e)}
  const parts={};
  parts.upper=cutPart(m,mw,mh,[4],bx0,sh-T*.3,bx1,hp+T*.04,.004);
  const an=[27,28].filter(ok);if(an.length){const a=Math.max(...an.map(i=>L[i].y));parts.lower=cutPart(m,mw,mh,[4],bx0,hp-T*.02,bx1,a-T*.02,.004);
@@ -1071,7 +1080,40 @@ async function grabParts(t0,t1,say2){await loadSeg();for(let i=0;i<50&&!pose;i++
   parts.shoes=cutPart(m,mw,mh,[4,5],fx0,a-T*.04,fx1,fy+T*.25,.0008)}
  else if(ok(25)||ok(26))parts.lower=cutPart(m,mw,mh,[4],bx0,hp-T*.02,bx1,mh,.004);
  const eyes=[2,5].filter(ok);if(eyes.length&&ok(0)){const ey=avg(eyes,'y'),nx=L[0].x;parts.hat=cutPart(m,mw,mh,[4,5],nx-T*.7,ey-T*1.2,nx+T*.7,ey-T*.06,.0015)}
- return parts}
+ partsCache={tok:anaToken,parts};return parts}
+// outfit colours top to bottom: k-means over clothing pixels (segmenter classes 4 clothes, 5 accessories), ordered by height
+function lab3(r,g,b){const f=c=>{c/=255;return c>.04045?Math.pow((c+.055)/1.055,2.4):c/12.92};const R=f(r),G=f(g),B=f(b);let x=(R*.4124+G*.3576+B*.1805)/.95047,y=R*.2126+G*.7152+B*.0722,z=(R*.0193+G*.1192+B*.9505)/1.08883;
+ const h=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;x=h(x);y=h(y);z=h(z);return[116*y-16,500*(x-y),200*(y-z)]}
+function wearPal(m,mw,mh,x0,y0,x1,y1,T){x0=Math.max(0,x0|0);x1=Math.min(mw,x1|0);y0=Math.max(0,y0|0);y1=Math.min(mh,y1|0);const img=fcx.getImageData(0,0,mw,mh).data;
+ const P=[],st2=Math.max(1,Math.round(Math.sqrt((x1-x0)*(y1-y0)/9000)));for(let y=y0;y<y1;y+=st2)for(let x=x0;x<x1;x+=st2){const k=m[y*mw+x];if(k!==4&&k!==5)continue;const i=(y*mw+x)*4;P.push({c:lab3(img[i],img[i+1],img[i+2]),r:img[i],g:img[i+1],b:img[i+2],x,y})}
+ if(P.length<200)return null;const K=Math.min(7,Math.max(2,Math.round(P.length/400)));const rnd=srand(7),d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
+ const C=[P[Math.floor(rnd()*P.length)].c.slice()];while(C.length<K){let tot=0;const ds=P.map(p=>{const d=Math.min(...C.map(c=>d2(p.c,c)));tot+=d;return d});let t=rnd()*tot,i=0;for(;i<P.length-1&&t>ds[i];i++)t-=ds[i];C.push(P[i].c.slice())}
+ let as=new Array(P.length).fill(0);for(let it=0;it<10;it++){P.forEach((p,j)=>{let b=0,bd=1e9;C.forEach((c,k)=>{const d=d2(p.c,c);if(d<bd){bd=d;b=k}});as[j]=b});C.forEach((c,k)=>{let n=0,s=[0,0,0];P.forEach((p,j)=>{if(as[j]===k){n++;s[0]+=p.c[0];s[1]+=p.c[1];s[2]+=p.c[2]}});if(n)C[k]=s.map(v=>v/n)})}
+ let cl=C.map((c,k)=>{const q=P.filter((p,j)=>as[j]===k);if(!q.length)return null;const ys=q.map(p=>p.y).sort((a,b)=>a-b),xs=q.map(p=>p.x),mx=xs.reduce((a,b)=>a+b,0)/xs.length;
+  return{lab:c,n:q.length,rgb:[0,1,2].map(i=>Math.round(q.reduce((s,p)=>s+[p.r,p.g,p.b][i],0)/q.length)),y:ys[ys.length>>1],sp:Math.sqrt(xs.reduce((s,x)=>s+(x-mx)**2,0)/xs.length)}}).filter(Boolean);
+ cl.sort((a,b)=>b.n-a.n);const out=[];for(const c of cl){if(c.n<P.length*.03)continue;const near=out.find(o=>{const d=Math.sqrt(d2(o.lab,c.lab));return d<12||(o.lab[0]<22&&c.lab[0]<22&&d<20)});if(near){near.n+=c.n;continue}out.push(c)}
+ out.sort((a,b)=>a.y-b.y);for(let i=0;i+1<out.length;i++){const a=out[i],b=out[i+1];if(Math.abs(a.y-b.y)<T*.35&&b.sp>a.sp*1.3){out[i]=b;out[i+1]=a}}
+ return out.slice(0,6).map(c=>c.rgb)}
+// anything still blank after the closet match: name it from the video ("블랙 상의"), fill missing colours, keep the list top to bottom
+const PART_KO={hat:'모자',upper:'상의',lower:'하의',shoes:'신발'},CAT2PART={hat:'hat',outer:'upper',top:'upper',bottom:'lower',shoes:'shoes'},RANK={hat:0,outer:1,top:2,bottom:3,shoes:4,bag:5,etc:6};
+// dark phone footage: lift a clearly tinted dark colour before naming it, so dark denim reads 네이비, not 블랙
+function vidCol(rgb){const mx=Math.max(...rgb),mn=Math.min(...rgb);const r=mx<90&&mx-mn>=12?rgb.map(v=>Math.round(v*90/mx)):rgb;return colOf({rgb:r})}
+function autoParts(){if(st.autoParts===false)return;const parts=partsCache&&partsCache.tok===anaToken?partsCache.parts:null;if(!parts)return;let ch=false;
+ const rows=()=>[...$('items').children],val=(d,s2)=>d.querySelector(s2).value.trim(),have=p=>rows().some(d=>{const n=val(d,'.nm');return n&&CAT2PART[catOf({brand:val(d,'.br'),name:n})]===p});
+ for(const p of['hat','upper','lower','shoes']){const pt=parts[p];if(!pt||!pt.rgb||have(p))continue;const col=vidCol(pt.rgb);if(!col)continue;
+  const empty=rows().find(d=>!val(d,'.nm')&&!val(d,'.br'));const d=empty||(addItem({}),$('items').lastElementChild);fillRow(d,{brand:'',name:`${col} ${PART_KO[p]}`,store:'',price:'',color:col},true);d.classList.add('auto');ch=true}
+ for(const d of rows()){const n=val(d,'.nm');if(!n||val(d,'.co'))continue;const p=CAT2PART[catOf({brand:val(d,'.br'),name:n})];const pt=p&&parts[p];if(pt&&pt.rgb){d.querySelector('.co').value=vidCol(pt.rgb);ch=true}}
+ const R=rows(),key=d=>{const n=val(d,'.nm');return n?RANK[catOf({brand:val(d,'.br'),name:n})]??6:9},sorted=[...R].sort((a,b)=>key(a)-key(b));if(sorted.some((d,i)=>d!==R[i])){sorted.forEach(d=>$('items').appendChild(d));ch=true}
+ if(ch){capEdited=false;refresh()}}
+// hashtags made from the outfit itself: brands, main colours, season
+function autoTags(){if(st.autoTags===false)return'';const list=items(),have=new Set(($('tags').value.match(/#\S+/g)||[]).map(x=>x.toLowerCase())),out=[];const add=t=>{t='#'+t.replace(/[\s'’.·]/g,'');if(t.length>1&&!have.has(t.toLowerCase())&&!out.includes(t))out.push(t)};
+ for(const i of list)if(i.brand)add(i.brand);
+ const cols=[...new Set(list.map(i=>i.color).filter(Boolean).map(c=>c.replace(/\s/g,'')))];cols.slice(0,2).forEach(c=>add(c+'코디'));
+ const lo=num($('wLo').value),hi=num($('wHi').value),tm=lo!=null&&hi!=null?(lo+hi)/2:(hi??lo),mo=(vDate||new Date()).getMonth()+1;if(tm!=null)add(tm<5?'한겨울코디':tm<12?'겨울코디':tm<20?(mo>=7?'가을코디':'봄코디'):'여름코디');
+ return out.join(' ')}
+function renderPal(){const el=$('palRow');if(!vidPal||!vidPal.length){el.hidden=true;return}el.hidden=false;el.innerHTML='<span>영상 속 옷 색 (위→아래)</span>'+vidPal.map(c=>`<i style="background:rgb(${c.join(',')})"></i>`).join('')}
+async function palRun(){if(vidPal||palP||!loaded||busy)return palP;palP=(async()=>{const was=busy;busy=true;const el=$('palRow');el.hidden=false;el.innerHTML='<span class="spin"></span><span>영상 속 옷 색 뽑는 중…</span>';
+ try{await grabParts(T0(),T1(),()=>{})}catch(e){console.warn(e)}finally{busy=was;try{v.currentTime=T0()}catch(e){}}renderPal();refresh()})();return palP}
 let closet=[],cf='all';
 const KINDS={outer:[['코트',/코트|coat/],['트렌치',/트렌치|trench/],['패딩',/패딩|다운|down|puffer/],['자켓',/자켓|재킷|jacket|블루종|점퍼|아노락/],['블레이저',/블레이저|blazer/],['가디건',/가디건|카디건|cardigan/],['플리스',/플리스|후리스|fleece/],['베스트',/베스트|조끼|vest/]],
  top:[['티셔츠',/티셔츠|반팔|긴팔|티(\s|$)|tee|t-shirt|롱슬리브/],['셔츠',/셔츠|shirt|블라우스/],['니트',/니트|스웨터|knit|sweater|터틀넥/],['스웨트',/맨투맨|스웨트|sweat/],['후디',/후드|후디|hood/],['폴로',/폴로|polo/]],
@@ -1153,8 +1195,8 @@ const inItems=c=>items().some(i=>(i.brand||'').toLowerCase()===(c.brand||'').toL
 function addFromCloset(c,auto){if(inItems(c))return false;const empty=[...$('items').children].find(d=>!d.querySelector('.nm').value&&!d.querySelector('.br').value);
  const d=empty||(addItem({}),$('items').lastElementChild);fillRow(d,{brand:c.brand||'',name:c.name,store:c.store||'',price:c.price||'',cur:c.cur||'',color:colOf(c)||''},true);d.classList.toggle('auto',!!auto);capEdited=false;return true}
 async function matchVideo(force){if(matchRun||!loaded||busy||(vidMatch&&!force))return vidMatch;const cand=closet.filter(c=>!c.wish&&!c.unnamed&&c.name&&typeof c.img==='string'&&c.img.startsWith('data:image/'));if(!cand.length)return null;
- matchRun=true;const was=busy;busy=true;let parts=null;$('matchMsg').hidden=false;$('matchMsg').innerHTML='<span class="spin"></span>영상 속 옷을 옷장과 맞춰 보는 중…';
- try{parts=await grabParts(T0(),T1(),t=>{$('matchMsg').innerHTML='<span class="spin"></span>영상 속 옷을 옷장과 맞춰 보는 중… '+(t.match(/\d+%/)||[''])[0]})}catch(e){console.warn(e)}finally{busy=was;try{v.currentTime=T0()}catch(e){}}
+ matchRun=true;const was=busy;busy=true;let parts=partsCache&&partsCache.tok===anaToken?partsCache.parts:null;$('matchMsg').hidden=false;$('matchMsg').innerHTML='<span class="spin"></span>영상 속 옷을 옷장과 맞춰 보는 중…';
+ if(!parts)try{parts=await grabParts(T0(),T1(),t=>{$('matchMsg').innerHTML='<span class="spin"></span>영상 속 옷을 옷장과 맞춰 보는 중… '+(t.match(/\d+%/)||[''])[0]})}catch(e){console.warn(e)}finally{busy=was;try{v.currentTime=T0()}catch(e){}}
  const out=[];if(parts){$('matchMsg').innerHTML='<span class="spin"></span>예전에 입은 옷인지 비교하는 중…';await loadEmb()}if(parts)for(const p of['upper','lower','shoes','hat']){if(!parts[p])continue;const h=await histOf(parts[p].url);if(!h)continue;const sc=[];
   for(const c of cand){if(!PCAT[p].includes(c.cat))continue;const r=await simClothes(parts[p].url,h,c);if(r)sc.push({c,s:r.s,h:r.h,e:r.e})}
   sc.sort((a,b)=>b.s-a.s);if(sc.length)out.push({p,url:parts[p].url,best:sc.slice(0,3)})}
