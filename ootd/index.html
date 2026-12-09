@@ -65,7 +65,7 @@ button.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight
 button:disabled{opacity:.45;cursor:default}
 .file{display:block;text-align:center;padding:14px;border:2px dashed var(--line);border-radius:12px;cursor:pointer;font-weight:600}
 .file input{display:none}
-.item{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1fr) 62px minmax(0,.8fr) 40px;grid-template-areas:'b b n n n' 'o s c p x';gap:6px;margin-bottom:12px}.item .br{grid-area:b}.item .nm{grid-area:n}.item .sr{grid-area:s}.item .pr{grid-area:p}.item .co{grid-area:o}.item .cob{grid-area:o}.item .cu{grid-area:c;padding:0 4px;font-size:0.882rem}.item button{grid-area:x}
+.item{display:grid;grid-template-columns:24px minmax(0,.75fr) minmax(0,1fr) 62px minmax(0,.8fr) 40px;grid-template-areas:'h b b n n n' 'h o s c p x';gap:6px;margin-bottom:12px}.item .br{grid-area:b}.item .nm{grid-area:n}.item .sr{grid-area:s}.item .pr{grid-area:p}.item .co{grid-area:o}.item .cob{grid-area:o}.item .hdl{grid-area:h;min-height:0;padding:0;margin:0 -4px;background:none;border:0;border-radius:8px;touch-action:none;color:var(--sub);cursor:grab;display:grid;place-items:center}.item .hdl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.item.drag{position:relative;z-index:4;background:var(--card);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.22);transition:none}.item.drag .hdl{color:var(--acc)}.item .cu{grid-area:c;padding:0 4px;font-size:0.882rem}.item button{grid-area:x}
 .item button{padding:0;color:var(--sub)}
 
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -198,7 +198,7 @@ details .tip{background:transparent;padding:0}
 @keyframes up{from{transform:translateY(100%)}}@keyframes fadeIn{from{opacity:0}}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--sub);border-radius:50%;animation:rot .8s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes rot{to{transform:rotate(360deg)}}
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;background:var(--bar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:var(--ink);padding:10px 16px;border-radius:999px;font-size:.88rem;font-weight:500;box-shadow:0 4px 20px rgba(0,0,0,.15);animation:fadeIn .2s}
-#hap{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;left:-9px}
+#hap{position:fixed;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;left:-9px}
 
 input[type=range]{-webkit-appearance:auto;appearance:auto;background:none;accent-color:var(--acc);min-height:32px}
 .ctl{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}.ctl button[hidden]{display:none}
@@ -519,7 +519,7 @@ seg('style','style');seg('maxLen','maxLen');{const SN={walk:'멀리서 걸어 �
 const CURS=[['₩','₩ 원'],['¥','¥ 엔'],['$','$'],['€','€']];
 const RATE={'¥':1,'₩':.11,'$':150,'€':160};// rough, for sorting only
 function addItem(it={}){const d=document.createElement('div');d.className='item';
- d.innerHTML=`<input class="br" autocomplete="off" autocorrect="off" placeholder="브랜드" list="dlBrand" value="${esc(it.brand||'')}"><input class="nm" autocomplete="off" autocorrect="off" placeholder="예: 울 코트" list="dlName" value="${esc(it.name||'')}"><input class="co" type="hidden" value="${esc(it.color||'')}"><button type="button" class="cob" aria-label="색 찍기"></button><input class="sr" autocomplete="off" autocorrect="off" placeholder="산 곳 (예: 무신사)" list="dlStore" value="${esc(it.store||'')}"><select class="cu" aria-label="통화">${CURS.map(([v,n])=>`<option value="${v}"${v===(it.cur||st.cur)?' selected':''}>${n}</option>`).join('')}</select><input class="pr" autocomplete="off" autocorrect="off" placeholder="가격" inputmode="decimal" value="${esc(it.price||'')}"><button aria-label="삭제">✕</button>`;
+ d.innerHTML=`<button type="button" class="hdl" aria-label="순서 바꾸기 (끌어서 옮기기)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M3 8h10M3 11h10"/></svg></button><input class="br" autocomplete="off" autocorrect="off" placeholder="브랜드" list="dlBrand" value="${esc(it.brand||'')}"><input class="nm" autocomplete="off" autocorrect="off" placeholder="예: 울 코트" list="dlName" value="${esc(it.name||'')}"><input class="co" type="hidden" value="${esc(it.color||'')}"><button type="button" class="cob" aria-label="색 찍기"></button><input class="sr" autocomplete="off" autocorrect="off" placeholder="산 곳 (예: 무신사)" list="dlStore" value="${esc(it.store||'')}"><select class="cu" aria-label="통화">${CURS.map(([v,n])=>`<option value="${v}"${v===(it.cur||st.cur)?' selected':''}>${n}</option>`).join('')}</select><input class="pr" autocomplete="off" autocorrect="off" placeholder="가격" inputmode="decimal" value="${esc(it.price||'')}"><button aria-label="삭제">✕</button>`;
  d.querySelector('button[aria-label="삭제"]').onclick=()=>{if(pickRow===d)pickMode(null);d.remove();refresh()};
  paintSw(d);d.addEventListener('input',refresh);d.querySelector('.cu').addEventListener('change',e=>{st.cur=e.target.value;save();capEdited=false;refresh()});$('items').appendChild(d)}
 const items=()=>[...$('items').children].map(d=>({brand:d.querySelector('.br').value.trim(),name:d.querySelector('.nm').value.trim(),store:d.querySelector('.sr').value.trim(),price:d.querySelector('.pr').value.trim(),cur:d.querySelector('.cu').value||st.cur,color:d.querySelector('.co').value.trim()})).filter(i=>i.name);
@@ -551,6 +551,14 @@ const onMatch=e=>{const t=e.target;if(!t.classList||!(t.classList.contains('nm')
 $('items').addEventListener('click',e=>{const b=e.target.closest('.cob');if(!b)return;hap();const d=b.closest('.item');
  if(pickRow===d){pickMode(null);return}if($('wEmpty').hidden){pickMode(d);return}
  const ip=document.createElement('input');ip.type='color';const cur=dotColor(d.querySelector('.co').value);ip.value=/^#[0-9a-f]{6}$/i.test(cur||'')?cur:'#808080';ip.oninput=()=>setRowCol(d,ip.value);ip.click()});
+$('items').addEventListener('pointerdown',e=>{const h=e.target.closest('.hdl');if(!h)return;e.preventDefault();const d=h.closest('.item'),L=$('items');try{h.setPointerCapture(e.pointerId)}catch(_){}
+ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const off=e.clientY-d.getBoundingClientRect().top;d.classList.add('drag');hap();
+ const mv=ev=>{const y=ev.clientY;for(const o of[...L.children]){if(o===d)continue;const r=o.getBoundingClientRect(),m=r.top+r.height/2,before=!!(o.compareDocumentPosition(d)&Node.DOCUMENT_POSITION_FOLLOWING);
+   if(before&&y<m){L.insertBefore(d,o);hap();break}if(!before&&y>m){L.insertBefore(d,o.nextSibling);hap();break}}
+  d.style.transform='';const top=d.getBoundingClientRect().top;d.style.transform=`translateY(${y-off-top}px)`;
+  const vh=innerHeight;if(y<120)scrollBy(0,-8);else if(y>vh-120)scrollBy(0,8)};
+ const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);d.style.transform='';d.classList.remove('drag');capEdited=false;refresh()};
+ h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
 $('items').addEventListener('change',onMatch);$('items').addEventListener('input',onMatch);
 
 let vDate=null;const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1389,8 +1397,10 @@ const PCAT={upper:['top','outer'],lower:['bottom'],shoes:['shoes'],hat:['hat']},
 let vidMatch=null,matchRun=false,pickSel=new Set();
 $('matchMsg').addEventListener('click',e=>{const b=e.target.closest('.sugb');if(!b)return;const c=closet.find(x=>x.id===b.dataset.cid);if(c&&addFromCloset(c,true)){hap();refresh()}b.remove()});
 const inItems=c=>items().some(i=>(i.brand||'').toLowerCase()===(c.brand||'').toLowerCase()&&i.name.toLowerCase()===String(c.name||'').toLowerCase());
+function rankRow(d){const n=d.querySelector('.nm').value.trim();if(!n)return 99;return RANK[catOf({brand:d.querySelector('.br').value.trim(),name:n})]??6}
+function placeRow(d){const L=$('items'),r=rankRow(d);if(r===99)return;const t=[...L.children].find(o=>o!==d&&rankRow(o)>r);if(t)L.insertBefore(d,t);else L.appendChild(d)}
 function addFromCloset(c,auto){if(inItems(c))return false;const empty=[...$('items').children].find(d=>!d.querySelector('.nm').value&&!d.querySelector('.br').value);
- const d=empty||(addItem({}),$('items').lastElementChild);fillRow(d,{brand:c.brand||'',name:c.name,store:c.store||'',price:c.price||'',cur:c.cur||'',color:colOf(c)||''},true);d.classList.toggle('auto',!!auto);capEdited=false;return true}
+ const d=empty||(addItem({}),$('items').lastElementChild);fillRow(d,{brand:c.brand||'',name:c.name,store:c.store||'',price:c.price||'',cur:c.cur||'',color:colOf(c)||''},true);d.classList.toggle('auto',!!auto);placeRow(d);capEdited=false;return true}
 async function matchVideo(force){if(matchRun||!loaded||busy||(vidMatch&&!force))return vidMatch;const cand=closet.filter(c=>!c.wish&&!c.unnamed&&c.name&&typeof c.img==='string'&&c.img.startsWith('data:image/'));if(!cand.length)return null;
  matchRun=true;let parts=partsCache&&partsCache.tok===vidTok?partsCache.parts:null;$('matchMsg').hidden=false;$('matchMsg').innerHTML='<span class="spin"></span>영상 속 옷을 옷장과 맞춰 보는 중…';
  if(!parts)try{parts=await grabParts(T0(),T1(),t=>{$('matchMsg').innerHTML='<span class="spin"></span>영상 속 옷을 옷장과 맞춰 보는 중… '+(t.match(/\d+%/)||[''])[0]})}catch(e){console.warn(e)}
@@ -1487,7 +1497,7 @@ $('wkIg').onclick=async()=>{if(!wkBlob)return;let copied=false;try{await navigat
 $('wkSave').onclick=async()=>{if(!wkBlob||!dl)return;try{await dl.save({filename:wkName(),data:wkBlob});toast('저장 창을 열었어요')}catch(e){}};
 
 // ---- iOS feel: haptic tick (Safari 18 switch trick), action sheet, sheets with swipe-down, nav bar, shrinking preview ----
-function hap(){try{$('hap').click()}catch(e){}try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
+function hap(){try{const ae=document.activeElement;$('hap').click();if(ae&&ae!==document.activeElement&&ae.focus&&ae.matches('input,textarea,select'))ae.focus({preventScroll:true})}catch(e){}try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
 let toastT;function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),2200)}
 function openSheet(el){el.hidden=false;document.documentElement.style.overflow='hidden';const sh=el.querySelector('.sheet');sh.style.transform='';sh.scrollTop=0}
 function closeSheet(el){if(el.hidden)return;const sh=el.querySelector('.sheet');sh.style.transition='transform .22s ease-in';sh.style.transform='translateY(100%)';setTimeout(()=>{el.hidden=true;sh.style.transition='';sh.style.transform='';if(el.id==='cDet')curDet='';if(![...document.querySelectorAll('.sheetbg')].some(x=>!x.hidden))document.documentElement.style.overflow=''},200)}
@@ -1590,7 +1600,7 @@ const closetAct=async e=>{const b=e.target.closest('button');if(!b||!db)return;i
  if(b.dataset.det){openDetail(b.dataset.det);return}
  if(b.dataset.fav){const c=closet.find(x=>x.id===b.dataset.fav);if(!c)return;const{id:_,...rest}=c;try{await db.collection('closet').doc(c.id).set({...rest,fav:!c.fav,updated:Date.now()})}catch(err){}return}
  if(b.dataset.edit){const d=b.closest('.b').querySelector('[data-ed]');d.hidden=!d.hidden;return}
- if(b.dataset.wear){const c=closet.find(x=>x.id===b.dataset.wear);if(!c)return;const its=items();if(!its.some(i=>(i.brand||'')===c.brand&&i.name===c.name)){const empty=[...$('items').children].find(d=>!d.querySelector('.nm').value&&!d.querySelector('.br').value);if(empty)empty.remove();addItem({brand:c.brand,name:c.name,store:c.store,price:c.price,cur:c.cur,color:c.color||''});capEdited=false;refresh()}closeSheet($('cDet'));toast(`"${c.brand?c.brand+' ':''}${c.name}"을 오늘 입은 옷에 넣었어요`);return}
+ if(b.dataset.wear){const c=closet.find(x=>x.id===b.dataset.wear);if(!c)return;const its=items();if(!its.some(i=>(i.brand||'')===c.brand&&i.name===c.name)){const empty=[...$('items').children].find(d=>!d.querySelector('.nm').value&&!d.querySelector('.br').value);if(empty)empty.remove();addItem({brand:c.brand,name:c.name,store:c.store,price:c.price,cur:c.cur,color:c.color||''});placeRow($('items').lastElementChild);capEdited=false;refresh()}closeSheet($('cDet'));toast(`"${c.brand?c.brand+' ':''}${c.name}"을 오늘 입은 옷에 넣었어요`);return}
  if(b.dataset.name){const id=b.dataset.name,c=closet.find(x=>x.id===id);const br=b.parentNode.querySelector('[data-nb]').value.trim(),nm=b.parentNode.querySelector('[data-nn]').value.trim();if(!c||!(br||nm))return;
   const nid=ckey({brand:br,name:nm});try{const ex=closet.find(x=>x.id===nid);const worn=[...new Set([...(ex&&ex.worn||[]),...(c.worn||[])])].sort();
    const base=ex||c;await db.collection('closet').doc(nid).set({cat:base.cat||c.cat,brand:br,name:nm,store:base.store||'',price:base.price||'',cur:base.cur||st.cur,unnamed:false,img:c.img||(ex&&ex.img)||'',worn,n:worn.length,last:worn[worn.length-1],first:worn[0],updated:Date.now()});await db.collection('closet').doc(id).delete()}catch(err){$('closetMsg').textContent='이름 저장에 실패했어요.'}return}
