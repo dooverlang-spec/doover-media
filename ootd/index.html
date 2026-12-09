@@ -498,7 +498,12 @@ const av=document.createElement('video');av.muted=true;av.playsInline=true;av.se
 let avOk=null,anaQ=Promise.resolve();
 function lockA(fn){const p=anaQ.then(fn,fn);anaQ=p.catch(()=>{});return p}
 async function avReady(){if(avOk===false||!av.src)return v;if(av.readyState<1){const ok=await withTimeout(new Promise((r,j)=>{av.addEventListener('loadedmetadata',r,{once:true});av.addEventListener('error',j,{once:true})}),8000).then(()=>1,()=>0);if(!ok||!av.videoWidth){avOk=false;return v}}return av}
-async function seekA(t){const V=await avReady();if(V===v)while(pv)await new Promise(r=>setTimeout(r,300));V.currentTime=Math.min(Math.max(0,t),(V.duration||t+1)-0.05);const ok=await withTimeout(once(V,'seeked'),3000).then(()=>1,()=>0);
+function avPark(){try{if(av.src){av.dataset.src=av.src;av.pause();av.removeAttribute('src');av.load()}}catch(e){}}
+function avUnpark(){try{if(av.dataset.src&&!av.getAttribute('src')&&v.src===av.dataset.src){av.src=av.dataset.src;avOk=null;try{av.load()}catch(_){}}}catch(e){}}
+// export: seek and make sure the decoder really landed on that frame (iPhone sometimes drops a seek and leaves the old picture)
+async function seekV(t){for(let k=0;k<4;k++){const tt=Math.max(0,t-0.004*k);v.currentTime=tt;const ok=await withTimeout(once(v,'seeked'),k?6000:4000).then(()=>1,()=>0);
+ if(ok&&Math.abs(v.currentTime-tt)<0.12){if(v.readyState<2)await withTimeout(once(v,'canplay'),1500).catch(()=>{});return true}await new Promise(r=>setTimeout(r,80))}return false}
+async function seekA(t){while(busy)await new Promise(r=>setTimeout(r,400));const V=await avReady();if(V===v)while(pv||busy)await new Promise(r=>setTimeout(r,300));V.currentTime=Math.min(Math.max(0,t),(V.duration||t+1)-0.05);const ok=await withTimeout(once(V,'seeked'),3000).then(()=>1,()=>0);
  if(V===av&&(!ok||av.readyState<2)){avOk=false;return seekA(t)}return V}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 window.__dbg=()=>({samples,faceAt,v,grabParts,catOf,T0,T1,isBack,rebuild,faceOval});function badge(p,t){const e=$('pct');if(p==null){e.hidden=true;return}e.hidden=false;e.firstChild.textContent=Math.max(0,Math.min(100,Math.round(p)))+'%';e.lastChild.textContent=t||''}
@@ -977,8 +982,8 @@ async function exportOffline(t0,t1,keep){
   for(let i=0;i<nh;i++){if(err)throw err;drawHook(ctx,i/fps,hb);if(i===0)first=snap();enc1(off+i);while(enc.encodeQueueSize>3)await new Promise(r=>setTimeout(r,4))}off+=nh;v.currentTime=t0;await withTimeout(once(v,'seeked'),4000).catch(()=>{})}
  if(RI){drawFrame();const base=document.createElement('canvas');base.width=W;base.height=H;base.getContext('2d').drawImage(cv,0,0);const bl=blurOf(base),D=introDur(RI),ni=Math.round(D*fps);
   for(let i=0;i<ni;i++){if(err)throw err;drawIntro(ctx,i/fps,RI,base,bl);if(!first&&i===0)first=snap();enc1(off+i);while(enc.encodeQueueSize>3)await new Promise(r=>setTimeout(r,4))}off+=ni}
- for(let i=0;i<n;i++){if(err)throw err;
-  const t=Math.min(t0+i/fps+0.001,v.duration-0.01);v.currentTime=t;await withTimeout(once(v,'seeked'),4000).catch(()=>{});
+ let stuck=0;for(let i=0;i<n;i++){if(err)throw err;
+  const t=Math.min(t0+(i+0.5)/fps,v.duration-0.01);if(!await seekV(t))stuck++;
   drawFrame();if(i===(n>>1))midShot=shotOf(cv);if(i===0&&!first)first=snap();const LF=12;if($('loopEnd').checked&&first&&n>LF*3&&i>=n-LF){ctx.save();ctx.globalAlpha=(i-(n-LF)+1)/(LF+1);ctx.drawImage(first,0,0);ctx.restore()}const fr=new VideoFrame(cv,{timestamp:Math.round((i+off)*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(fr,{keyFrame:(i+off)%60===0});fr.close();
   while(enc.encodeQueueSize>3)await new Promise(r=>setTimeout(r,4));
   if(i%3===0){const p=(i+1)/n*(acfg?95:100);$('prog').style.width=p+'%';badge(p,'영상 만드는 중')}}
@@ -999,9 +1004,9 @@ $('go').onclick=async()=>{if(busy)return;midShot='';if(pv)stopPv();if(!loaded){s
  // iPhone: unlock playback and audio inside the tap itself, before any await
  v.muted=!keep;let unlock=null;try{unlock=v.play()}catch(e){}
  if(keep){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}}
- busy=true;$('go').disabled=true;$('result').hidden=true;$('prog').style.width='0%';
+ busy=true;avPark();$('go').disabled=true;$('result').hidden=true;$('prog').style.width='0%';
  let wl=null;try{wl=await navigator.wakeLock.request('screen')}catch(e){}
- const fail=(t)=>{busy=false;badge(null);try{wl&&wl.release()}catch(e){}$('go').disabled=false;try{v.pause()}catch(e){}say(t,1)};
+ const fail=(t)=>{busy=false;avUnpark();badge(null);try{wl&&wl.release()}catch(e){}$('go').disabled=false;try{v.pause()}catch(e){}say(t,1)};
  try{
  if(unlock)await unlock;v.pause();
  }catch(e){return fail('영상 재생이 막혔어요('+(e.name||e)+'). 무음 모드를 끄고 다시 눌러 보세요.')}
@@ -1011,7 +1016,7 @@ $('go').onclick=async()=>{if(busy)return;midShot='';if(pv)stopPv();if(!loaded){s
  if(st.face==='auto'&&!det&&!detBad){say('얼굴 인식 준비 중…');try{await withTimeout(loadDet(),20000)}catch(e){detBad=true;$('faceMsg').textContent='얼굴 인식이 늦어서 이번엔 끄고 만들었어요. "직접 위치"를 쓰면 확실해요.'}}
  trk=null;lastScan=-1;ti=0;scanBest=null;
  const ml=+st.maxLen||0,[t0,t1]=keepWin(Math.max(0,T0()),Math.min(v.duration,T1()),ml);
- const finish=(thumb,note)=>{busy=false;badge(null);try{wl&&wl.release()}catch(e){}$('go').disabled=false;$('prog').style.width='100%';
+ const finish=(thumb,note)=>{busy=false;avUnpark();badge(null);try{wl&&wl.release()}catch(e){}$('go').disabled=false;$('prog').style.width='100%';
   $('out').src=URL.createObjectURL(blob);$('result').hidden=false;$('resNone').hidden=true;
   {const no=getNo();if(no){st.lastNo=Math.max(st.lastNo||0,no);st.noManual=false;save()}}const csnap=closetSnap();saveRecord(thumb);clearDraft();st.done=true;save();setTimeout(()=>{autoNo();refresh();buildCloset(T0(),T1(),csnap)},400);$('draftMsg').textContent='영상을 만들어서 편집 기록을 초기화했어요. 다음 영상은 새로 시작돼요.';
   say(`완성! ${(blob.size/1048576).toFixed(1)}MB · ${ext.toUpperCase()}`+(note?' · '+note:'')+(ext==='webm'?' (인스타가 거부하면 사파리나 최신 크롬에서 다시 만들어 주세요)':''));
