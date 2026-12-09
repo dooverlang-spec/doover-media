@@ -418,6 +418,10 @@ if(!st.v3){st.cover='blur';st.fs=1;st.v3=1}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 if(st.tags)$('tags').value=st.tags;
 if(st.title)$('title').value=st.title;$('showNo').checked=st.noOn!==false;
+// settings that should outlive each video: remembered in st, not only in the per-video draft
+for(const k of['showDate','showPrice','audio']){if(typeof st[k]==='boolean')$(k).checked=st[k];$(k).addEventListener('change',()=>{st[k]=$(k).checked;save()})}
+if(st.fs)$('fsize').value=st.fs;
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 window.__dbg=()=>({samples,faceAt,v,grabParts,catOf,T0,T1,isBack,rebuild,faceOval});function badge(p,t){const e=$('pct');if(p==null){e.hidden=true;return}e.hidden=false;e.firstChild.textContent=Math.max(0,Math.min(100,Math.round(p)))+'%';e.lastChild.textContent=t||''}
 let curFile=null,overlay=null,loaded=false,busy=false,actx=null,srcNode=null,dest=null,blob=null,ext='mp4';
 
