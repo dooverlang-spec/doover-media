@@ -27,7 +27,13 @@ html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;touch-ac
 .wempty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:.78rem;line-height:1.4;color:var(--sub);padding:8px;background:var(--field)}
 .wside{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.wlab{font-weight:700;font-size:.9rem}.wlab small{font-weight:500;color:var(--sub)}
 .wpal{display:flex;flex-wrap:wrap;gap:6px;min-height:34px;align-items:center;font-size:.8rem;color:var(--sub)}.wpal button{width:34px;height:34px;min-height:0;padding:0;border-radius:8px;border:1px solid rgba(128,128,128,.35)}
-.wtip{font-size:.78rem;line-height:1.35;color:var(--sub);margin:0}.wbtns{margin-top:auto;display:flex;flex-direction:column;gap:6px}.wsm{min-height:36px;font-size:.82rem;padding:0 10px}#fsTl .hd{display:none}#fsTl .tl{cursor:pointer}.wclr{background:var(--field);color:#d70015;font-weight:700}
+.wtip{font-size:.78rem;line-height:1.35;color:var(--sub);margin:0}.wbtns{margin-top:auto;display:flex;flex-direction:column;gap:6px}.wsm{min-height:36px;font-size:.82rem;padding:0 10px}#fsTl .hd{display:none}#fsTl .tl{cursor:pointer}.tpls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 10px}
+.tpls button{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:6px;border-radius:14px;background:var(--field);border:2px solid transparent;min-height:0;text-align:left;color:var(--ink)}
+.tpls button.on{border-color:var(--acc);background:light-dark(#fff,#2c2c2e)}
+.tpls .mock{aspect-ratio:4/5;border-radius:10px;background:linear-gradient(#3a3a3c,#1c1c1e);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:6px;font-weight:900;font-size:.9rem;line-height:1.1;overflow:hidden}
+.tpls .mock small{display:block;font-size:.62rem;font-weight:700;opacity:.75;margin-top:4px}.tpls b{font-size:.84rem;padding:0 2px}.tpls i{font-style:normal;font-size:.7rem;color:var(--sub);line-height:1.3;padding:0 2px 2px}
+.tplnow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--field);border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:.88rem}.tplnow button{min-height:32px;padding:0 12px;font-size:.8rem}
+.wclr{background:var(--field);color:#d70015;font-weight:700}
 .item .cob{min-height:0;height:100%;min-width:0;padding:0;border-radius:10px;border:1px solid rgba(128,128,128,.35);background:var(--field);position:relative}
 .item .cob.none::after{content:"색";position:absolute;inset:0;display:grid;place-items:center;font-size:.85rem;color:var(--sub);font-weight:500}
 .item .cob.on{outline:3px solid var(--acc);outline-offset:2px}.whead.pickc #wShot{outline:3px solid var(--acc);outline-offset:-3px}
@@ -319,8 +325,28 @@ section .item:last-child{margin-bottom:12px}
 <input id="loc" placeholder="예: Shibuya, Tokyo">
 </section>
 <section class="wr"><button class="main" id="toEdit">다 적었어요 · 편집하러 가기</button></section>
+
+<section id="tplSec" data-tab="pick">
+<h2>1. 템플릿 고르기 <small>하나 고르면 훅·등장·길이·글씨체가 한 번에 맞춰져요</small></h2>
+<div class="tpls" id="tpls"></div>
+<details id="tplMore"><summary>세부 조정 (촬영 형식 · 훅 · 길이 · 글씨체)</summary>
+<div class="lab">조회수 올리기 <small>잘 되는 OOTD 릴스 공통 패턴</small></div>
+<div class="lab">촬영 형식 <small>찍은 방식에 맞춰 첫 장면·아이템 등장·길이를 맞춰요</small></div>
+<div class="seg" id="shoot"><button data-v="walk" class="on">걸어와 돌기</button><button data-v="spin">제자리 돌기</button><button data-v="mirror">거울 셀카</button></div>
+<div class="seg" id="shoot2" style="margin-top:6px"><button data-v="pan">위→아래 훑기</button><button data-v="trans">변신 전환</button></div>
+<p class="note" id="shootNote"></p>
+<label class="ck"><input type="checkbox" id="hook" checked>첫 1초 훅 (코디 + 큰 문구)</label>
+<input id="hookTxt" placeholder="첫 화면 문구 (비우면 자동)">
+<label class="ck"><input type="checkbox" id="stagger" checked>아이템 하나씩 순서대로 등장</label>
+<label class="ck"><input type="checkbox" id="loopEnd" checked>끝→처음 이어서 반복 재생</label>
+<label class="ck"><input type="checkbox" id="capCta" checked>캡션 훅 + 댓글·공유 유도</label>
+<div class="lab">영상 길이 최대 <small>앞부분부터 써요 · 짧을수록 끝까지 봐요</small></div>
+<div class="seg" id="maxLen"><button data-v="0">끄기</button><button data-v="15" class="on">15초</button><button data-v="30">30초</button></div>
+<div class="lab">글씨체 <small>영상 글씨·룰렛에 들어가요</small></div><div class="fpick" id="fontPick"></div>
+</details>
+</section>
 <section id="rouSec" data-tab="pick">
-<h2>오늘의 룰렛 <small id="tipWx"></small></h2>
+<h2>2. 오늘의 색 룰렛 <small>건너뛰어도 돼요</small> <small id="tipWx"></small></h2>
 <div class="seg" id="rMode"><button data-v="color" class="on">색 룰렛</button><button data-v="manual">직접 고르기</button><button data-v="item">아이템</button></div>
 <div id="rMan" hidden><p class="note" style="margin:8px 0 4px">입을 색을 순서대로 눌러요 (최대 5개). 다시 누르면 빠져요.</p><div class="mgrid" id="mGrid"></div><div class="row" style="margin-top:8px"><label class="mpick"><input type="color" id="mColor" value="#7a5c3e"><span>다른 색</span></label><button id="mClr">비우기</button></div></div>
 <div class="seg" id="rN"><button data-v="1">1색</button><button data-v="2">2색</button><button data-v="3" class="on">3색</button><button data-v="4">4색</button><button data-v="5">5색</button></div>
@@ -332,6 +358,7 @@ section .item:last-child{margin-bottom:12px}
 <div class="row" style="margin-top:8px"><button id="tipAgain">다른 스타일 보기</button></div>
 </section>
 <div id="rouBan" class="rouban mk"></div>
+<section data-tab="pick"><button class="main" id="toWear">다음: 옷 기입</button></section>
 
 
 <section class="mk">
@@ -344,9 +371,9 @@ section .item:last-child{margin-bottom:12px}
 
 <section class="mk">
 <h2>글씨 · 모양</h2>
+<div class="tplnow" id="tplNow"></div>
 <div class="lab">제목</div><input id="title" value="오늘의 OOTD">
 <div class="lab">번호 (영상 만들 때마다 1씩 자동으로 올라가요)</div><div style="display:flex;align-items:center;gap:10px"><label class="ck" style="margin:0"><input type="checkbox" id="showNo" checked>번호 넣기</label><b style="font-size:20px">#</b><input id="epNo" type="number" inputmode="numeric" min="1" style="width:110px"></div>
-<div class="lab">글씨체 <small>영상 글씨·룰렛에 들어가요</small></div><div class="fpick" id="fontPick"></div>
 <div class="lab">글자 스타일</div>
 <div class="seg" id="style"><button data-v="shadow" class="on">흰 글씨</button><button data-v="tag">태그 카드</button></div>
 <div class="lab">목록 위치</div>
@@ -363,18 +390,6 @@ section .item:last-child{margin-bottom:12px}
 <label class="ck"><input type="checkbox" id="showPal" checked>입은 옷 색을 영상 옆에 표시 (위→아래)</label>
 <label class="ck"><input type="checkbox" id="showTotal">총액도 영상에 표시 (목록 맨 아래)</label>
 <label class="ck"><input type="checkbox" id="audio" checked>원본 소리 살리기</label>
-<div class="lab">조회수 올리기 <small>잘 되는 OOTD 릴스 공통 패턴</small></div>
-<div class="lab">촬영 형식 <small>찍은 방식에 맞춰 첫 장면·아이템 등장·길이를 맞춰요</small></div>
-<div class="seg" id="shoot"><button data-v="walk" class="on">걸어와 돌기</button><button data-v="spin">제자리 돌기</button><button data-v="mirror">거울 셀카</button></div>
-<div class="seg" id="shoot2" style="margin-top:6px"><button data-v="pan">위→아래 훑기</button><button data-v="trans">변신 전환</button></div>
-<p class="note" id="shootNote"></p>
-<label class="ck"><input type="checkbox" id="hook" checked>첫 1초 훅 (코디 + 큰 문구)</label>
-<input id="hookTxt" placeholder="첫 화면 문구 (비우면 자동)">
-<label class="ck"><input type="checkbox" id="stagger" checked>아이템 하나씩 순서대로 등장</label>
-<label class="ck"><input type="checkbox" id="loopEnd" checked>끝→처음 이어서 반복 재생</label>
-<label class="ck"><input type="checkbox" id="capCta" checked>캡션 훅 + 댓글·공유 유도</label>
-<div class="lab">영상 길이 최대 <small>앞부분부터 써요 · 짧을수록 끝까지 봐요</small></div>
-<div class="seg" id="maxLen"><button data-v="0">끄기</button><button data-v="15" class="on">15초</button><button data-v="30">30초</button></div>
 </section>
 
 <section class="mk">
@@ -390,6 +405,7 @@ section .item:last-child{margin-bottom:12px}
 <button class="main" id="ig">인스타에 올리기</button>
 <button id="save" style="margin-top:8px;width:100%">폰에 저장하기</button>
 <p class="note" id="saveMsg"></p>
+<button id="newStart" style="width:100%;margin-top:8px">새로 시작하기 (추천부터)</button>
 <div id="capBox" style="margin-top:18px">
 <h2>캡션 <small>가격·매장 기록용</small></h2>
 <div class="lab">해시태그</div><input id="tags" value="#OOTD #오늘의코디 #데일리룩 #outfitoftheday">
@@ -997,7 +1013,7 @@ $('go').onclick=async()=>{if(busy)return;midShot='';if(pv)stopPv();if(!loaded){s
  const ml=+st.maxLen||0,[t0,t1]=keepWin(Math.max(0,T0()),Math.min(v.duration,T1()),ml);
  const finish=(thumb,note)=>{busy=false;badge(null);try{wl&&wl.release()}catch(e){}$('go').disabled=false;$('prog').style.width='100%';
   $('out').src=URL.createObjectURL(blob);$('result').hidden=false;$('resNone').hidden=true;
-  {const no=getNo();if(no){st.lastNo=Math.max(st.lastNo||0,no);st.noManual=false;save()}}const csnap=closetSnap();saveRecord(thumb);clearDraft();setTimeout(()=>{autoNo();refresh();buildCloset(T0(),T1(),csnap)},400);$('draftMsg').textContent='영상을 만들어서 편집 기록을 초기화했어요. 다음 영상은 새로 시작돼요.';
+  {const no=getNo();if(no){st.lastNo=Math.max(st.lastNo||0,no);st.noManual=false;save()}}const csnap=closetSnap();saveRecord(thumb);clearDraft();st.done=true;save();setTimeout(()=>{autoNo();refresh();buildCloset(T0(),T1(),csnap)},400);$('draftMsg').textContent='영상을 만들어서 편집 기록을 초기화했어요. 다음 영상은 새로 시작돼요.';
   say(`완성! ${(blob.size/1048576).toFixed(1)}MB · ${ext.toUpperCase()}`+(note?' · '+note:'')+(ext==='webm'?' (인스타가 거부하면 사파리나 최신 크롬에서 다시 만들어 주세요)':''));
   $('saveMsg').textContent='';setTab('log')};
  if(canOff){say('준비 중…');badge(0,'영상 만드는 중');v.currentTime=t0;await withTimeout(once(v,'seeked'),5000).catch(()=>{});drawFrame();
@@ -1254,6 +1270,28 @@ $('wClr').onclick=()=>{hap();autoOff=true;vidMatch=null;$('matchMsg').hidden=tru
  if(!$('items').children.length)addItem({});capEdited=false;renderPal();updClr();refresh();$('wTip').textContent='지웠어요. 사진을 보면서 직접 적고, 사진을 톡톡 눌러 색을 찍어요'};
 $('items').addEventListener('focusin',e=>{const el=e.target;if(el.matches&&el.matches('input')&&el.closest('.item.auto'))setTimeout(()=>{try{el.select()}catch(_){}},0)});
 $('items').addEventListener('input',e=>{const d=e.target.closest&&e.target.closest('.item.auto');if(d)d.classList.remove('auto')});
+// CapCut-style templates: one tap sets format, hook, reveal, loop, length, font
+const TPLS=[
+ {id:'walk',name:'걸어와 한 바퀴',d:'걸어 들어와 멈추고 돌기',m:'오늘<br>이렇게',sub:'첫 1초 큰 문구',set:{shoot:'walk',font:'mag'}},
+ {id:'price',name:'가격 공개',d:'첫 화면 총액, 아이템마다 가격',m:'총 ₩89,000',sub:'가격 훅 · 30초',set:{shoot:'walk',font:'poster',maxLen:'30',showPrice:true,showTotal:true}},
+ {id:'spin',name:'제자리 360°',d:'제자리에서 한 바퀴',m:'360°<br>OOTD',sub:'돌면서 하나씩',set:{shoot:'spin',font:'cover'}},
+ {id:'mirror',name:'거울 셀카',d:'거울 앞에서 폰 들고',m:'거울<br>셀카',sub:'반복 없이 깔끔',set:{shoot:'mirror',font:'dohyeon',loopEnd:false}},
+ {id:'pan',name:'위→아래 훑기',d:'모자부터 신발까지 훑기',m:'TOP<br>↓<br>SHOES',sub:'훑는 순서대로',set:{shoot:'pan',font:'bagel'}},
+ {id:'trans',name:'변신 전환',d:'박수·점프로 옷 바뀌기',m:'BEFORE<br>AFTER',sub:'전환 뒤부터',set:{shoot:'trans',font:'gugi'}},
+ {id:'plain',name:'심플 기록',d:'훅 없이 담백하게, 길이 그대로',m:'오늘의<br>OOTD',sub:'기록용',set:{shoot:'walk',font:'sansb',hook:false,stagger:false,loopEnd:false,capCta:false,maxLen:'0'}}];
+const TDEF={hook:true,stagger:true,loopEnd:true,capCta:true,maxLen:'15',showPrice:false,showTotal:false};
+function renderTpl(){const cur=st.tpl;$('tpls').innerHTML=TPLS.map(t=>{const f=FONTS.find(x=>x.id===t.set.font);return`<button data-t="${t.id}" class="${cur===t.id?'on':''}"><div class="mock" style="font-family:${f&&f.fam?`'${f.fam}',`:''}system-ui">${t.m}<small>${esc(t.sub)}</small></div><b>${esc(t.name)}</b><i>${esc(t.d)}</i></button>`}).join('');
+ const T=TPLS.find(x=>x.id===cur);$('tplNow').innerHTML=`<span>템플릿 <b>${T?esc(T.name):'직접 설정'}</b></span><button id="tplChg">바꾸기</button>`;$('toWear').textContent=T?`「${T.name}」 템플릿으로 시작 · 다음: 옷 기입`:'다음: 옷 기입'}
+async function applyTpl(id){const T=TPLS.find(x=>x.id===id);if(!T)return;const S={...TDEF,...T.set};st.tpl=id;save();
+ const sh=[...$('shoot').children,...$('shoot2').children].find(b=>b.dataset.v===S.shoot);if(sh&&st.shoot!==S.shoot)sh.click();
+ const ml=$('maxLen').querySelector(`[data-v="${S.maxLen}"]`);if(ml)ml.click();
+ for(const k of['hook','stagger','loopEnd','capCta','showPrice','showTotal']){if($(k).checked!==S[k]){$(k).checked=S[k];$(k).dispatchEvent(new Event('change'))}}
+ renderTpl();capEdited=false;refresh();try{await setFont(S.font,true)}catch(e){}}
+$('tpls').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;hap();applyTpl(b.dataset.t)});
+$('tplNow').addEventListener('click',e=>{if(e.target.closest('#tplChg')){hap();setTab('pick')}});
+$('toWear').onclick=()=>{hap();if(!st.tpl)applyTpl('walk');setTab('wear')};
+$('newStart').onclick=async()=>{hap();await clearDraft();st.done=true;st.tab='pick';save();try{location.reload()}catch(e){setTab('pick')}};
+renderTpl();for(const t of TPLS)try{loadFont(FONTS.find(x=>x.id===t.set.font)).then(()=>{if(document.body.dataset.tab==='pick')renderTpl()})}catch(e){}
 $('goWear').onclick=()=>{hap();setTab('wear')};$('toEdit').onclick=()=>{hap();setTab('make')};
 let eyeCols=[];
 function eyeOpen(){if(!loaded)return;const c=$('eyeCv'),src=palShot||(()=>{const t=document.createElement('canvas');t.width=Math.min(720,v.videoWidth);t.height=Math.round(v.videoHeight*t.width/v.videoWidth);t.getContext('2d').drawImage(v,0,0,t.width,t.height);return t})();
@@ -1457,7 +1495,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=[...documen
 document.addEventListener('click',e=>{const b=e.target.closest('.seg button,.chips button,button.main');if(b)hap()},true);
 document.addEventListener('change',e=>{if(e.target.type==='checkbox'&&e.target.closest('label.ck'))hap()},true);
 {let raf=0;const onS=()=>{raf=0;if(document.body.classList.contains('kbd'))return;const y=window.scrollY;$('nav').classList.toggle('show',y>36);if(document.body.classList.contains('kbd'))return;const was=document.body.classList.contains('cmp'),cmp=document.body.dataset.tab==='make'&&!document.querySelector('.stage.full')&&(was?y>40:y>160);if(cmp!==document.body.classList.contains('cmp'))document.body.classList.toggle('cmp',cmp);document.querySelector('.head').classList.toggle('shadow',y>120)};addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(onS)},{passive:true});onS()}
-setTab(st.tab||'pick');
+if(st.done){st.done=false;save();setTab('pick')}else setTab(st.tab||'pick');
 {const vv=window.visualViewport;document.addEventListener('focusin',e=>{const sh=e.target.closest&&e.target.closest('.sheetbg .sheet');if(!sh||!e.target.matches('input,textarea,select'))return;const f=()=>{if(vv)sh.style.maxHeight=Math.round(vv.height*.94)+'px';const r=e.target.getBoundingClientRect(),sr=sh.getBoundingClientRect(),vh=vv?vv.height:innerHeight;if(r.bottom>vh-16||r.top<sr.top+8)sh.scrollTo({top:sh.scrollTop+r.top-sr.top-sh.clientHeight/3,behavior:'smooth'})};setTimeout(f,120);setTimeout(f,450)});
  document.addEventListener('focusout',e=>{const sh=e.target.closest&&e.target.closest('.sheetbg .sheet');if(sh)setTimeout(()=>{if(!sh.contains(document.activeElement))sh.style.maxHeight=''},200)})}
 for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
