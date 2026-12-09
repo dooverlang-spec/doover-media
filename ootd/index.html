@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>오늘의 OOTD</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -18,8 +18,19 @@ LAYOUT: one phone column: preview, then video, items, options, make, result, cap
 *{box-sizing:border-box;min-width:0}
 html{font-size:17px;font:-apple-system-body;-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo",Pretendard,"Noto Sans KR",system-ui,sans-serif;font-size:1rem;line-height:1.45;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 main{max-width:560px;margin:0 auto;padding:18px 16px 110px}
+body.kbd main{position:fixed;left:0;right:0;top:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:45vh}body.kbd #tabs{display:none}body.kbd .stage{transition:none}
+input,select,textarea{font-size:max(16px,1rem)!important}
+html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
+.whead{position:sticky;top:calc(var(--navh) + env(safe-area-inset-top));z-index:5;background:var(--bg);margin:0 -16px 12px;padding:6px 16px 10px;display:flex;gap:12px;align-items:stretch;box-shadow:0 .5px 0 var(--line)}
+.wshot{position:relative;flex:0 0 auto;border-radius:12px;overflow:hidden;background:var(--field);height:min(36vh,460px);aspect-ratio:9/16}
+#wCv{display:block;height:100%;width:100%;object-fit:contain;touch-action:manipulation;cursor:crosshair}
+.wempty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:.78rem;line-height:1.4;color:var(--sub);padding:8px;background:var(--field)}
+.wside{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.wlab{font-weight:700;font-size:.9rem}.wlab small{font-weight:500;color:var(--sub)}
+.wpal{display:flex;flex-wrap:wrap;gap:6px;min-height:34px;align-items:center;font-size:.8rem;color:var(--sub)}.wpal button{width:34px;height:34px;min-height:0;padding:0;border-radius:8px;border:1px solid rgba(128,128,128,.35)}
+.wtip{font-size:.78rem;line-height:1.35;color:var(--sub);margin:0}.wbtns{margin-top:auto;display:flex;flex-direction:column;gap:6px}.wsm{min-height:36px;font-size:.82rem;padding:0 10px}
+body.kbd .head,body.kbd .whead{top:0}.wempty[hidden]{display:none}body.kbd .wshot{height:calc(var(--kbh,320px)*.34)}body.kbd .wtip{display:none}
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}#tabs button{flex:1;border:0;background:none;min-height:48px;font-size:0.882rem;font-weight:600;color:var(--sub)}#tabs button.on{color:var(--acc)}
-body:not([data-tab=make]) .head,body:not([data-tab=make]) .mk{display:none}
+body:not([data-tab=make]) .head,body:not([data-tab=make]) .mk,body:not([data-tab=wear]) .wr{display:none}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips:empty{display:none}.chips button{flex:0 0 auto;min-height:36px;padding:0 12px;border-radius:18px;font-size:0.824rem;white-space:nowrap}.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chips small{opacity:.6;margin-left:3px}.chips .dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:4px;border:1px solid rgba(0,0,0,.2)}
 .vcard{border:2px solid var(--acc);border-radius:14px;padding:10px 12px;background:var(--field)}.vcard .k{font-size:0.765rem;color:var(--acc);font-weight:800}.vrow{display:flex;align-items:center;gap:6px;font-size:0.941rem;font-weight:600;margin:4px 0}.vrow select{width:64px;flex:0 0 64px}.vrow input{flex:1;min-width:0;font-size:1.059rem;font-weight:700}.vcard .s{font-size:0.706rem;color:var(--sub)}
 h1{font-size:1.882rem;line-height:1.05;margin:4px 0 4px;font-weight:800;letter-spacing:-.02em}
@@ -33,7 +44,7 @@ h1 span{display:inline-block;background:var(--acc);color:#fff;border-radius:8px;
 #pct{position:absolute;left:0;right:0;top:38%;z-index:3;text-align:center;color:#fff;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.7)}#pct b{display:block;font-size:3.765rem;font-weight:800;line-height:1}#pct span{font-size:0.882rem;font-weight:600}#pct[hidden]{display:none}
 .stage.full{position:fixed;inset:0;margin:auto;height:100vh;height:100dvh;width:auto;max-width:100vw;z-index:50;border-radius:0;box-shadow:0 0 0 100vmax #000}#fsBar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.75))}#fsBar[hidden]{display:none}#fsBar button{flex:2;min-height:44px;font-size:0.882rem;white-space:nowrap;padding:0 6px;}#fsBar button.sm{flex:1;font-size:1.176rem}#fsBar button{background:rgba(255,255,255,.92);color:#111;border:0}#fsHint{width:100%;margin:0;color:#fff;font-size:0.765rem;text-align:center}
 .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#bbb;padding:24px;font-size:0.882rem}
-.empty[hidden]{display:none}
+.empty{z-index:2;background:rgba(0,0,0,.55)}.empty[hidden]{display:none}
 .empty b{display:block;color:#fff;font-size:1.176rem;margin-bottom:6px}
 section{border-top:1px solid var(--line);padding:16px 0}
 h2{font-size:1rem;margin:0 0 10px;font-weight:700}
@@ -185,7 +196,7 @@ input[type=range]{-webkit-appearance:auto;appearance:auto;background:none;accent
 .ctl:not(.more){grid-template-columns:1fr 1.25fr 1fr;grid-auto-flow:row}
 body.cmp #hint,body.cmp .head .ctl.more{display:none}
 #nav .navbtn{position:absolute;right:8px;bottom:0;min-height:44px;background:transparent;color:var(--acc);font-weight:400;font-size:1rem;padding:0 8px}
-body:not([data-tab=make]) #nav .navbtn{display:none}
+body:not([data-tab=make]):not([data-tab=wear]) #nav .navbtn{display:none}
 .lead{display:none}#draftMsg{font-size:.8rem}
 .vcard .vrow{font-size:.94rem}.vcard .vrow input{font-size:1.06rem;min-height:40px}.vcard .vrow select{min-height:40px}.vcard>div:nth-child(2){font-size:.88rem!important}
 #closetMsg{font-size:.8rem}
@@ -213,6 +224,11 @@ section .item:last-child{margin-bottom:12px}
 .closet.pk{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-bottom:76px}
 .pk .cc{box-shadow:none;background:var(--card)}.pk .cc .b{padding:5px 7px 7px}.pk .cc .t{font-size:.76rem}.pk .cc .s{font-size:.66rem}
 .pk .cc.on{box-shadow:inset 0 0 0 3px var(--acc)}.pk .cc.on::after{content:"✓";position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-size:.8rem;line-height:24px;text-align:center}
+.gin label input{background:transparent;text-align:right;min-height:40px;padding:6px 0;flex:1;min-width:0}.gin .prw{display:flex;gap:6px;flex:1;justify-content:flex-end;align-items:center}.gin .prw select{width:auto;min-height:36px;padding:4px 8px}.gin .prw input{max-width:60%}
+.eyeb{margin-left:auto;min-height:32px;padding:4px 12px;border-radius:16px;font-size:.85rem;font-weight:700;background:var(--field);border:0;color:var(--acc)}
+.eyecv{display:block;width:auto;max-width:100%;max-height:52vh;margin:0 auto;border-radius:12px;touch-action:manipulation}
+.eyech{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0;min-height:48px;align-items:center}.eyech button{width:48px;height:48px;border-radius:12px;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);position:relative;padding:0}.eyech button span{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:10px;background:#000;color:#fff;font-size:11px;line-height:20px}
+.eyebt{display:flex;gap:10px}.eyebt button{flex:1;min-height:48px}
 .pkbar{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .sug{background:var(--card);border-radius:12px;padding:10px 12px;margin:8px 0}.sug .k{font-size:.8rem;color:var(--acc);font-weight:600;margin-bottom:6px}.sugr{display:flex;gap:8px;overflow-x:auto}.sugr .cc{flex:0 0 96px}
 .sug .pct{display:block;font-size:.66rem;color:var(--green);font-weight:600}
@@ -257,13 +273,11 @@ section .item:last-child{margin-bottom:12px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="OOTD"><meta name="theme-color" content="#ff5a1f"></head>
 <body>
-<header id="nav"><b id="navT">오늘의 OOTD</b><button id="newDraft" class="navbtn mk">초기화</button></header>
+<header id="nav"><b id="navT">오늘의 OOTD</b><button id="newDraft" class="navbtn">초기화</button></header>
 <main>
 <h1 id="bigT">오늘의 OOTD <span>편집기</span></h1>
-<div class="row mk" style="margin:6px 0 4px"><span class="note" id="draftMsg" style="flex:3 1 200px;margin:0">편집 내용은 자동 저장돼요. 영상을 만들면 초기화돼요.</span><button id="resume" hidden style="flex:1 1 120px;background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700">지난 영상 이어서</button></div>
-<p class="lead mk">영상 고르고, 입은 옷 적고, 버튼 한 번. 폰 안에서만 만들어져요.</p>
 
-<div class="head"><div class="stage"><video id="src" playsinline preload="auto"></video><canvas id="cv" width="1080" height="1920"></canvas><div id="pct" hidden><b>0%</b><span></span></div><div class="empty" id="empty"><div><b>여기에 미리보기</b>아래에서 오늘 찍은 영상을 고르면<br>글자가 얹힌 모습이 바로 보여요</div></div></div>
+<div class="head"><div class="stage"><video id="src" playsinline preload="auto"></video><canvas id="cv" width="1080" height="1920"></canvas><div id="pct" hidden><b>0%</b><span></span></div><div class="empty" id="empty"><div><b>여기에 미리보기</b>옷 기입 탭에서 영상을 고르면<br>여기서 바로 편집해요<br><button id="goWear" class="wsm" style="margin-top:12px">옷 기입으로 가기</button></div></div></div>
 <div class="tl" id="tl" aria-label="타임라인: 주황 손잡이로 길이 자르기, 아무 곳이나 눌러 위치 이동"><div class="sel" id="sel"></div><div class="ph" id="ph"></div><div class="hd" id="hA"></div><div class="hd" id="hB"></div></div>
 <div class="tli"><span id="tm">0:00 / 0:00</span><span id="len"></span></div>
 <div class="ctl"><button id="setA">여기서 시작</button><button id="pv" class="pvb" disabled>▶ 재생</button><button id="setB">여기서 끝</button></div>
@@ -274,7 +288,34 @@ section .item:last-child{margin-bottom:12px}
 <input type="range" id="seek" min="0" max="1" step="0.01" value="0" hidden><input type="range" id="t0" min="0" max="1" step="0.1" value="0" hidden><input type="range" id="t1" min="0" max="1" step="0.1" value="1" hidden>
 </div>
 
-<button id="wkBan" class="wkban mk" hidden></button>
+<div id="wHead" class="whead wr"><div class="wshot" id="wShot"><canvas id="wCv" width="9" height="16"></canvas><div class="wempty" id="wEmpty">영상을 고르면<br>옷이 다 보이는<br>장면이 여기 떠요</div></div>
+<div class="wside"><div class="wlab">옷 색 <small>위→아래</small></div><div id="palRow" class="wpal"></div><p class="wtip" id="wTip">사진을 톡 누르면 그 자리 색을 찍어요</p><div class="wbtns"><button id="wNext" class="wsm" disabled>다른 장면</button><button id="wAuto" class="wsm" hidden>자동 색으로</button></div></div></div>
+<section class="wr">
+<h2>오늘 찍은 영상</h2>
+<label class="file"><input type="file" id="file" accept="video/*"><span id="fname">사진첩에서 영상 선택</span></label>
+<div class="row" style="margin:8px 0 0"><span class="note" id="draftMsg" style="flex:3 1 200px;margin:0">입력한 내용은 자동 저장돼요. 영상을 만들면 초기화돼요.</span><button id="resume" hidden style="flex:1 1 120px;background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700">지난 영상 이어서</button></div>
+<p class="note" id="wMsg" style="margin-top:6px">영상을 고르면 얼굴 가리기 준비는 뒤에서 하고, 그동안 여기서 옷을 적어요.</p>
+</section>
+<section class="wr">
+<h2>오늘 입은 것 <small>이름 · 산 곳 · 가격</small></h2>
+<button id="pickOpen" class="pickb"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 8.2a2.6 2.6 0 1 1 2.6-2.6c0 1.5-2.6 2-2.6 3.8L3.8 17a1.6 1.6 0 0 0 1 2.9h18.4a1.6 1.6 0 0 0 1-2.9L14 9.4"/></svg><span>옷장에서 고르기</span><small id="pickCnt"></small></button><p class="note" id="matchMsg" hidden></p>
+<div id="items"></div>
+<div class="row"><button id="add">+ 아이템 추가</button><button id="last">지난번 목록 불러오기</button></div>
+<datalist id="dlBrand"></datalist><datalist id="dlName"></datalist><datalist id="dlStore"></datalist><datalist id="dlColor"><option value="블랙"><option value="화이트"><option value="그레이"><option value="차콜"><option value="네이비"><option value="베이지"><option value="카키"><option value="올리브"><option value="브라운"><option value="카멜"><option value="크림"><option value="아이보리"><option value="인디고"><option value="연청"><option value="중청"><option value="진청"><option value="스카이블루"><option value="버건디"><option value="머스타드"><option value="그린"><option value="레드"><option value="핑크"><option value="라벤더"><option value="오렌지"><option value="옐로우"><option value="스트라이프"><option value="체크"></datalist><div class="lab">기본 통화 <small>(아이템마다 따로 고를 수도 있어요)</small></div>
+<div class="seg" id="cur"><button data-v="₩" class="on">₩ 원</button><button data-v="¥">¥ 엔</button><button data-v="$">$ 달러</button><button data-v="€">€ 유로</button></div>
+<label class="ck"><input type="checkbox" id="autoParts" checked>영상에서 옷 목록 자동으로 채우기 (예: 블랙 상의)</label>
+<label class="ck"><input type="checkbox" id="autoTags" checked>해시태그 자동 추가 (브랜드·색·계절)</label>
+</section>
+
+<section class="wr">
+<h2>오늘 날씨 · 장소</h2>
+<div class="lab">오늘 날씨 <small id="wxNote">매일 아침 자동으로 채워져요 · 비우면 안 나와요</small></div>
+<div class="wx" style="margin-top:6px"><input id="wLo" inputmode="numeric" placeholder="최저 °C"><input id="wHi" inputmode="numeric" placeholder="최고 °C"><select id="wSky"><option value="">하늘</option><option>맑음</option><option>구름 조금</option><option>흐림</option><option>비</option><option>눈</option><option>바람</option></select></div>
+<button id="wxNow" style="width:100%;margin-top:6px">☀ 날씨 자동으로 불러오기</button>
+<div class="lab">장소 <small id="locNote">영상에 위치 정보가 있으면 자동으로 채워져요</small></div>
+<input id="loc" placeholder="예: Shibuya, Tokyo">
+</section>
+<section class="wr"><button class="main" id="toEdit">다 적었어요 · 편집하러 가기</button></section>
 <section id="rouSec" data-tab="pick">
 <h2>오늘의 룰렛 <small id="tipWx"></small></h2>
 <div class="seg" id="rMode"><button data-v="color" class="on">색 룰렛</button><button data-v="manual">직접 고르기</button><button data-v="item">아이템</button></div>
@@ -289,10 +330,6 @@ section .item:last-child{margin-bottom:12px}
 </section>
 <div id="rouBan" class="rouban mk"></div>
 
-<section class="mk">
-<h2>1. 영상 고르기</h2>
-<label class="file"><input type="file" id="file" accept="video/*"><span id="fname">사진첩에서 영상 선택</span></label>
-</section>
 
 <section class="mk">
 <h2>화면 조절 <small>확대하고 위치 옮기기</small></h2>
@@ -303,15 +340,7 @@ section .item:last-child{margin-bottom:12px}
 </section>
 
 <section class="mk">
-<h2>2. 오늘 입은 것 <small>이름 · 산 곳 · 가격</small></h2>
-<button id="pickOpen" class="pickb"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 8.2a2.6 2.6 0 1 1 2.6-2.6c0 1.5-2.6 2-2.6 3.8L3.8 17a1.6 1.6 0 0 0 1 2.9h18.4a1.6 1.6 0 0 0 1-2.9L14 9.4"/></svg><span>옷장에서 고르기</span><small id="pickCnt"></small></button><div id="palRow" class="palrow" hidden></div><p class="note" id="matchMsg" hidden></p>
-<div id="items"></div>
-<div class="row"><button id="add">+ 아이템 추가</button><button id="last">지난번 목록 불러오기</button></div>
-<datalist id="dlBrand"></datalist><datalist id="dlName"></datalist><datalist id="dlStore"></datalist><datalist id="dlColor"><option value="블랙"><option value="화이트"><option value="그레이"><option value="차콜"><option value="네이비"><option value="베이지"><option value="카키"><option value="올리브"><option value="브라운"><option value="카멜"><option value="크림"><option value="아이보리"><option value="인디고"><option value="연청"><option value="중청"><option value="진청"><option value="스카이블루"><option value="버건디"><option value="머스타드"><option value="그린"><option value="레드"><option value="핑크"><option value="라벤더"><option value="오렌지"><option value="옐로우"><option value="스트라이프"><option value="체크"></datalist>
-</section>
-
-<section class="mk">
-<h2>3. 모양</h2>
+<h2>글씨 · 모양</h2>
 <div class="lab">제목</div><input id="title" value="오늘의 OOTD">
 <div class="lab">번호 (영상 만들 때마다 1씩 자동으로 올라가요)</div><div style="display:flex;align-items:center;gap:10px"><label class="ck" style="margin:0"><input type="checkbox" id="showNo" checked>번호 넣기</label><b style="font-size:20px">#</b><input id="epNo" type="number" inputmode="numeric" min="1" style="width:110px"></div>
 <div class="lab">글씨체 <small>영상 글씨·룰렛에 들어가요</small></div><div class="fpick" id="fontPick"></div>
@@ -327,14 +356,7 @@ section .item:last-child{margin-bottom:12px}
 <div class="lab">가리개 크기</div><input type="range" id="fsize" min="0.5" max="1.8" step="0.05" value="1">
 <p class="note" id="faceMsg"></p><button id="kfClr" hidden>직접 고친 얼굴 위치 모두 지우기</button>
 <label class="ck"><input type="checkbox" id="showDate" checked>날짜 표시</label>
-<div class="lab">오늘 날씨 <small id="wxNote">매일 아침 자동으로 채워져요 · 비우면 안 나와요</small></div>
-<div class="lab">장소 <small id="locNote">영상에 위치 정보가 있으면 자동으로 채워져요</small></div>
-<input id="loc" placeholder="예: Shibuya, Tokyo">
-<div class="wx" style="margin-top:6px"><input id="wLo" inputmode="numeric" placeholder="최저 °C"><input id="wHi" inputmode="numeric" placeholder="최고 °C"><select id="wSky"><option value="">하늘</option><option>맑음</option><option>구름 조금</option><option>흐림</option><option>비</option><option>눈</option><option>바람</option></select></div>
-<button id="wxNow" style="width:100%;margin-top:6px">☀ 날씨 자동으로 불러오기</button>
 <label class="ck"><input type="checkbox" id="showPrice">가격도 영상에 표시 (끄면 캡션에만)</label>
-<label class="ck"><input type="checkbox" id="autoParts" checked>영상에서 옷 목록 자동으로 채우기 (예: 블랙 상의)</label>
-<label class="ck"><input type="checkbox" id="autoTags" checked>해시태그 자동 추가 (브랜드·색·계절)</label>
 <label class="ck"><input type="checkbox" id="showPal" checked>입은 옷 색을 영상 옆에 표시 (위→아래)</label>
 <label class="ck"><input type="checkbox" id="showTotal">총액도 영상에 표시 (목록 맨 아래)</label>
 <label class="ck"><input type="checkbox" id="audio" checked>원본 소리 살리기</label>
@@ -355,18 +377,7 @@ section .item:last-child{margin-bottom:12px}
 <section class="mk">
 <button class="main" id="go">영상 만들기</button>
 <div class="bar"><i id="prog"></i></div>
-<p class="note" id="msg">먼저 1번에서 영상을 골라 주세요. 다 만들면 결과물 탭에 나와요.</p>
-</section>
-
-<section class="mk">
-<h2>4. 캡션 <small>가격·매장 기록용</small></h2>
-<div class="lab">기본 통화 <small>(아이템마다 따로 고를 수도 있어요)</small></div>
-<div class="seg" id="cur"><button data-v="₩" class="on">₩ 원</button><button data-v="¥">¥ 엔</button><button data-v="$">$ 달러</button><button data-v="€">€ 유로</button></div>
-<div class="lab">해시태그</div><input id="tags" value="#OOTD #오늘의코디 #데일리룩 #outfitoftheday">
-<div class="lab">캡션 (고쳐서 써도 돼요)</div>
-<textarea id="cap"></textarea>
-<div class="row" style="margin-top:8px"><button class="main" id="copy">캡션 복사</button></div>
-<p class="note" id="copyMsg"></p>
+<p class="note" id="msg">먼저 옷 기입 탭에서 영상을 골라 주세요. 다 만들면 결과물 탭에 나와요.</p>
 </section>
 
 <section id="logSec" data-tab="log">
@@ -376,8 +387,18 @@ section .item:last-child{margin-bottom:12px}
 <button class="main" id="ig">인스타에 올리기</button>
 <button id="save" style="margin-top:8px;width:100%">폰에 저장하기</button>
 <p class="note" id="saveMsg"></p>
+<div id="capBox" style="margin-top:18px">
+<h2>캡션 <small>가격·매장 기록용</small></h2>
+<div class="lab">해시태그</div><input id="tags" value="#OOTD #오늘의코디 #데일리룩 #outfitoftheday">
+<div class="lab">캡션 (고쳐서 써도 돼요)</div>
 </div>
 <p class="note" id="resNone">편집 탭에서 "영상 만들기"를 누르면 완성된 영상이 여기에 나와요.</p>
+<textarea id="cap"></textarea>
+<div class="row" style="margin-top:8px"><button class="main" id="copy">캡션 복사</button></div>
+<p class="note" id="copyMsg"></p>
+</div>
+
+<button id="wkBan" class="wkban" hidden></button>
 <h2>내 코디 기록 <small>영상을 만들면 자동 저장</small></h2>
 <div class="wk" id="wkSec"><div class="wkh"><b>일주일 코디 릴스</b><span id="wkCnt" class="s"></span></div>
 <p class="s" style="margin:2px 0 8px">하루 한 장씩 모아 요일·날씨를 넣은 릴스를 만들어요. 넣을 날을 눌러서 고르세요 (최대 10개).</p>
@@ -411,10 +432,11 @@ section .item:last-child{margin-bottom:12px}
 <div id="cDet" class="sheetbg" hidden role="dialog" aria-modal="true"><div class="sheet"><div class="grab"></div><button id="cDetX" class="x" aria-label="닫기">✕</button><div id="cDetB"></div></div></div>
 </section>
 </main>
-<nav id="tabs" role="tablist"><button data-tab="pick" role="tab"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10.5"/><circle cx="14" cy="14" r="2.2"/><path d="M14 3.5v8.3M14 16.2v8.3M3.5 14h8.3M16.2 14h8.3"/></svg>추천</button><button data-tab="make" role="tab"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3.5" y="7" width="15" height="14" rx="3"/><path d="M18.5 12l6-3.5v11l-6-3.5"/></svg>편집</button><button data-tab="log" role="tab"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="4" y="4.5" width="20" height="19" rx="4"/><path d="M11.5 10v8l6.5-4z"/></svg>결과물</button><button data-tab="closet" role="tab"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 8.2a2.6 2.6 0 1 1 2.6-2.6c0 1.5-2.6 2-2.6 3.8L3.8 17a1.6 1.6 0 0 0 1 2.9h18.4a1.6 1.6 0 0 0 1-2.9L14 9.4"/></svg>옷장</button></nav>
+<nav id="tabs" role="tablist"><button data-tab="pick" role="tab"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10.5"/><circle cx="14" cy="14" r="2.2"/><path d="M14 3.5v8.3M14 16.2v8.3M3.5 14h8.3M16.2 14h8.3"/></svg>추천</button><button data-tab="wear" role="tab"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 4.5h11.5l5 5V23a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5z"/><path d="M9.5 12h9M9.5 16h9M9.5 20h5"/></svg>옷 기입</button><button data-tab="make" role="tab"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3.5" y="7" width="15" height="14" rx="3"/><path d="M18.5 12l6-3.5v11l-6-3.5"/></svg>편집</button><button data-tab="log" role="tab"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="4" y="4.5" width="20" height="19" rx="4"/><path d="M11.5 10v8l6.5-4z"/></svg>결과물</button><button data-tab="closet" role="tab"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 8.2a2.6 2.6 0 1 1 2.6-2.6c0 1.5-2.6 2-2.6 3.8L3.8 17a1.6 1.6 0 0 0 1 2.9h18.4a1.6 1.6 0 0 0 1-2.9L14 9.4"/></svg>옷장</button></nav>
 <label id="hap" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
 <div id="pick" class="sheetbg" hidden role="dialog" aria-modal="true"><div class="sheet"><div class="grab"></div><div class="pkh"><b>옷장에서 고르기</b><button id="pickX" class="x" aria-label="닫기">✕</button></div><div id="pickSug"></div><div class="srch" style="margin-top:6px"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><input id="pickQ" type="search" placeholder="브랜드, 이름 검색" aria-label="옷장 검색"></div><div class="chips" id="pickCf"></div><div id="pickG" class="closet pk"></div><div class="pkbar"><button class="main" id="pickAdd" disabled>골라 주세요</button></div></div></div>
 <div id="hud" hidden role="status" aria-live="polite"><div class="hudc"><span class="hsp"></span><b id="hudT">영상 가져오는 중…</b><span id="hudS"></span><div class="hbar"><i id="hudP"></i></div></div></div>
+<div id="eye" class="sheetbg" hidden role="dialog" aria-modal="true"><div class="sheet"><div class="grab"></div><div class="pkh"><b>옷 색 직접 찍기</b><button id="eyeX" class="x" aria-label="닫기">✕</button></div><p class="note" style="margin:2px 0 8px">사진에서 옷을 톡 누르면 그 자리 색이 그대로 들어가요. 모자부터 신발까지 위에서 아래 순서로 눌러 주세요. 색을 누르면 빠져요.</p><canvas id="eyeCv" class="eyecv"></canvas><div id="eyeChips" class="eyech"></div><div class="eyebt"><button id="eyeClr">모두 지우기</button><button id="eyeOk" class="main">이 색으로 쓰기</button></div></div></div>
 <div id="ask" class="sheetbg" hidden><div class="sheet"><div class="act"><p id="askT"></p><button id="askOk" class="dz"></button></div><div class="act cn"><button id="askNo">취소</button></div></div></div>
 
 
@@ -451,7 +473,14 @@ if(st.title)$('title').value=st.title;$('showNo').checked=st.noOn!==false;
 for(const k of['showDate','showPrice','showTotal','showPal','autoParts','autoTags','audio','hook','stagger','loopEnd','capCta']){if(typeof st[k]==='boolean')$(k).checked=st[k];$(k).addEventListener('change',()=>{st[k]=$(k).checked;save()})}
 for(const k of['hookTxt','hook','capCta'])$(k).addEventListener(k==='hookTxt'?'input':'change',()=>{if(!busy)refresh()});
 if(st.fs)$('fsize').value=st.fs;
-let vidPal=null,palP=null,partsCache=null,bodyT=null,cutT=null;
+let autoPal=null,palMan=false,vidPal=null,palShot=null,palP=null,partsCache=null,bodyT=null,cutT=null,vidTok=0;
+// background analysis runs on its own hidden copy of the video, so the preview and ▶ stay free (iPhone: play never blocked)
+const av=document.createElement('video');av.muted=true;av.playsInline=true;av.setAttribute('playsinline','');av.setAttribute('muted','');av.preload='auto';av.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1';document.body.appendChild(av);
+let avOk=null,anaQ=Promise.resolve();
+function lockA(fn){const p=anaQ.then(fn,fn);anaQ=p.catch(()=>{});return p}
+async function avReady(){if(avOk===false||!av.src)return v;if(av.readyState<1){const ok=await withTimeout(new Promise((r,j)=>{av.addEventListener('loadedmetadata',r,{once:true});av.addEventListener('error',j,{once:true})}),8000).then(()=>1,()=>0);if(!ok||!av.videoWidth){avOk=false;return v}}return av}
+async function seekA(t){const V=await avReady();if(V===v)while(pv)await new Promise(r=>setTimeout(r,300));V.currentTime=Math.min(Math.max(0,t),(V.duration||t+1)-0.05);const ok=await withTimeout(once(V,'seeked'),3000).then(()=>1,()=>0);
+ if(V===av&&(!ok||av.readyState<2)){avOk=false;return seekA(t)}return V}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 window.__dbg=()=>({samples,faceAt,v,grabParts,catOf,T0,T1,isBack,rebuild,faceOval});function badge(p,t){const e=$('pct');if(p==null){e.hidden=true;return}e.hidden=false;e.firstChild.textContent=Math.max(0,Math.min(100,Math.round(p)))+'%';e.lastChild.textContent=t||''}
 let curFile=null,overlay=null,loaded=false,busy=false,actx=null,srcNode=null,dest=null,blob=null,ext='mp4';
@@ -552,8 +581,9 @@ function revealPlan(n){const a=T0(),b=T1();if(st.shoot==='pan')return{s:a,g:Math
 function arriveT(){try{const P=trackPts.filter(q=>!q.man&&q.t>=T0()&&q.t<=T1());if(P.length<3)return bodyT;const mx=Math.max(...P.map(q=>q.r));const q=P.find(q=>q.r>=mx*.85);return q?q.t:bodyT}catch(e){return bodyT}}
 function keepWin(t0,t1,ml){if(!ml||t1-t0<=ml)return[t0,t1];let a=t0;if(st.shoot==='walk'){const at=arriveT();if(at!=null)a=Math.max(t0,at-3)}else if(st.shoot==='trans'&&cutT!=null)a=Math.max(t0,cutT-3);a=Math.min(a,t1-ml);return[a,a+ml]}
 // biggest picture change = the transition cut (clap / jump)
-async function findCut(t0,t1){try{const N=30,c=document.createElement('canvas');c.width=32;c.height=56;const x=c.getContext('2d',{willReadFrequently:true});let prev=null,best=0,bt=null;
- for(let i=0;i<=N;i++){const t=t0+(t1-t0)*i/N;v.currentTime=Math.min(t,v.duration-0.05);await withTimeout(once(v,'seeked'),3000).catch(()=>{});x.drawImage(v,0,0,32,56);const d=x.getImageData(0,0,32,56).data;
+function findCut(t0,t1){return lockA(()=>findCut0(t0,t1))}
+async function findCut0(t0,t1){try{const N=30,c=document.createElement('canvas');c.width=32;c.height=56;const x=c.getContext('2d',{willReadFrequently:true});let prev=null,best=0,bt=null;
+ for(let i=0;i<=N;i++){const t=t0+(t1-t0)*i/N;const V=await seekA(t);x.drawImage(V,0,0,32,56);const d=x.getImageData(0,0,32,56).data;
   if(prev){let s=0;for(let j=0;j<d.length;j+=4)s+=Math.abs(d[j]-prev[j])+Math.abs(d[j+1]-prev[j+1])+Math.abs(d[j+2]-prev[j+2]);if(s>best){best=s;bt=t}}prev=d}
  return best/(32*56*3)>18?bt:null}catch(e){return null}}
 function rSpinNow(){try{return rSpin}catch(e){return false}}
@@ -703,7 +733,7 @@ let jumpRef=null;function frameFace(prev){const SW=ac.width,SH=ac.height,h=gPose
  if(jumpRef){const jx=jumpRef.cx*SW,jy=jumpRef.cy*SH,jr=Math.max(jumpRef.r*SW,m.r);if(Math.hypot(m.cx-jx,m.cy-jy)>jr*2.5)return null}
  return{cx:m.cx/SW,cy:m.cy/SH,r:m.r/SW}}
 async function analyze(){if(!loaded||st.face!=='auto')return;const tok=++anaToken;
- const msg=t=>{$('faceMsg').textContent=t;$('hint').textContent=t};
+ const msg=t=>{$('faceMsg').textContent=t;$('hint').textContent=t;$('wMsg').textContent=t.replace(/미리보기에서/g,'편집 탭 미리보기에서')};
  msg('얼굴 인식 준비 중…');
  try{await loadDet()}catch(e){msg('얼굴 인식을 불러오지 못했어요. 미리보기에서 얼굴을 톡 눌러 위치를 정해 주세요.');return}
  if(detBad||tok!==anaToken)return;
@@ -731,7 +761,7 @@ async function analyze(){if(!loaded||st.face!=='auto')return;const tok=++anaToke
  if(tok!==anaToken)return;analyzing=false;if(!busy)badge(null);
  const ok=samples.filter(x=>x.ok).length;rebuild();anaDone=trackPts.length>0;
  msg(anaDone?`분석 끝: ${Math.round(ok/samples.length*100)}% 구간에서 얼굴을 찾았고 나머지는 앞뒤로 이어서 가려요. 놓친 곳은 미리보기에서 얼굴을 톡.`:'얼굴을 못 찾았어요. 미리보기에서 얼굴을 톡 눌러 위치를 알려 주세요.');
- v.currentTime=T0();setTimeout(async()=>{if(busy||pv)return;try{await palRun()}catch(e){}if(!busy&&!pv&&(!items().length||[...$('items').children].some(d=>!d.querySelector('.nm').value&&!d.querySelector('.br').value))){try{await matchVideo(false)}catch(e){}autoParts()}else autoParts()},300)}
+ if(!pv)v.currentTime=T0()}
 function cleanTrack(){// drop single-sample jumps, then merge manual keyframes
  const ok=samples.filter(x=>x.ok);const out=[];
  for(let i=0;i<ok.length;i++){const a=ok[i-1],b=ok[i],c=ok[i+1];if(a&&c){const da=Math.hypot(b.cx-a.cx,b.cy-a.cy),dc=Math.hypot(b.cx-c.cx,b.cy-c.cy),dac=Math.hypot(a.cx-c.cx,a.cy-c.cy);if(da>b.r*4&&dc>b.r*4&&dac<b.r*2)continue}out.push(b)}
@@ -862,8 +892,8 @@ const backFromPicker=()=>{if(!picking)return;setTimeout(()=>{if(picking&&!$('fil
 addEventListener('focus',backFromPicker);document.addEventListener('visibilitychange',()=>{if(!document.hidden)backFromPicker()});
 $('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f){hudOff();return}picking=false;setTimeout(()=>{try{e.target.value=''}catch(_){}},0);hud('영상 여는 중…',`${f.size>=1e9?(f.size/1e9).toFixed(1)+'GB':Math.max(1,Math.round(f.size/1e6))+'MB'} 영상`,15);draftOff=false;let dr=null;try{dr=JSON.parse(localStorage.getItem('ootd.draft')||'null')}catch(_){}
  loadVideo(f,dr&&dr.sig===(f.name||'')+'|'+f.size?dr:null)});
-async function loadVideo(f,dr){anaToken++;try{vidMatch=null;$('matchMsg').hidden=true;vidPal=dr&&Array.isArray(dr.pal)?dr.pal:null;bodyT=dr&&typeof dr.bodyT==='number'?dr.bodyT:null;cutT=dr&&typeof dr.cutT==='number'?dr.cutT:null;palP=null;partsCache=null;renderPal()}catch(e){}analyzing=false;anaDone=false;samples=dr&&dr.anaV===3&&dr.samples||[];kf=dr&&dr.kf||[];hideSeg=dr&&Array.isArray(dr.hide)?dr.hide:[];hideA=null;trackPts=[];$('kfClr').hidden=!kf.length;if(!dr)readMeta(f);loaded=false;$('fname').textContent=f.name||'이어서 편집 중인 영상';curSig=(f.name||'')+'|'+f.size;curFile=f;badge(null);
- say('영상 여는 중…');if(!$('hud').hidden)hud('영상 여는 중…',$('hudS').textContent,30);v.src=URL.createObjectURL(f);v.muted=true;try{v.load()}catch(_){}
+async function loadVideo(f,dr){anaToken++;vidTok++;palShot=null;try{vidMatch=null;$('matchMsg').hidden=true;vidPal=dr&&Array.isArray(dr.pal)?dr.pal:null;autoPal=null;palMan=false;bodyT=dr&&typeof dr.bodyT==='number'?dr.bodyT:null;cutT=dr&&typeof dr.cutT==='number'?dr.cutT:null;palP=null;partsCache=null;renderPal()}catch(e){}analyzing=false;anaDone=false;samples=dr&&dr.anaV===3&&dr.samples||[];kf=dr&&dr.kf||[];hideSeg=dr&&Array.isArray(dr.hide)?dr.hide:[];hideA=null;trackPts=[];$('kfClr').hidden=!kf.length;if(!dr)readMeta(f);loaded=false;$('fname').textContent=f.name||'이어서 편집 중인 영상';curSig=(f.name||'')+'|'+f.size;curFile=f;badge(null);
+ say('영상 여는 중…');if(!$('hud').hidden)hud('영상 여는 중…',$('hudS').textContent,30);v.src=URL.createObjectURL(f);v.muted=true;try{v.load()}catch(_){}avOk=null;av.src=v.src;try{av.load()}catch(_){}
  const ok=await withTimeout(new Promise((res,rej)=>{if(v.readyState>=1)return res();v.addEventListener('loadedmetadata',res,{once:true});v.addEventListener('error',rej,{once:true})}),15000).then(()=>1,()=>0);
  if(!ok||!v.videoWidth){hudOff();say('이 영상을 열 수 없어요. 다른 영상으로 해 주세요.',1);return}
  if(!$('hud').hidden)hud('첫 화면 준비 중…',`${Math.round(v.duration)}초 영상`,70);
@@ -871,9 +901,10 @@ async function loadVideo(f,dr){anaToken++;try{vidMatch=null;$('matchMsg').hidden
  if(dr&&samples.length){rebuild();anaDone=trackPts.length>0;$('faceMsg').textContent='저장된 얼굴 분석을 불러왔어요.'}
  $('pv').disabled=false;$('fsOpen').disabled=false;say(`${Math.round(v.duration)}초 영상 · 만드는 데 약 ${Math.round(v.duration)}초 걸려요. 화면을 켜 두세요.`);
  // iPhone loads no picture until the video has played once: play muted for a moment to get the first frame
- try{await withTimeout(v.play(),3000)}catch(_){}try{v.pause()}catch(_){}
+ const ap=av.play();try{await withTimeout(v.play(),3000)}catch(_){}try{v.pause()}catch(_){}try{await withTimeout(ap,1500)}catch(_){}try{av.pause()}catch(_){}
  if(!$('hud').hidden){hud('준비 끝!','이제 얼굴 분석을 시작해요',100);setTimeout(hudOff,450)}
- v.currentTime=dr&&dr.t0?dr.t0:0.05;await withTimeout(once(v,'seeked'),3000).catch(()=>{});refresh();facePreview()}
+ v.currentTime=dr&&dr.t0?dr.t0:0.05;await withTimeout(once(v,'seeked'),3000).catch(()=>{});refresh();wearShot();facePreview();setTimeout(autoFill,200)}
+async function autoFill(){try{await palRun()}catch(e){}if(busy)return;if(!items().length||[...$('items').children].some(d=>!d.querySelector('.nm').value&&!d.querySelector('.br').value)){try{await matchVideo(false)}catch(e){}}autoParts()}
 const fmt=t=>{t=Math.max(0,t||0);const m=Math.floor(t/60);return m+':'+(t%60).toFixed(1).padStart(4,'0')};
 const T0=()=>+$('t0').value||0,T1=()=>+$('t1').value||v.duration;
 function showTrim(){$('len').textContent=v.duration?`자른 길이 ${(T1()-T0()).toFixed(1)}초`:'';drawTL()}
@@ -933,7 +964,7 @@ async function exportOffline(t0,t1,keep){
   await ae.flush();ae.close();if(aerr)note='소리를 넣다 문제가 생겨 소리 없이 만들었어요.'}
  muxer.finalize();return{blob:new Blob([muxer.target.buffer],{type:'video/mp4'}),note}}
 let midShot='';function shotOf(c){try{const t=document.createElement('canvas');t.width=540;t.height=960;t.getContext('2d').drawImage(c,0,0,540,960);return t.toDataURL('image/jpeg',.72)}catch(e){return ''}}
-$('go').onclick=async()=>{if(busy)return;midShot='';if(pv)stopPv();if(!loaded){say('먼저 위 1번에서 영상을 골라 주세요. 고른 뒤 "영상 여는 중…"이 사라지면 눌러 주세요.',1);return}
+$('go').onclick=async()=>{if(busy)return;midShot='';if(pv)stopPv();if(!loaded){say('먼저 옷 기입 탭에서 영상을 골라 주세요.',1);return}
  const canOff=!!(window.VideoEncoder&&window.VideoFrame&&window.Mp4Muxer);
  if(!canOff&&(!window.MediaRecorder||!cv.captureStream)){say('이 브라우저는 영상 만들기를 지원하지 않아요. 사파리나 크롬에서 claude.ai로 열어 주세요.',1);return}
  const keep=$('audio').checked;
@@ -1124,11 +1155,12 @@ function cutPart(m,mw,mh,cls,x0,y0,x1,y1,minFrac){x0=Math.max(0,Math.floor(x0));
  // main colour of the piece, for colour suggestions
  let r=0,g=0,bl=0,c=0;for(let i=0;i<d.length;i+=16)if(d[i+3]){r+=d[i];g+=d[i+1];bl+=d[i+2];c++}
  return{url:o.toDataURL('image/jpeg',.82),area:bestN,rgb:c?[r/c|0,g/c|0,bl/c|0]:null}}
-async function grabParts(t0,t1,say2){await loadSeg();for(let i=0;i<50&&!pose;i++)await new Promise(r=>setTimeout(r,200));if(!pose)throw new Error('pose');
+function grabParts(t0,t1,say2){const tk=vidTok;return lockA(()=>partsCache&&partsCache.tok===tk?partsCache.parts:grabParts0(t0,t1,say2))}
+async function grabParts0(t0,t1,say2){await loadSeg();for(let i=0;i<50&&!pose;i++)await new Promise(r=>setTimeout(r,200));if(!pose)throw new Error('pose');
  const vw=v.videoWidth,vh=v.videoHeight,sc=Math.min(1,1280/Math.max(vw,vh));fc.width=Math.round(vw*sc);fc.height=Math.round(vh*sc);
- let best=null,bt=t0;const N=10;for(let i=0;i<N;i++){const t=t0+(t1-t0)*(i+.5)/N;v.currentTime=t;await withTimeout(once(v,'seeked'),3000).catch(()=>{});
-  fcx.drawImage(v,0,0,fc.width,fc.height);const b=bodyOf();if(b&&(!best||b.score>best.score)){best=b;bt=t}say2(`옷장에 담는 중… 전신 장면 찾기 ${Math.round((i+1)/N*60)}%`)}
- if(!best)return null;bodyT=bt;v.currentTime=bt;await withTimeout(once(v,'seeked'),3000).catch(()=>{});fcx.drawImage(v,0,0,fc.width,fc.height);best=bodyOf()||best;
+ let best=null,bt=t0;const N=10;for(let i=0;i<N;i++){const t=t0+(t1-t0)*(i+.5)/N;const V=await seekA(t);
+  fcx.drawImage(V,0,0,fc.width,fc.height);const b=bodyOf();if(b&&(!best||b.score>best.score)){best=b;bt=t}say2(`옷장에 담는 중… 전신 장면 찾기 ${Math.round((i+1)/N*60)}%`)}
+ if(!best)return null;bodyT=bt;{const V=await seekA(bt);fcx.drawImage(V,0,0,fc.width,fc.height);best=bodyOf()||best}
  say2('옷장에 담는 중… 옷 잘라내기 80%');await new Promise(r=>setTimeout(r,0));
  const r=segm.segment(fc);const cm=r.categoryMask,mw=cm.width,mh=cm.height,m=cm.getAsUint8Array().slice();try{r.close()}catch(e){}
  if(mw!==fc.width||mh!==fc.height)return null;
@@ -1136,7 +1168,7 @@ async function grabParts(t0,t1,say2){await loadSeg();for(let i=0;i<50&&!pose;i++
  if(!(ok(11)||ok(12))||!(ok(23)||ok(24)))return null;
  const sh=avg([11,12].filter(ok),'y'),hp=avg([23,24].filter(ok),'y'),T=Math.max(20,hp-sh);
  const xs=L.filter(p=>p.ok).map(p=>p.x),bx0=Math.min(...xs)-T*.35,bx1=Math.max(...xs)+T*.35;
- try{const ey=[2,5].filter(ok);const top=ey.length?avg(ey,'y')-T*1.3:sh-T*1.2;const ft=[27,28,29,30,31,32].filter(ok);const bot=ft.length?Math.max(...ft.map(i=>L[i].y))+T*.25:mh;vidPal=wearPal(m,mw,mh,bx0,top,bx1,bot,T)}catch(e){console.warn(e)}
+ if(false)try{const ey=[2,5].filter(ok);const top=ey.length?avg(ey,'y')-T*1.3:sh-T*1.2;const ft=[27,28,29,30,31,32].filter(ok);const bot=ft.length?Math.max(...ft.map(i=>L[i].y))+T*.25:mh;vidPal=wearPal(m,mw,mh,bx0,top,bx1,bot,T)}catch(e){console.warn(e)}
  const parts={};
  parts.upper=cutPart(m,mw,mh,[4],bx0,sh-T*.3,bx1,hp+T*.04,.004);
  const an=[27,28].filter(ok);if(an.length){const a=Math.max(...an.map(i=>L[i].y));parts.lower=cutPart(m,mw,mh,[4],bx0,hp-T*.02,bx1,a-T*.02,.004);
@@ -1144,7 +1176,22 @@ async function grabParts(t0,t1,say2){await loadSeg();for(let i=0;i<50&&!pose;i++
   parts.shoes=cutPart(m,mw,mh,[4,5],fx0,a-T*.04,fx1,fy+T*.25,.0008)}
  else if(ok(25)||ok(26))parts.lower=cutPart(m,mw,mh,[4],bx0,hp-T*.02,bx1,mh,.004);
  const eyes=[2,5].filter(ok);if(eyes.length&&ok(0)){const ey=avg(eyes,'y'),nx=L[0].x;parts.hat=cutPart(m,mw,mh,[4,5],nx-T*.7,ey-T*1.2,nx+T*.7,ey-T*.06,.0015)}
- partsCache={tok:anaToken,parts};return parts}
+ try{const img=fcx.getImageData(0,0,mw,mh).data,pc=poseCols(L,ok,img,m,mw,mh,T);if(pc){vidPal=pc.pal;autoPal=pc.pal.map(c=>c.slice());for(const k of['hat','upper','lower','shoes'])if(pc[k]){if(parts[k])parts[k].rgb=pc[k];else if(k!=='hat')parts[k]={rgb:pc[k]}}if(pc.outer)parts.outer={rgb:pc.outer,url:parts.upper&&parts.upper.url};if(!pc.hat&&parts.hat)parts.hat.weak=true}
+  const sc=Math.min(1,720/fc.width),sx=document.createElement('canvas');sx.width=Math.round(fc.width*sc);sx.height=Math.round(fc.height*sc);sx.getContext('2d').drawImage(fc,0,0,sx.width,sx.height);palShot=sx}catch(e){console.warn(e)}
+ partsCache={tok:vidTok,parts};return parts}
+// median colour of small patches at body landmarks of the clearest full-body frame: what the camera actually saw
+function patchCol(img,m,mw,mh,cx,cy,r){r=Math.max(3,r);const x0=Math.max(0,Math.round(cx-r)),x1=Math.min(mw,Math.round(cx+r)),y0=Math.max(0,Math.round(cy-r)),y1=Math.min(mh,Math.round(cy+r));const A=[],B=[];
+ for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*mw+x,k=m[i],q=[img[i*4],img[i*4+1],img[i*4+2]];(k===4||k===5?A:B).push(q)}const n=A.length+B.length;if(n<9)return null;const S=A.length>=n*.35?A:A.concat(B);
+ const med=c=>{const v=S.map(q=>q[c]).sort((a,b)=>a-b);return v[v.length>>1]};return{rgb:[med(0),med(1),med(2)],cloth:A.length/n}}
+function mixCol(a){a=a.filter(Boolean);if(!a.length)return null;return[0,1,2].map(i=>Math.round(a.reduce((s,x)=>s+x.rgb[i],0)/a.length))}
+function poseCols(L,ok,img,m,mw,mh,T){const mid=(a,b,f=.5)=>({x:L[a].x+(L[b].x-L[a].x)*f,y:L[a].y+(L[b].y-L[a].y)*f}),pc=(p,r)=>patchCol(img,m,mw,mh,p.x,p.y,r);const o={};
+ if(ok(11)&&ok(12)&&ok(23)&&ok(24)){const s={x:(L[11].x+L[12].x)/2,y:(L[11].y+L[12].y)/2},h={x:(L[23].x+L[24].x)/2,y:(L[23].y+L[24].y)/2};o.upper=mixCol([pc({x:s.x+(h.x-s.x)*.4,y:s.y+(h.y-s.y)*.4},T*.11)])}
+ const sl=[[11,13],[12,14]].filter(([a,b])=>ok(a)&&ok(b)).map(([a,b])=>pc(mid(a,b,.45),T*.06));const slc=mixCol(sl);
+ if(slc&&o.upper){const d=Math.sqrt(lab3(...slc).reduce((t,v,i)=>t+(v-lab3(...o.upper)[i])**2,0));if(d>18)o.outer=slc}else if(slc&&!o.upper)o.upper=slc;
+ o.lower=mixCol([[23,25],[24,26]].filter(([a,b])=>ok(a)&&ok(b)).map(([a,b])=>pc(mid(a,b,.45),T*.08)));
+ o.shoes=mixCol([[29,31],[30,32]].map(([a,b])=>ok(a)&&ok(b)?pc(mid(a,b),T*.045):null).concat([27,28].filter(i=>ok(i)&&!ok(i+2)).map(i=>pc({x:L[i].x,y:L[i].y+T*.07},T*.045))));
+ const eyes=[2,5].filter(ok);if(eyes.length&&ok(0)){const ey=eyes.reduce((t,i)=>t+L[i].y,0)/eyes.length,hp=pc({x:L[0].x,y:ey-T*.42},T*.09);if(hp&&hp.cloth>=.5)o.hat=hp.rgb}
+ o.pal=['hat','outer','upper','lower','shoes'].map(k=>o[k]).filter(Boolean);return o.pal.length?o:null}
 // outfit colours top to bottom: k-means over clothing pixels (segmenter classes 4 clothes, 5 accessories), ordered by height
 function lab3(r,g,b){const f=c=>{c/=255;return c>.04045?Math.pow((c+.055)/1.055,2.4):c/12.92};const R=f(r),G=f(g),B=f(b);let x=(R*.4124+G*.3576+B*.1805)/.95047,y=R*.2126+G*.7152+B*.0722,z=(R*.0193+G*.1192+B*.9505)/1.08883;
  const h=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;x=h(x);y=h(y);z=h(z);return[116*y-16,500*(x-y),200*(y-z)]}
@@ -1159,14 +1206,14 @@ function wearPal(m,mw,mh,x0,y0,x1,y1,T){x0=Math.max(0,x0|0);x1=Math.min(mw,x1|0)
  out.sort((a,b)=>a.y-b.y);for(let i=0;i+1<out.length;i++){const a=out[i],b=out[i+1];if(Math.abs(a.y-b.y)<T*.35&&b.sp>a.sp*1.3){out[i]=b;out[i+1]=a}}
  return out.slice(0,6).map(c=>c.rgb)}
 // anything still blank after the closet match: name it from the video ("블랙 상의"), fill missing colours, keep the list top to bottom
-const PART_KO={hat:'모자',upper:'상의',lower:'하의',shoes:'신발'},CAT2PART={hat:'hat',outer:'upper',top:'upper',bottom:'lower',shoes:'shoes'},RANK={hat:0,outer:1,top:2,bottom:3,shoes:4,bag:5,etc:6};
+const PART_KO={hat:'모자',outer:'아우터',upper:'상의',lower:'하의',shoes:'신발'},CAT2PART={hat:'hat',outer:'upper',top:'upper',bottom:'lower',shoes:'shoes'},RANK={hat:0,outer:1,top:2,bottom:3,shoes:4,bag:5,etc:6};
 // dark phone footage: lift a clearly tinted dark colour before naming it, so dark denim reads 네이비, not 블랙
 function vidCol(rgb){const mx=Math.max(...rgb),mn=Math.min(...rgb);const r=mx<90&&mx-mn>=12?rgb.map(v=>Math.round(v*90/mx)):rgb;return colOf({rgb:r})}
-function autoParts(){if(st.autoParts===false)return;const parts=partsCache&&partsCache.tok===anaToken?partsCache.parts:null;if(!parts)return;let ch=false;
- const rows=()=>[...$('items').children],val=(d,s2)=>d.querySelector(s2).value.trim(),have=p=>rows().some(d=>{const n=val(d,'.nm');return n&&CAT2PART[catOf({brand:val(d,'.br'),name:n})]===p});
- for(const p of['hat','upper','lower','shoes']){const pt=parts[p];if(!pt||!pt.rgb||have(p))continue;const col=vidCol(pt.rgb);if(!col)continue;
+function autoParts(){if(st.autoParts===false)return;const parts=partsCache&&partsCache.tok===vidTok?partsCache.parts:null;if(!parts)return;let ch=false;
+ const rows=()=>[...$('items').children],val=(d,s2)=>d.querySelector(s2).value.trim(),HC={hat:['hat'],outer:['outer'],upper:parts.outer?['top']:['top','outer'],lower:['bottom'],shoes:['shoes']},have=p=>rows().some(d=>{const n=val(d,'.nm');return n&&HC[p].includes(catOf({brand:val(d,'.br'),name:n}))});
+ for(const p of['hat','outer','upper','lower','shoes']){const pt=parts[p];if(!pt||!pt.rgb||pt.weak||have(p))continue;const col=vidCol(pt.rgb);if(!col)continue;
   const empty=rows().find(d=>!val(d,'.nm')&&!val(d,'.br'));const d=empty||(addItem({}),$('items').lastElementChild);fillRow(d,{brand:'',name:`${col} ${PART_KO[p]}`,store:'',price:'',color:col},true);d.classList.add('auto');ch=true}
- for(const d of rows()){const n=val(d,'.nm');if(!n||val(d,'.co'))continue;const p=CAT2PART[catOf({brand:val(d,'.br'),name:n})];const pt=p&&parts[p];if(pt&&pt.rgb){d.querySelector('.co').value=vidCol(pt.rgb);ch=true}}
+ for(const d of rows()){const n=val(d,'.nm');if(!n||val(d,'.co'))continue;const cc=catOf({brand:val(d,'.br'),name:n}),p=cc==='outer'&&parts.outer?'outer':CAT2PART[cc];const pt=p&&parts[p];if(pt&&pt.rgb){d.querySelector('.co').value=vidCol(pt.rgb);ch=true}}
  const R=rows(),key=d=>{const n=val(d,'.nm');return n?RANK[catOf({brand:val(d,'.br'),name:n})]??6:9},sorted=[...R].sort((a,b)=>key(a)-key(b));if(sorted.some((d,i)=>d!==R[i])){sorted.forEach(d=>$('items').appendChild(d));ch=true}
  if(ch){capEdited=false;refresh()}}
 // hashtags made from the outfit itself: brands, main colours, season
@@ -1175,11 +1222,35 @@ function autoTags(){if(st.autoTags===false)return'';const list=items(),have=new 
  const cols=[...new Set(list.map(i=>i.color).filter(Boolean).map(c=>c.replace(/\s/g,'')))];cols.slice(0,2).forEach(c=>add(c+'코디'));
  const lo=num($('wLo').value),hi=num($('wHi').value),tm=lo!=null&&hi!=null?(lo+hi)/2:(hi??lo),mo=(vDate||new Date()).getMonth()+1;if(tm!=null)add(tm<5?'한겨울코디':tm<12?'겨울코디':tm<20?(mo>=7?'가을코디':'봄코디'):'여름코디');
  const mine=($('tags').value.match(/#\S+/g)||[]).length;return out.slice(0,Math.max(0,5-mine)).join(' ')}
-function renderPal(){const el=$('palRow');if(!vidPal||!vidPal.length){el.hidden=true;return}el.hidden=false;el.innerHTML='<span>영상 속 옷 색 (위→아래)</span>'+vidPal.map(c=>`<i style="background:rgb(${c.join(',')})"></i>`).join('')}
-async function palRun(){if(vidPal||palP||!loaded||busy)return palP;palP=(async()=>{const was=busy;busy=true;const el=$('palRow');el.hidden=false;el.innerHTML='<span class="spin"></span><span>영상 속 옷 색 뽑는 중…</span>';
- try{let a=T0();if(st.shoot==='trans'){if(cutT==null)cutT=await findCut(T0(),T1());if(cutT!=null)a=cutT}await grabParts(a,T1(),()=>{})}catch(e){console.warn(e)}finally{busy=was;try{v.currentTime=T0()}catch(e){}}renderPal();refresh()})();return palP}
+function renderPal(){const el=$('palRow'),P=vidPal||[];el.innerHTML=P.length?P.map((c,i)=>`<button data-i="${i}" aria-label="이 색 빼기" style="background:rgb(${c.join(',')})"></button>`).join(''):'<span>아직 없어요</span>';
+ $('wAuto').hidden=!(autoPal&&JSON.stringify(P)!==JSON.stringify(autoPal));if(loaded&&palShot)$('wTip').textContent=P.length?'사진을 톡 누르면 그 자리 색으로 바꿔요 · 색을 누르면 빠져요':'사진을 톡 누르면 그 자리 색을 찍어요'}
+$('palRow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!vidPal)return;hap();vidPal.splice(+b.dataset.i,1);palMan=true;if(!vidPal.length)vidPal=null;renderPal();refresh()});
+// the clearest full-body frame stays pinned above the form while typing; tap it to pick a colour
+function wearShot(){const c=$('wCv');let src=palShot;if(!src&&loaded&&v.readyState>=2&&v.videoWidth)src=v;if(!src){$('wEmpty').hidden=false;$('wNext').disabled=true;return}
+ const w=src.videoWidth||src.width,h=src.videoHeight||src.height,sc=Math.min(1,720/w);c.width=Math.round(w*sc);c.height=Math.round(h*sc);c.getContext('2d',{willReadFrequently:true}).drawImage(src,0,0,c.width,c.height);$('wEmpty').hidden=true;$('wNext').disabled=!loaded}
+let wIdx=0;$('wNext').onclick=async()=>{if(!loaded)return;hap();const b=$('wNext');b.disabled=true;const N=6;wIdx=(wIdx+1)%N;const t=T0()+(T1()-T0())*(wIdx+.5)/N;
+ try{await lockA(async()=>{const V=await seekA(t);const c=$('wCv');c.getContext('2d',{willReadFrequently:true}).drawImage(V,0,0,c.width,c.height)})}catch(e){}b.disabled=false};
+$('wAuto').onclick=()=>{if(!autoPal)return;hap();vidPal=autoPal.map(c=>c.slice());palMan=false;renderPal();refresh()};
+$('wCv').addEventListener('click',e=>{if(!$('wEmpty').hidden)return;const c=$('wCv'),r=c.getBoundingClientRect(),s2=Math.min(r.width/c.width,r.height/c.height),ox=(r.width-c.width*s2)/2,oy=(r.height-c.height*s2)/2,
+ x=Math.round((e.clientX-r.left-ox)/s2),y=Math.round((e.clientY-r.top-oy)/s2);if(x<0||y<0||x>=c.width||y>=c.height)return;const k=Math.max(3,Math.round(c.width/120));
+ const d=c.getContext('2d',{willReadFrequently:true}).getImageData(Math.max(0,x-k),Math.max(0,y-k),2*k+1,2*k+1).data,ch=[[],[],[]];for(let i=0;i<d.length;i+=4){ch[0].push(d[i]);ch[1].push(d[i+1]);ch[2].push(d[i+2])}
+ const col=ch.map(a=>a.sort((p,q)=>p-q)[a.length>>1]);if(!palMan||!vidPal){vidPal=[];palMan=true}if(vidPal.length>=6)vidPal.shift();vidPal.push(col);hap();renderPal();refresh()});
+$('goWear').onclick=()=>{hap();setTab('wear')};$('toEdit').onclick=()=>{hap();setTab('make')};
+let eyeCols=[];
+function eyeOpen(){if(!loaded)return;const c=$('eyeCv'),src=palShot||(()=>{const t=document.createElement('canvas');t.width=Math.min(720,v.videoWidth);t.height=Math.round(v.videoHeight*t.width/v.videoWidth);t.getContext('2d').drawImage(v,0,0,t.width,t.height);return t})();
+ c.width=src.width;c.height=src.height;c.getContext('2d',{willReadFrequently:true}).drawImage(src,0,0);eyeCols=(vidPal||[]).map(x=>x.slice());eyeDraw();openSheet($('eye'))}
+function eyeDraw(){$('eyeChips').innerHTML=eyeCols.length?eyeCols.map((c,i)=>`<button data-i="${i}" aria-label="이 색 빼기" style="background:rgb(${c.join(',')})"><span>✕</span></button>`).join(''):'<span class="note">옷을 위에서부터 차례로 톡톡 눌러 주세요.</span>'}
+$('eyeCv').addEventListener('click',e=>{const c=$('eyeCv'),r=c.getBoundingClientRect(),x=Math.round((e.clientX-r.left)/r.width*c.width),y=Math.round((e.clientY-r.top)/r.height*c.height),k=Math.max(3,Math.round(c.width/120));
+ const d=c.getContext('2d').getImageData(Math.max(0,x-k),Math.max(0,y-k),2*k+1,2*k+1).data,ch=[[],[],[]];for(let i=0;i<d.length;i+=4){ch[0].push(d[i]);ch[1].push(d[i+1]);ch[2].push(d[i+2])}
+ const col=ch.map(a=>a.sort((p,q)=>p-q)[a.length>>1]);if(eyeCols.length>=6)eyeCols.shift();eyeCols.push(col);hap();eyeDraw()});
+$('eyeChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;eyeCols.splice(+b.dataset.i,1);eyeDraw()});
+$('eyeClr').onclick=()=>{eyeCols=[];eyeDraw()};
+$('eyeX').onclick=()=>closeSheet($('eye'));
+$('eyeOk').onclick=()=>{vidPal=eyeCols.length?eyeCols.map(c=>c.slice()):null;closeSheet($('eye'));renderPal();refresh()};
+async function palRun(){if((vidPal&&palShot)||palP||!loaded)return palP;palP=(async()=>{const keep=vidPal;const el=$('palRow');el.hidden=false;el.innerHTML='<span class="spin"></span><span>찾는 중…</span>';$('wTip').textContent='옷이 다 보이는 장면을 찾는 중이에요…';
+ try{let a=T0();if(st.shoot==='trans'){if(cutT==null)cutT=await findCut(T0(),T1());if(cutT!=null)a=cutT}await grabParts(a,T1(),()=>{})}catch(e){console.warn(e)}if(keep)vidPal=keep;renderPal();wearShot();refresh()})();return palP}
 let closet=[],cf='all';
-const KINDS={outer:[['코트',/코트|coat/],['트렌치',/트렌치|trench/],['패딩',/패딩|다운|down|puffer/],['자켓',/자켓|재킷|jacket|블루종|점퍼|아노락/],['블레이저',/블레이저|blazer/],['가디건',/가디건|카디건|cardigan/],['플리스',/플리스|후리스|fleece/],['베스트',/베스트|조끼|vest/]],
+const KINDS={outer:[['아우터',/아우터|outer/],['코트',/코트|coat/],['트렌치',/트렌치|trench/],['패딩',/패딩|다운|down|puffer/],['자켓',/자켓|재킷|jacket|블루종|점퍼|아노락/],['블레이저',/블레이저|blazer/],['가디건',/가디건|카디건|cardigan/],['플리스',/플리스|후리스|fleece/],['베스트',/베스트|조끼|vest/]],
  top:[['티셔츠',/티셔츠|반팔|긴팔|티(\s|$)|tee|t-shirt|롱슬리브/],['셔츠',/셔츠|shirt|블라우스/],['니트',/니트|스웨터|knit|sweater|터틀넥/],['스웨트',/맨투맨|스웨트|sweat/],['후디',/후드|후디|hood/],['폴로',/폴로|polo/]],
  bottom:[['데님',/데님|청바지|진(\s|$)|jean|denim|501/],['슬랙스',/슬랙스|slacks|trouser/],['치노',/치노|chino/],['카고',/카고|cargo/],['조거',/조거|트랙|jogger|track/],['쇼츠',/쇼츠|반바지|short/],['스커트',/스커트|치마|skirt/],['와이드',/와이드|wide/]],
  shoes:[['스니커즈',/스니커|운동화|sneaker|에어포스|덩크|조던|뉴발란스/],['부츠',/부츠|boot|1460/],['로퍼',/로퍼|loafer/],['더비',/더비|구두|derby/],['샌들',/샌들|슬리퍼|sandal|slide/]],
@@ -1228,8 +1299,8 @@ $('bkFile').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
   if(d.st&&typeof d.st==='object'){const keep=st.tab;Object.assign(st,d.st);st.tab=keep;save();if(st.vr){$('vrA').value=st.vr.amt;$('vrC').value=st.vr.cur}autoNo()}
   $('bkMsg').textContent=`불러왔어요: 코디 ${a}개, 옷 ${b}벌.`}catch(err){$('bkMsg').textContent='이 파일은 OOTD 백업이 아니에요.'}});
 // ---- tabs: 만들기 / 옷장 / 코디 기록 ----
-function setTab(t){document.body.dataset.tab=t;const T={pick:'오늘 뭐 입지?',make:'편집',closet:'옷장',log:'결과물'}[t]||'';$('bigT').textContent=T;$('navT').textContent=T;for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.tab===t);document.querySelectorAll('section[data-tab]').forEach(x=>{x.style.display=x.dataset.tab===t?'':'none'});
- if(t!=='make'&&pv)stopPv();try{if(t==='pick')rouIdle();if(t==='make')rouBanner()}catch(e){}st.tab=t;save();window.scrollTo(0,0)}
+function setTab(t){document.body.dataset.tab=t;const T={pick:'오늘 뭐 입지?',wear:'옷 기입',make:'편집',closet:'옷장',log:'결과물'}[t]||'';$('bigT').textContent=T;$('navT').textContent=T;for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.tab===t);document.querySelectorAll('section[data-tab]').forEach(x=>{x.style.display=x.dataset.tab===t?'':'none'});
+ if(t!=='make'&&pv)stopPv();try{if(t==='pick')rouIdle();if(t==='make')rouBanner();if(t==='wear'){wearShot();if(loaded&&!palShot)palRun()}}catch(e){}st.tab=t;save();window.scrollTo(0,0)}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hap();if(b.dataset.tab===document.body.dataset.tab){window.scrollTo({top:0,behavior:'smooth'});return}setTab(b.dataset.tab)});
 
 // ---- auto-match: clothes worn before -> item rows (text, closet picker, and photo match from the video) ----
@@ -1259,17 +1330,17 @@ const inItems=c=>items().some(i=>(i.brand||'').toLowerCase()===(c.brand||'').toL
 function addFromCloset(c,auto){if(inItems(c))return false;const empty=[...$('items').children].find(d=>!d.querySelector('.nm').value&&!d.querySelector('.br').value);
  const d=empty||(addItem({}),$('items').lastElementChild);fillRow(d,{brand:c.brand||'',name:c.name,store:c.store||'',price:c.price||'',cur:c.cur||'',color:colOf(c)||''},true);d.classList.toggle('auto',!!auto);capEdited=false;return true}
 async function matchVideo(force){if(matchRun||!loaded||busy||(vidMatch&&!force))return vidMatch;const cand=closet.filter(c=>!c.wish&&!c.unnamed&&c.name&&typeof c.img==='string'&&c.img.startsWith('data:image/'));if(!cand.length)return null;
- matchRun=true;const was=busy;busy=true;let parts=partsCache&&partsCache.tok===anaToken?partsCache.parts:null;$('matchMsg').hidden=false;$('matchMsg').innerHTML='<span class="spin"></span>영상 속 옷을 옷장과 맞춰 보는 중…';
- if(!parts)try{parts=await grabParts(T0(),T1(),t=>{$('matchMsg').innerHTML='<span class="spin"></span>영상 속 옷을 옷장과 맞춰 보는 중… '+(t.match(/\d+%/)||[''])[0]})}catch(e){console.warn(e)}finally{busy=was;try{v.currentTime=T0()}catch(e){}}
+ matchRun=true;let parts=partsCache&&partsCache.tok===vidTok?partsCache.parts:null;$('matchMsg').hidden=false;$('matchMsg').innerHTML='<span class="spin"></span>영상 속 옷을 옷장과 맞춰 보는 중…';
+ if(!parts)try{parts=await grabParts(T0(),T1(),t=>{$('matchMsg').innerHTML='<span class="spin"></span>영상 속 옷을 옷장과 맞춰 보는 중… '+(t.match(/\d+%/)||[''])[0]})}catch(e){console.warn(e)}
  const out=[];if(parts){$('matchMsg').innerHTML='<span class="spin"></span>예전에 입은 옷인지 비교하는 중…';await loadEmb()}if(parts)for(const p of['upper','lower','shoes','hat']){if(!parts[p])continue;const h=await histOf(parts[p].url);if(!h)continue;const sc=[];
   for(const c of cand){if(!PCAT[p].includes(c.cat))continue;const r=await simClothes(parts[p].url,h,c);if(r)sc.push({c,s:r.s,h:r.h,e:r.e})}
   sc.sort((a,b)=>b.s-a.s);if(sc.length)out.push({p,url:parts[p].url,best:sc.slice(0,3)})}
  vidMatch=out;matchRun=false;
  window.__lastMatch=out.map(m=>({p:m.p,best:m.best.map(x=>({n:x.c.name,s:+x.s.toFixed(3),h:+x.h.toFixed(3),e:x.e==null?null:+x.e.toFixed(3)}))}));
- const added=[],maybe=[];for(const m of out){const b=m.best[0],b2=m.best[1];if(b.s>=.68&&(!b2||b.s-b2.s>=.05)){if(addFromCloset(b.c,true))added.push(b.c);else if(inItems(b.c))added.push(b.c)}else if(b.s>=.42&&!inItems(b.c))maybe.push(m)}
+ const added=[],maybe=[];for(const m of out){const b=m.best[0],b2=m.best[1];if(b.s>=.72&&(!b2||b.s-b2.s>=.08)&&!inItems(b.c))maybe.push(m)}
  if(added.length)refresh();
  $('matchMsg').innerHTML=!parts?'전신이 나온 장면을 못 찾아서 영상으로는 옷을 못 맞췄어요. "옷장에서 고르기"로 골라 주세요.':
-  (added.length?`예전에 입은 옷이라 먼저 채웠어요: <b>${added.map(c=>esc((c.brand?c.brand+' ':'')+c.name)).join(', ')}</b> (틀리면 ✕로 지우세요)`:'예전에 입은 옷과 확실히 같은 옷은 못 찾았어요.')+(maybe.length?`<div class="sugs">${maybe.map(m=>{const b=m.best[0].c;return`<button class="sugb" data-cid="${esc(b.id)}"><img alt="" src="${esc(m.url)}"><span>이 ${esc(PNAME[m.p].slice(0,-1))}, <b>${esc((b.brand?b.brand+' ':'')+b.name)}</b> 맞아요?</span><em>넣기</em></button>`}).join('')}</div>`:'');
+  (added.length?`예전에 입은 옷이라 먼저 채웠어요: <b>${added.map(c=>esc((c.brand?c.brand+' ':'')+c.name)).join(', ')}</b> (틀리면 ✕로 지우세요)`:(maybe.length?'예전에 입은 옷 같아요. 맞으면 넣기를 눌러 주세요.':'확실히 같은 옷은 못 찾아서 자동으로 넣지 않았어요. "옷장에서 고르기"로 골라 주세요.'))+(maybe.length?`<div class="sugs">${maybe.map(m=>{const b=m.best[0].c;return`<button class="sugb" data-cid="${esc(b.id)}"><img alt="" src="${esc(m.url)}"><span>이 ${esc(PNAME[m.p].slice(0,-1))}, <b>${esc((b.brand?b.brand+' ':'')+b.name)}</b> 맞아요?</span><em>넣기</em></button>`}).join('')}</div>`:'');
  return out}
 function pickCard(c,extra){const img=typeof c.img==='string'&&c.img.startsWith('data:image/jpeg;base64,')?`<img class="im" alt="" src="${esc(c.img)}">`:`<div class="cph">${esc(CATS[c.cat]||'옷')}</div>`;
  return`<div class="cc${pickSel.has(c.id)?' on':''}" data-pk="${esc(c.id)}" role="button" aria-pressed="${pickSel.has(c.id)}">${img}<div class="b"><div class="t">${c.brand?esc(c.brand)+' ':''}${esc(c.name)}</div><div class="s">${c.n||0}번 입음</div>${extra||''}</div></div>`}
@@ -1366,8 +1437,26 @@ document.querySelectorAll('.sheetbg').forEach(bg=>{const sh=bg.querySelector('.s
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=[...document.querySelectorAll('.sheetbg')].find(x=>!x.hidden);if(o)o.id==='ask'?$('askNo').click():closeSheet(o)}});
 document.addEventListener('click',e=>{const b=e.target.closest('.seg button,.chips button,button.main');if(b)hap()},true);
 document.addEventListener('change',e=>{if(e.target.type==='checkbox'&&e.target.closest('label.ck'))hap()},true);
-{let raf=0;const onS=()=>{raf=0;const y=window.scrollY;$('nav').classList.toggle('show',y>36);const cmp=document.body.dataset.tab==='make'&&y>120&&!document.querySelector('.stage.full');if(cmp!==document.body.classList.contains('cmp'))document.body.classList.toggle('cmp',cmp);document.querySelector('.head').classList.toggle('shadow',y>120)};addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(onS)},{passive:true});onS()}
+{let raf=0;const onS=()=>{raf=0;if(document.body.classList.contains('kbd'))return;const y=window.scrollY;$('nav').classList.toggle('show',y>36);if(document.body.classList.contains('kbd'))return;const was=document.body.classList.contains('cmp'),cmp=document.body.dataset.tab==='make'&&!document.querySelector('.stage.full')&&(was?y>40:y>160);if(cmp!==document.body.classList.contains('cmp'))document.body.classList.toggle('cmp',cmp);document.querySelector('.head').classList.toggle('shadow',y>120)};addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(onS)},{passive:true});onS()}
 setTab(st.tab||'pick');
+{const vv=window.visualViewport;document.addEventListener('focusin',e=>{const sh=e.target.closest&&e.target.closest('.sheetbg .sheet');if(!sh||!e.target.matches('input,textarea,select'))return;const f=()=>{if(vv)sh.style.maxHeight=Math.round(vv.height*.94)+'px';const r=e.target.getBoundingClientRect(),sr=sh.getBoundingClientRect(),vh=vv?vv.height:innerHeight;if(r.bottom>vh-16||r.top<sr.top+8)sh.scrollTo({top:sh.scrollTop+r.top-sr.top-sh.clientHeight/3,behavior:'smooth'})};setTimeout(f,120);setTimeout(f,450)});
+ document.addEventListener('focusout',e=>{const sh=e.target.closest&&e.target.closest('.sheetbg .sheet');if(sh)setTimeout(()=>{if(!sh.contains(document.activeElement))sh.style.maxHeight=''},200)})}
+for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!(e.target.closest&&e.target.closest('.stage')))e.preventDefault()},{passive:false});
+// iPhone-style typing: while the keyboard is up the page and preview stay still; only the form scrolls, between the preview and the keyboard
+{const M=document.querySelector('main'),vv=window.visualViewport;let kb=false,bt=0;
+ const isF=el=>!!(el&&el.matches&&el.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),textarea,select')&&!el.closest('.sheetbg')&&M.contains(el));
+ const fit=()=>{if(!kb)return;document.documentElement.style.setProperty('--kbh',(vv?vv.height:innerHeight)+'px');M.style.top=(vv?vv.offsetTop:0)+'px';M.style.height=(vv?vv.height:innerHeight)+'px'};
+ const fields=()=>[...M.querySelectorAll('input,textarea,select')].filter(el=>isF(el)&&el.offsetParent&&!el.disabled&&!el.readOnly);
+ const keep=el=>{if(!kb||!isF(el))return;const mr=M.getBoundingClientRect(),r=el.getBoundingClientRect(),hd=document.body.dataset.tab==='make'?document.querySelector('.head'):document.body.dataset.tab==='wear'?$('wHead'):$('nav'),hb=hd?hd.getBoundingClientRect().bottom-mr.top:0,top=r.top-mr.top,vh=M.clientHeight;
+  if(top<hb+8||r.bottom-mr.top>vh-12)M.scrollTo({top:M.scrollTop+top-hb-20,behavior:'smooth'})};
+ document.addEventListener('focusin',e=>{const el=e.target;if(!isF(el))return;clearTimeout(bt);
+  const list=fields(),i=list.indexOf(el);if(el.tagName==='INPUT')el.enterKeyHint=i>=0&&i<list.length-1?'next':'done';
+  if(!kb){kb=true;const y=scrollY;document.body.classList.add('kbd');if(document.body.dataset.tab==='make')document.body.classList.add('cmp');$('nav').classList.add('show');fit();M.scrollTop=y;window.scrollTo(0,0)}
+  setTimeout(()=>{fit();keep(el)},80);setTimeout(()=>keep(el),400)});
+ document.addEventListener('focusout',()=>{if(!kb)return;clearTimeout(bt);bt=setTimeout(()=>{if(isF(document.activeElement))return;kb=false;const y=M.scrollTop;document.body.classList.remove('kbd');M.style.top='';M.style.height='';window.scrollTo(0,y)},150)});
+ if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
+ document.addEventListener('keydown',e=>{const el=e.target;if(e.key!=='Enter'||e.isComposing||!isF(el)||el.tagName==='TEXTAREA')return;e.preventDefault();const list=fields(),i=list.indexOf(el);if(i>=0&&i<list.length-1)list[i+1].focus();else el.blur()})}
 // ---- value per wear: price ÷ wears, against the owner's own rule (e.g. one wear per ₩5,000) ----
 if(!st.vr)st.vr={amt:5000,cur:'₩'};$('vrA').value=st.vr.amt;$('vrC').value=st.vr.cur;
 const conv=(n,from,to)=>n*(RATE[from]||1)/(RATE[to]||1);
@@ -1379,19 +1468,20 @@ function months12(){const out=[],d=new Date();d.setDate(1);for(let i=11;i>=0;i--
 function monthChart(dates){const ms=months12(),cnt=Object.fromEntries(ms.map(m=>[m,0]));for(const d of dates)if(cnt[String(d).slice(0,7)]!=null)cnt[String(d).slice(0,7)]++;const mx=Math.max(1,...Object.values(cnt));
  return`<div class="mch">${ms.map(m=>`<div>${cnt[m]?`<em>${cnt[m]}</em>`:''}<b style="height:${cnt[m]/mx*70}%"></b><span>${+m.slice(5)}월</span></div>`).join('')}</div>`}
 function topMonths(dates){const c={};for(const d of dates){const m=String(d).slice(0,7);if(m.length===7)c[m]=(c[m]||0)+1}return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([m,n])=>`${m.slice(0,4)}년 ${+m.slice(5)}월 ${n}번`).join(', ')}
-let curDet='';function openDetail(id){const c=closet.find(x=>x.id===id);if(!c){closeSheet($('cDet'));return}curDet=id;const x=valueOf(c),w=c.worn||[],p=num(c.price),cu=c.cur||st.cur;
+let curDet='',detDirty=false;$('cDetB')&&0;function openDetail(id){const c=closet.find(x=>x.id===id);if(!c){closeSheet($('cDet'));return}curDet=id;const x=valueOf(c),w=c.worn||[],p=num(c.price),cu=c.cur||st.cur;
  const sea={봄:0,여름:0,가을:0,겨울:0};for(const d of w){const m=+String(d).slice(5,7);sea[m>=3&&m<=5?'봄':m>=6&&m<=8?'여름':m>=9&&m<=11?'가을':'겨울']++}
  $('cDetB').innerHTML=`<div style="display:flex;gap:12px;align-items:center">${c.img?`<img alt="" src="${esc(c.img)}">`:''}<div><b style="font-size:17px">${esc((c.brand?c.brand+' ':'')+(c.name||CATS[c.cat]||''))}</b><div class="s">${esc([c.store,p!=null?money(c.price,cu):''].filter(Boolean).join(' · '))}</div></div></div>`+
   `<div class="tip"><div class="k">1번 입을 때마다의 가치</div><b>${p!=null&&w.length?esc(cu+Math.round(p/w.length).toLocaleString('ko-KR')):'가격을 적으면 계산돼요'}</b>${x?`<div>${x.ok?`기준(1번에 ${esc(st.vr.cur+st.vr.amt.toLocaleString('ko-KR'))})으로 ${x.need}번이면 본전인데 ${x.n}번 입어서 값어치를 했어요.`:`기준(1번에 ${esc(st.vr.cur+st.vr.amt.toLocaleString('ko-KR'))})으로 ${x.need}번은 입어야 본전이에요. 지금 ${x.n}번, ${x.left}번 남았어요.`}</div>${valHtml(c)}`:''}</div>`+
   `<div class="tip"><div class="k">언제 입었나</div><b>${w.length}번</b> · 처음 ${esc(c.first||w[0]||'-')} · 마지막 ${esc(c.last||'-')}${w.length?`<div>많이 입은 달: ${esc(topMonths(w))}</div><div>계절별: ${Object.entries(sea).filter(([,n])=>n).map(([k,n])=>k+' '+n).join(' · ')}</div>`:''}${monthChart(w)}<div class="s" style="margin-top:4px">최근 12개월 · 달마다 입은 횟수</div></div>`;
  $('cDetB').insertAdjacentHTML('beforeend',detActs(c));if($('cDet').hidden)openSheet($('cDet'))}
-$('cDetX').onclick=()=>closeSheet($('cDet'));$('cDet').addEventListener('click',e=>{if(e.target===$('cDet'))closeSheet($('cDet'))});
+$('cDetX').onclick=()=>closeSheet($('cDet'));$('cDetB').addEventListener('focusout',()=>setTimeout(()=>{if(detDirty&&!$('cDetB').contains(document.activeElement)&&!$('cDet').hidden&&curDet){detDirty=false;const sh=$('cDet').querySelector('.sheet'),sc=sh.scrollTop;openDetail(curDet);sh.scrollTop=sc}},200));$('cDetB').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||!e.target.matches('input'))return;e.preventDefault();const l=[...$('cDetB').querySelectorAll('input')],i=l.indexOf(e.target);if(i>=0&&i<l.length-1)l[i+1].focus();else e.target.blur()});$('cDet').addEventListener('click',e=>{if(e.target===$('cDet'))closeSheet($('cDet'))});
 
 function detActs(c){const id=esc(c.id),opt=(arr,v,ph)=>`<option value="">${ph}</option>`+arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
  const nm=c.unnamed?`<div class="glist"><div class="nmrow b"><div class="s" style="margin-bottom:6px">이 옷의 이름을 붙여 주세요</div><input data-nb="${id}" placeholder="브랜드"><input data-nn="${id}" placeholder="${esc(CATS[c.cat]||'')} 이름"><button data-name="${id}" class="main" style="min-height:44px;font-size:1rem">이름 저장</button></div></div>`:'';
  const acts=`<div class="glist">${c.unnamed||c.wish?'':`<button data-wear="${id}">오늘 입은 옷에 넣기</button>`}<button data-fav="${id}">${c.fav?'즐겨찾기에서 빼기':'즐겨찾기'}</button></div>`;
+ const inf=`<div class="lab" style="margin-left:16px">정보 <small>누르면 바로 고칠 수 있어요</small></div><div class="glist gin" data-ed="${id}"><label><span>브랜드</span><input data-f="brand" autocomplete="off" autocorrect="off" value="${esc(c.brand||'')}" placeholder="없음"></label><label><span>이름</span><input data-f="name" autocomplete="off" autocorrect="off" value="${esc(c.name||'')}" placeholder="${esc(CATS[c.cat]||'이름')}"></label><label><span>산 곳</span><input data-f="store" autocomplete="off" autocorrect="off" value="${esc(c.store||'')}" placeholder="없음"></label><label><span>가격</span><span class="prw"><select data-f="cur">${CURS.map(([k])=>`<option${k===(c.cur||st.cur)?' selected':''}>${k}</option>`).join('')}</select><input data-f="price" inputmode="decimal" autocomplete="off" value="${esc(c.price||'')}" placeholder="0"></span></label></div>`;
  const ed=`<div class="glist" data-ed="${id}"><label><span>종류 묶음</span><select data-f="cat">${Object.entries(CATS).map(([k,n])=>`<option value="${k}"${k===c.cat?' selected':''}>${n}</option>`).join('')}</select></label><label><span>종류</span><select data-f="kind">${opt((KINDS[c.cat]||[]).map(x=>x[0]),kindOf(c),'선택')}</select></label><label><span>재질</span><select data-f="mat">${opt(MATS.map(x=>x[0]),matOf(c),'선택')}</select></label><label><span>색</span><select data-f="color">${opt(Object.keys(PAL),colOf(c),'선택')}</select></label><label><span>계절</span><select data-f="season">${opt(['봄·가을','여름','겨울','사계절'],seasonOf(c),'선택')}</select></label></div>`;
- return nm+acts+`<div class="lab" style="margin-left:16px">정리</div>`+ed+`<div class="glist"><button class="dz" data-cdel="${id}">옷장에서 삭제</button></div>`}
+ return nm+acts+(c.unnamed?'':inf)+`<div class="lab" style="margin-left:16px">정리</div>`+ed+`<div class="glist"><button class="dz" data-cdel="${id}">옷장에서 삭제</button></div>`}
 function closetStats(){const own=closet.filter(c=>!c.wish);if(!own.length){$('cStats').hidden=true;return}
  const tot=sumBy(own),old=own.filter(c=>daysSince(c.last)>=90).length,top=[...own].filter(c=>!c.unnamed).sort((a,b)=>(b.n||0)-(a.n||0)).slice(0,3);
  const cols={};own.forEach(c=>{const k=colOf(c);if(k)cols[k]=(cols[k]||0)+1});const cl=Object.entries(cols).sort((a,b)=>b[1]-a[1]).slice(0,6);
@@ -1409,8 +1499,8 @@ async function upsert(id,f,img,date){const ex=closet.find(c=>c.id===id)||{};cons
  const{id:_x,...keep}=ex;const d={...keep,cat:ex.cat||f.cat,brand:f.brand||'',name:f.name||'',store:f.store||ex.store||'',price:f.price||ex.price||'',cur:(f.price?f.cur:ex.cur)||f.cur||st.cur,unnamed:!!f.unnamed&&!(f.brand||f.name),wish:false,...(f.color?{color:f.color}:{}),worn,n:worn.length,last:worn[worn.length-1],first:ex.first||worn[0],img:img?img.url:(ex.img||''),rgb:img&&img.rgb?img.rgb:(ex.rgb||null),updated:Date.now()};
  await db.collection('closet').doc(id).set(d)}
 let closetRun=false;async function buildCloset(t0,t1,snap){if(!db){$('closetMsg').textContent='옷장은 claude.ai나 Claude 앱에서 열었을 때만 저장돼요.';return}if(closetRun||!loaded)return;closetRun=true;
- const say2=t=>{$('closetMsg').textContent=t};const was=busy;busy=true;let parts=null;
- try{parts=await grabParts(t0,t1,say2)}catch(e){console.error(e)}finally{busy=was;try{v.currentTime=t0}catch(e){}}
+ const say2=t=>{$('closetMsg').textContent=t};let parts=null;
+ try{parts=await grabParts(t0,t1,say2)}catch(e){console.error(e)}
  try{if(!parts){say2('전신이 나온 장면을 못 찾아서 옷을 못 잘랐어요. 아이템 이름만 옷장에 담았어요.');parts={}}
   const used=new Set(),saved=[];
   for(const i of snap.items){if(!i.name&&!i.brand)continue;const c=catOf(i),p=c==='outer'||c==='top'?'upper':c==='bottom'?'lower':c==='shoes'?'shoes':c==='hat'?'hat':null;if(p)used.add(p);
@@ -1421,7 +1511,7 @@ let closetRun=false;async function buildCloset(t0,t1,snap){if(!db){$('closetMsg'
  catch(e){console.error(e);say2('옷장 저장에 실패했어요. "지금 영상으로 옷장에 담기"를 다시 눌러 주세요.')}finally{closetRun=false}}
 async function recordWear(snap){if(!db)return;try{for(const i of snap.items){if(!i.name&&!i.brand)continue;await upsert(ckey(i),{cat:catOf(i),brand:i.brand,name:i.name,store:i.store,price:i.price,cur:i.cur||st.cur,color:i.color},null,snap.date)}$('closetMsg').textContent='오늘 입은 옷을 옷장 기록에 더했어요.'}catch(e){}}
 function closetSnap(){return{items:items(),date:dkey(vDate||new Date())}}
-$('closetNow').onclick=()=>{if(!loaded){$('closetMsg').textContent='먼저 위 1번에서 영상을 골라 주세요.';return}if(busy)return;buildCloset(T0(),T1(),closetSnap())};
+$('closetNow').onclick=()=>{if(!loaded){$('closetMsg').textContent='먼저 옷 기입 탭에서 영상을 골라 주세요.';return}if(busy)return;buildCloset(T0(),T1(),closetSnap())};
 function renderCloset(){fillCF();const fk=ck,fm=$('mF').value,fcol=ccol,q=$('qC').value.trim().toLowerCase(),fb=$('bF').value;const list=closet.filter(c=>cf==='all'||(cf==='etc'?!['outer','top','bottom','shoes','hat'].includes(c.cat):c.cat===cf)).filter(c=>(!fk||kindOf(c)===fk)&&(!fm||matOf(c)===fm)&&(!fcol||colOf(c)===fcol)&&(!fb||c.brand===fb)&&(!q||[c.brand,c.name,c.store,kindOf(c),colOf(c)].join(' ').toLowerCase().includes(q))).filter(c=>{const se=$('sF').value,sx=$('stF').value;if(se&&seasonOf(c)!==se)return false;if(sx==='wish')return !!c.wish;if(c.wish)return false;if(sx==='fav')return !!c.fav;if(sx==='old')return daysSince(c.last)>=90;return true});
  const so=$('soF').value,cmp={last:(a,b)=>String(b.last).localeCompare(String(a.last)),n:(a,b)=>(b.n||0)-(a.n||0),cpw:(a,b)=>(cpw(a)??1e15)*(RATE[a.cur]||1)-(cpw(b)??1e15)*(RATE[b.cur]||1),stale:(a,b)=>String(a.last).localeCompare(String(b.last)),price:(a,b)=>(num(b.price)||0)*(RATE[b.cur]||1)-(num(a.price)||0)*(RATE[a.cur]||1),left:(a,b)=>((valueOf(b)||{left:-1}).left)-((valueOf(a)||{left:-1}).left)}[so]||((a,b)=>0);list.sort(cmp);closetStats();
  if(!closet.length){$('closet').innerHTML='<div class="empt" style="grid-column:1/-1"><svg viewBox="0 0 28 28"><path d="M14 8.2a2.6 2.6 0 1 1 2.6-2.6c0 1.5-2.6 2-2.6 3.8L3.8 17a1.6 1.6 0 0 0 1 2.9h18.4a1.6 1.6 0 0 0 1-2.9L14 9.4"/></svg><b>옷장이 비어 있어요</b>OOTD 영상을 만들면 입은 옷이 부위별로 잘려서 여기에 모여요.</div>';return}
@@ -1432,8 +1522,8 @@ function renderCloset(){fillCF();const fk=ck,fm=$('mF').value,fcol=ccol,q=$('qC'
   return`<div class="cc" data-id="${esc(c.id)}">${img}<button class="fv${c.fav?' on':''}" data-fav="${esc(c.id)}" aria-label="즐겨찾기">${c.fav?'★':'☆'}</button><div class="b">${c.unnamed?`<div class="t">${esc(CATS[c.cat]||'옷')}</div><span class="nn">이름 붙이기 ›</span>`:`<div class="t">${c.brand?esc(c.brand)+' ':''}${esc(c.name)}</div>`}${c.wish?'<div class="s">위시리스트'+(c.price?' · '+esc(money(c.price,c.cur)):'')+'</div>':`<div class="s">${c.n||1}번 입음${cp!=null?' · 1회 '+esc((c.cur||st.cur)+Math.round(cp).toLocaleString('ko-KR')):''}</div>`}${c.wish?'':valHtml(c)}</div></div>`}).join('')||'<div class="empt" style="grid-column:1/-1"><b>이 조건에 맞는 옷이 없어요</b>필터를 바꿔 보세요</div>'}
 $('cf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cf=b.dataset.v;ck='';ccol='';for(const x of $('cf').children)x.classList.toggle('on',x===b);renderCloset()});
 $('closet').addEventListener('click',e=>{if(e.target.closest('button,input,select'))return;const cc=e.target.closest('.cc');if(!cc)return;hap();openDetail(cc.dataset.id)});
-const closetChg=async e=>{const sl=e.target.closest('select[data-f]');if(!sl||!db)return;const id=sl.closest('[data-ed]').dataset.ed,c=closet.find(x=>x.id===id);hap();if(!c)return;
- try{const{id:_,...rest}=c;await db.collection('closet').doc(id).set({...rest,[sl.dataset.f]:sl.value,...(sl.dataset.f==='cat'?{kind:''}:{}),updated:Date.now()})}catch(err){toast('저장에 실패했어요')}};$('cDetB').addEventListener('change',closetChg);
+const closetChg=async e=>{const sl=e.target.closest('select[data-f],input[data-f]');if(!sl||!db||!sl.closest('[data-ed]'))return;const id=sl.closest('[data-ed]').dataset.ed,c=closet.find(x=>x.id===id);if(!c)return;let val=sl.value.trim();if(sl.dataset.f==='price')val=val.replace(/[^\d.]/g,'');if(sl.dataset.f==='name'&&!val){sl.value=c.name||'';return}if(String(c[sl.dataset.f]??'')===val)return;hap();
+ try{const{id:_,...rest}=c;await db.collection('closet').doc(id).set({...rest,[sl.dataset.f]:val,...(sl.dataset.f==='cat'?{kind:''}:{}),updated:Date.now()})}catch(err){toast('저장에 실패했어요')}};$('cDetB').addEventListener('change',closetChg);
 const closetAct=async e=>{const b=e.target.closest('button');if(!b||!db)return;if(b.closest('#cDetB')||b.dataset.fav)hap();
  if(b.dataset.det){openDetail(b.dataset.det);return}
  if(b.dataset.fav){const c=closet.find(x=>x.id===b.dataset.fav);if(!c)return;const{id:_,...rest}=c;try{await db.collection('closet').doc(c.id).set({...rest,fav:!c.fav,updated:Date.now()})}catch(err){}return}
@@ -1445,7 +1535,7 @@ const closetAct=async e=>{const b=e.target.closest('button');if(!b||!db)return;i
  if(b.dataset.cdel){if(!await ask('이 옷을 옷장에서 삭제할까요? 입은 기록도 함께 지워져요.','옷장에서 삭제'))return;closeSheet($('cDet'));try{await db.collection('closet').doc(b.dataset.cdel).delete();toast('삭제했어요')}catch(err){$('closetMsg').textContent='삭제에 실패했어요.'}}};
 $('closet').addEventListener('click',closetAct);$('cDetB').addEventListener('click',closetAct);
 (async()=>{for(let i=0;i<100&&!db;i++)await new Promise(r=>setTimeout(r,100));if(!db)return;
- db.collection('closet').limit(1000).onSnapshot(snap=>{closet=snap.docs.map(d=>({...d.data(),id:d.id}));renderCloset();try{pickCount()}catch(e){}try{fillLists()}catch(e){}if(closet.length&&$('closetMsg').textContent.startsWith('영상을 만들면 아이템'))$('closetMsg').textContent='';renderTips();if(!$('cDet').hidden&&curDet){const sc=$('cDet').querySelector('.sheet').scrollTop;openDetail(curDet);$('cDet').querySelector('.sheet').scrollTop=sc}},err=>{$('closetMsg').textContent='옷장을 불러올 수 없어요.'})})();
+ db.collection('closet').limit(1000).onSnapshot(snap=>{closet=snap.docs.map(d=>({...d.data(),id:d.id}));renderCloset();try{pickCount()}catch(e){}try{fillLists()}catch(e){}if(closet.length&&$('closetMsg').textContent.startsWith('영상을 만들면 아이템'))$('closetMsg').textContent='';renderTips();if(!$('cDet').hidden&&curDet&&$('cDetB').contains(document.activeElement)&&document.activeElement.matches('input')){detDirty=true}else if(!$('cDet').hidden&&curDet){const sc=$('cDet').querySelector('.sheet').scrollTop;openDetail(curDet);$('cDet').querySelector('.sheet').scrollTop=sc}},err=>{$('closetMsg').textContent='옷장을 불러올 수 없어요.'})})();
 $('ig').onclick=async()=>{if(!blob)return;const t=$('cap').value;let copied=false;try{await navigator.clipboard.writeText(t);copied=true}catch(e){}
  if(!dl){$('saveMsg').textContent='여기서는 공유가 안 돼요. Claude 앱이나 claude.ai에서 이 페이지를 열어 주세요.';return}
  try{await dl.save({filename:`OOTD_${today().dot.replace(/\./g,'')}.${ext}`,data:blob});$('saveMsg').textContent=(copied?'캡션을 복사했어요. ':'')+'공유 창에서 Instagram을 고르고(안 보이면 "비디오 저장" 후 인스타에서 릴스로 올리기) 캡션 칸에 붙여넣기 하세요.'}
@@ -1588,7 +1678,7 @@ function rouSpin(){if(rSpin)return;if(st.rMode==='manual'&&!(st.mSel||[]).length
  const f=()=>{const t=(performance.now()-s0)/1000;while(si<stops.length&&t>=stops[si]){si++;hap()}rPaint(R,Math.min(t,D));if(t<D)return requestAnimationFrame(f);
   rSpin=false;$('rGo').disabled=false;$('rAgain').disabled=false;st.rou=R;st.rouOn=true;save();rouRes();rouBanner();capEdited=false;refresh();rouSync();setTimeout(()=>$('rRes').scrollIntoView({behavior:'smooth',block:'nearest'}),50)};
  requestAnimationFrame(f)}
-$('rGo').onclick=rouSpin;$('rAgain').onclick=rouSpin;$('rUse').onclick=()=>setTab('make');
+$('rGo').onclick=rouSpin;$('rAgain').onclick=rouSpin;$('rUse').onclick=()=>setTab('wear');
 if(st.rou&&st.rou.seed)$('rGo').textContent='룰렛 다시 돌리기';
 function renderFontPick(){$('fontPick').innerHTML=FONTS.map(f=>`<button data-v="${f.id}" class="${(st.font||'sys')===f.id?'on':''}"><span class="fs" style="font-family:${f.fam?`'${f.fam}',`:''}${FBASE.replace(/"/g,"'")}">오늘의 OOTD</span><small>${esc(f.name)}</small></button>`).join('')}
 async function setFont(id,quiet){const f=FONTS.find(x=>x.id===id)||FONTS[0];st.font=f.id;save();renderFontPick();await loadFont(f);await cormLoad;FONT=f.fam?`"${f.fam}",${FBASE}`:FBASE;refresh();try{rouIdle()}catch(e){}}
