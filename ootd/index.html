@@ -27,8 +27,11 @@ html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;touch-ac
 .wempty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:.78rem;line-height:1.4;color:var(--sub);padding:8px;background:var(--field)}
 .wside{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.wlab{font-weight:700;font-size:.9rem}.wlab small{font-weight:500;color:var(--sub)}
 .wpal{display:flex;flex-wrap:wrap;gap:6px;min-height:34px;align-items:center;font-size:.8rem;color:var(--sub)}.wpal button{width:34px;height:34px;min-height:0;padding:0;border-radius:8px;border:1px solid rgba(128,128,128,.35)}
-.wtip{font-size:.78rem;line-height:1.35;color:var(--sub);margin:0}.wbtns{margin-top:auto;display:flex;flex-direction:column;gap:6px}.wsm{min-height:36px;font-size:.82rem;padding:0 10px}
-body.kbd .head,body.kbd .whead{top:0}.wempty[hidden]{display:none}body.kbd .wshot{height:calc(var(--kbh,320px)*.34)}body.kbd .wtip{display:none}
+.wtip{font-size:.78rem;line-height:1.35;color:var(--sub);margin:0}.wbtns{margin-top:auto;display:flex;flex-direction:column;gap:6px}.wsm{min-height:36px;font-size:.82rem;padding:0 10px}.wclr{background:var(--field);color:#d70015;font-weight:700}
+.item .cob{min-height:0;height:100%;min-width:0;padding:0;border-radius:10px;border:1px solid rgba(128,128,128,.35);background:var(--field);position:relative}
+.item .cob.none::after{content:"색";position:absolute;inset:0;display:grid;place-items:center;font-size:.85rem;color:var(--sub);font-weight:500}
+.item .cob.on{outline:3px solid var(--acc);outline-offset:2px}.whead.pickc #wShot{outline:3px solid var(--acc);outline-offset:-3px}
+body.kbd .head,body.kbd .whead{top:0}.wempty[hidden]{display:none}body.kbd[data-tab=wear] #nav{display:none}body.kbd[data-tab=wear] main{padding-top:env(safe-area-inset-top)}body.kbd .whead{padding-top:4px}body.kbd .wtip{display:none}
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}#tabs button{flex:1;border:0;background:none;min-height:48px;font-size:0.882rem;font-weight:600;color:var(--sub)}#tabs button.on{color:var(--acc)}
 body:not([data-tab=make]) .head,body:not([data-tab=make]) .mk,body:not([data-tab=wear]) .wr{display:none}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips:empty{display:none}.chips button{flex:0 0 auto;min-height:36px;padding:0 12px;border-radius:18px;font-size:0.824rem;white-space:nowrap}.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chips small{opacity:.6;margin-left:3px}.chips .dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:4px;border:1px solid rgba(0,0,0,.2)}
@@ -56,7 +59,7 @@ button.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight
 button:disabled{opacity:.45;cursor:default}
 .file{display:block;text-align:center;padding:14px;border:2px dashed var(--line);border-radius:12px;cursor:pointer;font-weight:600}
 .file input{display:none}
-.item{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1fr) 62px minmax(0,.8fr) 40px;grid-template-areas:'b b n n n' 'o s c p x';gap:6px;margin-bottom:12px}.item .br{grid-area:b}.item .nm{grid-area:n}.item .sr{grid-area:s}.item .pr{grid-area:p}.item .co{grid-area:o}.item .cu{grid-area:c;padding:0 4px;font-size:0.882rem}.item button{grid-area:x}
+.item{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1fr) 62px minmax(0,.8fr) 40px;grid-template-areas:'b b n n n' 'o s c p x';gap:6px;margin-bottom:12px}.item .br{grid-area:b}.item .nm{grid-area:n}.item .sr{grid-area:s}.item .pr{grid-area:p}.item .co{grid-area:o}.item .cob{grid-area:o}.item .cu{grid-area:c;padding:0 4px;font-size:0.882rem}.item button{grid-area:x}
 .item button{padding:0;color:var(--sub)}
 
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -289,7 +292,7 @@ section .item:last-child{margin-bottom:12px}
 </div>
 
 <div id="wHead" class="whead wr"><div class="wshot" id="wShot"><canvas id="wCv" width="9" height="16"></canvas><div class="wempty" id="wEmpty">영상을 고르면<br>옷이 다 보이는<br>장면이 여기 떠요</div></div>
-<div class="wside"><div class="wlab">옷 색 <small>위→아래</small></div><div id="palRow" class="wpal"></div><p class="wtip" id="wTip">사진을 톡 누르면 그 자리 색을 찍어요</p><div class="wbtns"><button id="wNext" class="wsm" disabled>다른 장면</button><button id="wAuto" class="wsm" hidden>자동 색으로</button></div></div></div>
+<div class="wside"><div class="wlab">옷 색 <small>위→아래</small></div><div id="palRow" class="wpal"></div><p class="wtip" id="wTip">사진을 톡 누르면 그 자리 색을 찍어요</p><div class="wbtns"><button id="wNext" class="wsm" disabled>다른 장면</button><button id="wAuto" class="wsm" hidden>자동 색으로</button><button id="wClr" class="wsm wclr" hidden>자동 입력 전부 지우기</button></div></div></div>
 <section class="wr">
 <h2>오늘 찍은 영상</h2>
 <label class="file"><input type="file" id="file" accept="video/*"><span id="fname">사진첩에서 영상 선택</span></label>
@@ -473,7 +476,7 @@ if(st.title)$('title').value=st.title;$('showNo').checked=st.noOn!==false;
 for(const k of['showDate','showPrice','showTotal','showPal','autoParts','autoTags','audio','hook','stagger','loopEnd','capCta']){if(typeof st[k]==='boolean')$(k).checked=st[k];$(k).addEventListener('change',()=>{st[k]=$(k).checked;save()})}
 for(const k of['hookTxt','hook','capCta'])$(k).addEventListener(k==='hookTxt'?'input':'change',()=>{if(!busy)refresh()});
 if(st.fs)$('fsize').value=st.fs;
-let autoPal=null,palMan=false,vidPal=null,palShot=null,palP=null,partsCache=null,bodyT=null,cutT=null,vidTok=0;
+let autoOff=false,autoPal=null,palMan=false,vidPal=null,palShot=null,palP=null,partsCache=null,bodyT=null,cutT=null,vidTok=0;
 // background analysis runs on its own hidden copy of the video, so the preview and ▶ stay free (iPhone: play never blocked)
 const av=document.createElement('video');av.muted=true;av.playsInline=true;av.setAttribute('playsinline','');av.setAttribute('muted','');av.preload='auto';av.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1';document.body.appendChild(av);
 let avOk=null,anaQ=Promise.resolve();
@@ -495,16 +498,16 @@ seg('style','style');seg('maxLen','maxLen');{const SN={walk:'멀리서 걸어 �
 const CURS=[['₩','₩ 원'],['¥','¥ 엔'],['$','$'],['€','€']];
 const RATE={'¥':1,'₩':.11,'$':150,'€':160};// rough, for sorting only
 function addItem(it={}){const d=document.createElement('div');d.className='item';
- d.innerHTML=`<input class="br" autocomplete="off" autocorrect="off" placeholder="브랜드" list="dlBrand" value="${esc(it.brand||'')}"><input class="nm" autocomplete="off" autocorrect="off" placeholder="예: 울 코트" list="dlName" value="${esc(it.name||'')}"><input class="co" autocomplete="off" autocorrect="off" placeholder="색" list="dlColor" value="${esc(it.color||'')}"><input class="sr" autocomplete="off" autocorrect="off" placeholder="산 곳 (예: 무신사)" list="dlStore" value="${esc(it.store||'')}"><select class="cu" aria-label="통화">${CURS.map(([v,n])=>`<option value="${v}"${v===(it.cur||st.cur)?' selected':''}>${n}</option>`).join('')}</select><input class="pr" autocomplete="off" autocorrect="off" placeholder="가격" inputmode="decimal" value="${esc(it.price||'')}"><button aria-label="삭제">✕</button>`;
- d.querySelector('button').onclick=()=>{d.remove();refresh()};
- d.addEventListener('input',refresh);d.querySelector('.cu').addEventListener('change',e=>{st.cur=e.target.value;save();capEdited=false;refresh()});$('items').appendChild(d)}
+ d.innerHTML=`<input class="br" autocomplete="off" autocorrect="off" placeholder="브랜드" list="dlBrand" value="${esc(it.brand||'')}"><input class="nm" autocomplete="off" autocorrect="off" placeholder="예: 울 코트" list="dlName" value="${esc(it.name||'')}"><input class="co" type="hidden" value="${esc(it.color||'')}"><button type="button" class="cob" aria-label="색 찍기"></button><input class="sr" autocomplete="off" autocorrect="off" placeholder="산 곳 (예: 무신사)" list="dlStore" value="${esc(it.store||'')}"><select class="cu" aria-label="통화">${CURS.map(([v,n])=>`<option value="${v}"${v===(it.cur||st.cur)?' selected':''}>${n}</option>`).join('')}</select><input class="pr" autocomplete="off" autocorrect="off" placeholder="가격" inputmode="decimal" value="${esc(it.price||'')}"><button aria-label="삭제">✕</button>`;
+ d.querySelector('button[aria-label="삭제"]').onclick=()=>{if(pickRow===d)pickMode(null);d.remove();refresh()};
+ paintSw(d);d.addEventListener('input',refresh);d.querySelector('.cu').addEventListener('change',e=>{st.cur=e.target.value;save();capEdited=false;refresh()});$('items').appendChild(d)}
 const items=()=>[...$('items').children].map(d=>({brand:d.querySelector('.br').value.trim(),name:d.querySelector('.nm').value.trim(),store:d.querySelector('.sr').value.trim(),price:d.querySelector('.pr').value.trim(),cur:d.querySelector('.cu').value||st.cur,color:d.querySelector('.co').value.trim()})).filter(i=>i.name);
 function fillLists(){const u=a=>[...new Set(a.filter(Boolean))].slice(0,60).map(x=>`<option value="${esc(x)}">`).join('');
  let K2=[];try{K2=closet.filter(c=>!c.wish&&!c.unnamed)}catch(e){}$('dlBrand').innerHTML=u([...K2.map(c=>c.brand),...st.hist.map(h=>h.brand)]);$('dlName').innerHTML=u([...K2.map(c=>c.name),...st.hist.map(h=>h.name)]);$('dlStore').innerHTML=u(st.hist.map(h=>h.store))}
 ['아우터','상의','하의','신발'].forEach(n=>addItem({}));
 $('items').querySelectorAll('.nm').forEach((el,i)=>el.placeholder=['예: 울 코트','예: 니트','예: 데님 팬츠','예: 스니커즈'][i]);
 fillLists();
-$('add').onclick=()=>{addItem({});const d=$('items').lastElementChild;d.querySelectorAll('input').forEach(e=>{e.value=''});d.querySelector('.cu').value=st.cur;d.querySelector('.nm').placeholder='예: 셔츠';d.querySelector('.br').focus()};
+$('add').onclick=()=>{addItem({});const d=$('items').lastElementChild;d.querySelectorAll('input').forEach(e=>{e.value=''});d.querySelector('.cu').value=st.cur;paintSw(d);d.querySelector('.nm').placeholder='예: 셔츠';d.querySelector('.br').focus()};
 $('last').onclick=()=>{if(!st.last.length){$('copyMsg').textContent='아직 저장된 목록이 없어요.';return}$('items').innerHTML='';st.last.forEach(addItem);refresh()};
 // autofill store/price when a known item name is picked
 function known(){const m=new Map();for(const c of closet)if(!c.wish&&!c.unnamed&&c.name)m.set(((c.brand||'')+'|'+c.name).toLowerCase(),{brand:c.brand||'',name:c.name,store:c.store||'',price:c.price||'',cur:c.cur||'',color:colOf(c)||'',cat:c.cat,n:c.n||0,img:c.img||'',id:c.id});
@@ -512,12 +515,21 @@ function known(){const m=new Map();for(const c of closet)if(!c.wish&&!c.unnamed&
 function matchText(d){const br=d.querySelector('.br').value.trim().toLowerCase(),nm=d.querySelector('.nm').value.trim().toLowerCase();if(!nm)return null;
  let L=known().filter(k=>k.name.toLowerCase()===nm||((k.brand+' '+k.name).toLowerCase()===nm));if(br)L=L.filter(k=>!k.brand||k.brand.toLowerCase()===br);if(!L.length)return null;
  return L.sort((a,b)=>(b.n||0)-(a.n||0))[0]}
+function paintSw(d){const b=d.querySelector('.cob'),c=dotColor(d.querySelector('.co').value);b.style.background=c||'';b.classList.toggle('none',!c)}
+function nameOf(c){c=String(c||'');if(!/^#[0-9a-f]{6}$/i.test(c))return c;const r=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));let best='',bd=1e9;for(const[k,v]of Object.entries(PAL)){const d=(v[0]-r[0])**2+(v[1]-r[1])**2+(v[2]-r[2])**2;if(d<bd){bd=d;best=k}}return best}
+const rgbHex=c=>'#'+c.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('');
+let pickRow=null;function pickMode(d){if(pickRow)pickRow.querySelector('.cob').classList.remove('on');pickRow=d;if(d)d.querySelector('.cob').classList.add('on');$('wHead').classList.toggle('pickc',!!d);
+ if(d)$('wTip').textContent='사진에서 이 옷을 톡 누르면 그 색이 들어가요';else renderPal()}
+function setRowCol(d,val){d.querySelector('.co').value=val;paintSw(d);capEdited=false;refresh()}
 function fillRow(d,h,force){const set=(sel,v)=>{const el=d.querySelector(sel);if(v&&(force||!el.value))el.value=v};
  if((h.brand+' '+h.name).toLowerCase()===d.querySelector('.nm').value.trim().toLowerCase())d.querySelector('.nm').value=h.name;
- set('.br',h.brand);set('.nm',h.name);set('.sr',h.store);if(h.price&&(force||!d.querySelector('.pr').value)){d.querySelector('.pr').value=h.price;if(h.cur)d.querySelector('.cu').value=h.cur}set('.co',h.color)}
+ set('.br',h.brand);set('.nm',h.name);set('.sr',h.store);if(h.price&&(force||!d.querySelector('.pr').value)){d.querySelector('.pr').value=h.price;if(h.cur)d.querySelector('.cu').value=h.cur}set('.co',h.color);paintSw(d)}
 const onMatch=e=>{const t=e.target;if(!t.classList||!(t.classList.contains('nm')||t.classList.contains('br')))return;if(e.type==='input'&&e.inputType&&e.inputType!=='insertReplacementText')return;
  const d=t.closest('.item'),h=matchText(d);if(!h)return;const before=d.querySelector('.sr').value+d.querySelector('.pr').value+d.querySelector('.co').value+d.querySelector('.br').value;fillRow(d,h,false);
  if(before!==d.querySelector('.sr').value+d.querySelector('.pr').value+d.querySelector('.co').value+d.querySelector('.br').value){toast(`입었던 옷이라 내용을 채웠어요`);capEdited=false}refresh()};
+$('items').addEventListener('click',e=>{const b=e.target.closest('.cob');if(!b)return;hap();const d=b.closest('.item');
+ if(pickRow===d){pickMode(null);return}if($('wEmpty').hidden){pickMode(d);return}
+ const ip=document.createElement('input');ip.type='color';const cur=dotColor(d.querySelector('.co').value);ip.value=/^#[0-9a-f]{6}$/i.test(cur||'')?cur:'#808080';ip.oninput=()=>setRowCol(d,ip.value);ip.click()});
 $('items').addEventListener('change',onMatch);$('items').addEventListener('input',onMatch);
 
 let vDate=null;const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -864,7 +876,7 @@ const tlEnd=()=>{if(tlMode==='seek'){seeking=false}tlMode=null};$('tl').addEvent
 function weather(){const n=x=>{const m=String(x).match(/-?\d+(\.\d+)?/);return m?m[0]:''},lo=n($('wLo').value),hi=n($('wHi').value),sky=$('wSky').value;
  const t=lo&&hi?`${lo}°C — ${hi}°C`:(lo||hi)?`${lo||hi}°C`:'';return[t,sky].filter(Boolean).join('  ·  ')}
 function caption(){const dt=today(),list=items(),wx=weather();const no=getNo();const cta=$('capCta').checked;let t=`${cta&&hookOn()?hookCap()+'\n\n':''}${no?'#'+no+' ':''}${$('title').value.trim()||'오늘의 OOTD'} · ${dt.ko} (${dt.day})${wx?'\n날씨 '+wx.replace('  ·  ',' · '):''}${$('loc').value.trim()?'\n장소 '+$('loc').value.trim():''}${rouCap()}\n\n`;
- t+=list.map(i=>`· ${i.brand?i.brand+' ':''}${i.name}${i.color&&!i.name.includes(i.color)?' ('+i.color+')':''}${i.store?' — '+i.store:''}${i.price?' / '+money(i.price,i.cur):''}`).join('\n');
+ t+=list.map(i=>`· ${i.brand?i.brand+' ':''}${i.name}${i.color&&!i.name.includes(nameOf(i.color))?' ('+nameOf(i.color)+')':''}${i.store?' — '+i.store:''}${i.price?' / '+money(i.price,i.cur):''}`).join('\n');
  if(list.filter(i=>num(i.price)!=null).length>1)t+=`\n\n합계 ${sumBy(list)}`;
  if(cta)t+='\n\n'+ctaLine();
  const tg=[$('tags').value.trim(),autoTags()].filter(Boolean).join(' ');if(tg)t+='\n\n'+tg;return t}
@@ -892,7 +904,7 @@ const backFromPicker=()=>{if(!picking)return;setTimeout(()=>{if(picking&&!$('fil
 addEventListener('focus',backFromPicker);document.addEventListener('visibilitychange',()=>{if(!document.hidden)backFromPicker()});
 $('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f){hudOff();return}picking=false;setTimeout(()=>{try{e.target.value=''}catch(_){}},0);hud('영상 여는 중…',`${f.size>=1e9?(f.size/1e9).toFixed(1)+'GB':Math.max(1,Math.round(f.size/1e6))+'MB'} 영상`,15);draftOff=false;let dr=null;try{dr=JSON.parse(localStorage.getItem('ootd.draft')||'null')}catch(_){}
  loadVideo(f,dr&&dr.sig===(f.name||'')+'|'+f.size?dr:null)});
-async function loadVideo(f,dr){anaToken++;vidTok++;palShot=null;try{vidMatch=null;$('matchMsg').hidden=true;vidPal=dr&&Array.isArray(dr.pal)?dr.pal:null;autoPal=null;palMan=false;bodyT=dr&&typeof dr.bodyT==='number'?dr.bodyT:null;cutT=dr&&typeof dr.cutT==='number'?dr.cutT:null;palP=null;partsCache=null;renderPal()}catch(e){}analyzing=false;anaDone=false;samples=dr&&dr.anaV===3&&dr.samples||[];kf=dr&&dr.kf||[];hideSeg=dr&&Array.isArray(dr.hide)?dr.hide:[];hideA=null;trackPts=[];$('kfClr').hidden=!kf.length;if(!dr)readMeta(f);loaded=false;$('fname').textContent=f.name||'이어서 편집 중인 영상';curSig=(f.name||'')+'|'+f.size;curFile=f;badge(null);
+async function loadVideo(f,dr){anaToken++;vidTok++;palShot=null;autoOff=false;try{vidMatch=null;$('matchMsg').hidden=true;vidPal=dr&&Array.isArray(dr.pal)?dr.pal:null;autoPal=null;palMan=false;bodyT=dr&&typeof dr.bodyT==='number'?dr.bodyT:null;cutT=dr&&typeof dr.cutT==='number'?dr.cutT:null;palP=null;partsCache=null;renderPal()}catch(e){}analyzing=false;anaDone=false;samples=dr&&dr.anaV===3&&dr.samples||[];kf=dr&&dr.kf||[];hideSeg=dr&&Array.isArray(dr.hide)?dr.hide:[];hideA=null;trackPts=[];$('kfClr').hidden=!kf.length;if(!dr)readMeta(f);loaded=false;$('fname').textContent=f.name||'이어서 편집 중인 영상';curSig=(f.name||'')+'|'+f.size;curFile=f;badge(null);
  say('영상 여는 중…');if(!$('hud').hidden)hud('영상 여는 중…',$('hudS').textContent,30);v.src=URL.createObjectURL(f);v.muted=true;try{v.load()}catch(_){}avOk=null;av.src=v.src;try{av.load()}catch(_){}
  const ok=await withTimeout(new Promise((res,rej)=>{if(v.readyState>=1)return res();v.addEventListener('loadedmetadata',res,{once:true});v.addEventListener('error',rej,{once:true})}),15000).then(()=>1,()=>0);
  if(!ok||!v.videoWidth){hudOff();say('이 영상을 열 수 없어요. 다른 영상으로 해 주세요.',1);return}
@@ -1209,21 +1221,21 @@ function wearPal(m,mw,mh,x0,y0,x1,y1,T){x0=Math.max(0,x0|0);x1=Math.min(mw,x1|0)
 const PART_KO={hat:'모자',outer:'아우터',upper:'상의',lower:'하의',shoes:'신발'},CAT2PART={hat:'hat',outer:'upper',top:'upper',bottom:'lower',shoes:'shoes'},RANK={hat:0,outer:1,top:2,bottom:3,shoes:4,bag:5,etc:6};
 // dark phone footage: lift a clearly tinted dark colour before naming it, so dark denim reads 네이비, not 블랙
 function vidCol(rgb){const mx=Math.max(...rgb),mn=Math.min(...rgb);const r=mx<90&&mx-mn>=12?rgb.map(v=>Math.round(v*90/mx)):rgb;return colOf({rgb:r})}
-function autoParts(){if(st.autoParts===false)return;const parts=partsCache&&partsCache.tok===vidTok?partsCache.parts:null;if(!parts)return;let ch=false;
+function autoParts(){if(st.autoParts===false||autoOff)return;const parts=partsCache&&partsCache.tok===vidTok?partsCache.parts:null;if(!parts)return;let ch=false;
  const rows=()=>[...$('items').children],val=(d,s2)=>d.querySelector(s2).value.trim(),HC={hat:['hat'],outer:['outer'],upper:parts.outer?['top']:['top','outer'],lower:['bottom'],shoes:['shoes']},have=p=>rows().some(d=>{const n=val(d,'.nm');return n&&HC[p].includes(catOf({brand:val(d,'.br'),name:n}))});
  for(const p of['hat','outer','upper','lower','shoes']){const pt=parts[p];if(!pt||!pt.rgb||pt.weak||have(p))continue;const col=vidCol(pt.rgb);if(!col)continue;
-  const empty=rows().find(d=>!val(d,'.nm')&&!val(d,'.br'));const d=empty||(addItem({}),$('items').lastElementChild);fillRow(d,{brand:'',name:`${col} ${PART_KO[p]}`,store:'',price:'',color:col},true);d.classList.add('auto');ch=true}
- for(const d of rows()){const n=val(d,'.nm');if(!n||val(d,'.co'))continue;const cc=catOf({brand:val(d,'.br'),name:n}),p=cc==='outer'&&parts.outer?'outer':CAT2PART[cc];const pt=p&&parts[p];if(pt&&pt.rgb){d.querySelector('.co').value=vidCol(pt.rgb);ch=true}}
+  const empty=rows().find(d=>!val(d,'.nm')&&!val(d,'.br'));const d=empty||(addItem({}),$('items').lastElementChild);fillRow(d,{brand:'',name:`${col} ${PART_KO[p]}`,store:'',price:'',color:rgbHex(pt.rgb)},true);d.classList.add('auto');ch=true}
+ for(const d of rows()){const n=val(d,'.nm');if(!n||val(d,'.co'))continue;const cc=catOf({brand:val(d,'.br'),name:n}),p=cc==='outer'&&parts.outer?'outer':CAT2PART[cc];const pt=p&&parts[p];if(pt&&pt.rgb){d.querySelector('.co').value=rgbHex(pt.rgb);paintSw(d);ch=true}}
  const R=rows(),key=d=>{const n=val(d,'.nm');return n?RANK[catOf({brand:val(d,'.br'),name:n})]??6:9},sorted=[...R].sort((a,b)=>key(a)-key(b));if(sorted.some((d,i)=>d!==R[i])){sorted.forEach(d=>$('items').appendChild(d));ch=true}
  if(ch){capEdited=false;refresh()}}
 // hashtags made from the outfit itself: brands, main colours, season
 function autoTags(){if(st.autoTags===false)return'';const list=items(),have=new Set(($('tags').value.match(/#\S+/g)||[]).map(x=>x.toLowerCase())),out=[];const add=t=>{t='#'+t.replace(/[\s'’.·]/g,'');if(t.length>1&&!have.has(t.toLowerCase())&&!out.includes(t))out.push(t)};
  for(const i of list)if(i.brand)add(i.brand);
- const cols=[...new Set(list.map(i=>i.color).filter(Boolean).map(c=>c.replace(/\s/g,'')))];cols.slice(0,2).forEach(c=>add(c+'코디'));
+ const cols=[...new Set(list.map(i=>nameOf(i.color)).filter(Boolean).map(c=>c.replace(/\s/g,'')))];cols.slice(0,2).forEach(c=>add(c+'코디'));
  const lo=num($('wLo').value),hi=num($('wHi').value),tm=lo!=null&&hi!=null?(lo+hi)/2:(hi??lo),mo=(vDate||new Date()).getMonth()+1;if(tm!=null)add(tm<5?'한겨울코디':tm<12?'겨울코디':tm<20?(mo>=7?'가을코디':'봄코디'):'여름코디');
  const mine=($('tags').value.match(/#\S+/g)||[]).length;return out.slice(0,Math.max(0,5-mine)).join(' ')}
 function renderPal(){const el=$('palRow'),P=vidPal||[];el.innerHTML=P.length?P.map((c,i)=>`<button data-i="${i}" aria-label="이 색 빼기" style="background:rgb(${c.join(',')})"></button>`).join(''):'<span>아직 없어요</span>';
- $('wAuto').hidden=!(autoPal&&JSON.stringify(P)!==JSON.stringify(autoPal));if(loaded&&palShot)$('wTip').textContent=P.length?'사진을 톡 누르면 그 자리 색으로 바꿔요 · 색을 누르면 빠져요':'사진을 톡 누르면 그 자리 색을 찍어요'}
+ $('wAuto').hidden=!(autoPal&&JSON.stringify(P)!==JSON.stringify(autoPal));try{updClr()}catch(e){}if(loaded&&palShot)$('wTip').textContent=P.length?'사진을 톡 누르면 그 자리 색으로 바꿔요 · 색을 누르면 빠져요':'사진을 톡 누르면 그 자리 색을 찍어요'}
 $('palRow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!vidPal)return;hap();vidPal.splice(+b.dataset.i,1);palMan=true;if(!vidPal.length)vidPal=null;renderPal();refresh()});
 // the clearest full-body frame stays pinned above the form while typing; tap it to pick a colour
 function wearShot(){const c=$('wCv');let src=palShot;if(!src&&loaded&&v.readyState>=2&&v.videoWidth)src=v;if(!src){$('wEmpty').hidden=false;$('wNext').disabled=true;return}
@@ -1234,7 +1246,14 @@ $('wAuto').onclick=()=>{if(!autoPal)return;hap();vidPal=autoPal.map(c=>c.slice()
 $('wCv').addEventListener('click',e=>{if(!$('wEmpty').hidden)return;const c=$('wCv'),r=c.getBoundingClientRect(),s2=Math.min(r.width/c.width,r.height/c.height),ox=(r.width-c.width*s2)/2,oy=(r.height-c.height*s2)/2,
  x=Math.round((e.clientX-r.left-ox)/s2),y=Math.round((e.clientY-r.top-oy)/s2);if(x<0||y<0||x>=c.width||y>=c.height)return;const k=Math.max(3,Math.round(c.width/120));
  const d=c.getContext('2d',{willReadFrequently:true}).getImageData(Math.max(0,x-k),Math.max(0,y-k),2*k+1,2*k+1).data,ch=[[],[],[]];for(let i=0;i<d.length;i+=4){ch[0].push(d[i]);ch[1].push(d[i+1]);ch[2].push(d[i+2])}
- const col=ch.map(a=>a.sort((p,q)=>p-q)[a.length>>1]);if(!palMan||!vidPal){vidPal=[];palMan=true}if(vidPal.length>=6)vidPal.shift();vidPal.push(col);hap();renderPal();refresh()});
+ const col=ch.map(a=>a.sort((p,q)=>p-q)[a.length>>1]);if(pickRow){const d=pickRow;d.classList.remove('auto');pickMode(null);hap();setRowCol(d,rgbHex(col));return}if(!palMan||!vidPal){vidPal=[];palMan=true}if(vidPal.length>=6)vidPal.shift();vidPal.push(col);hap();renderPal();refresh()});
+// wrong guess? one tap clears everything the app filled in by itself; tapping an auto field selects it so typing replaces it
+function updClr(){const on=!!$('items').querySelector('.item.auto')||(!!vidPal&&!palMan&&!!autoPal);$('wClr').hidden=!on}
+new MutationObserver(updClr).observe($('items'),{subtree:true,attributes:true,attributeFilter:['class'],childList:true});
+$('wClr').onclick=()=>{hap();autoOff=true;vidMatch=null;$('matchMsg').hidden=true;for(const d of[...$('items').querySelectorAll('.item.auto')])d.remove();if(!palMan){vidPal=null}
+ if(!$('items').children.length)addItem({});capEdited=false;renderPal();updClr();refresh();$('wTip').textContent='지웠어요. 사진을 보면서 직접 적고, 사진을 톡톡 눌러 색을 찍어요'};
+$('items').addEventListener('focusin',e=>{const el=e.target;if(el.matches&&el.matches('input')&&el.closest('.item.auto'))setTimeout(()=>{try{el.select()}catch(_){}},0)});
+$('items').addEventListener('input',e=>{const d=e.target.closest&&e.target.closest('.item.auto');if(d)d.classList.remove('auto')});
 $('goWear').onclick=()=>{hap();setTab('wear')};$('toEdit').onclick=()=>{hap();setTab('make')};
 let eyeCols=[];
 function eyeOpen(){if(!loaded)return;const c=$('eyeCv'),src=palShot||(()=>{const t=document.createElement('canvas');t.width=Math.min(720,v.videoWidth);t.height=Math.round(v.videoHeight*t.width/v.videoWidth);t.getContext('2d').drawImage(v,0,0,t.width,t.height);return t})();
@@ -1504,12 +1523,12 @@ let closetRun=false;async function buildCloset(t0,t1,snap){if(!db){$('closetMsg'
  try{if(!parts){say2('전신이 나온 장면을 못 찾아서 옷을 못 잘랐어요. 아이템 이름만 옷장에 담았어요.');parts={}}
   const used=new Set(),saved=[];
   for(const i of snap.items){if(!i.name&&!i.brand)continue;const c=catOf(i),p=c==='outer'||c==='top'?'upper':c==='bottom'?'lower':c==='shoes'?'shoes':c==='hat'?'hat':null;if(p)used.add(p);
-   await upsert(ckey(i),{cat:c,brand:i.brand,name:i.name,store:i.store,price:i.price,cur:i.cur||st.cur,color:i.color},p&&parts[p]||null,snap.date);saved.push(CATS[c]);
+   await upsert(ckey(i),{cat:c,brand:i.brand,name:i.name,store:i.store,price:i.price,cur:i.cur||st.cur,color:nameOf(i.color)},p&&parts[p]||null,snap.date);saved.push(CATS[c]);
    const w=closet.find(x=>x.id==='w_'+ckey(i).slice(2));if(w)try{await db.collection('closet').doc(w.id).delete()}catch(e){}}
   for(const p of['upper','lower','shoes','hat'])if(!used.has(p)&&parts[p]){const c={upper:'top',lower:'bottom',shoes:'shoes',hat:'hat'}[p];await upsert(`u_${snap.date}_${p}`,{cat:c,unnamed:true},parts[p],snap.date);saved.push(CATS[c]+'(이름 없음)')}
   if(saved.length)say2(`옷장에 담았어요: ${saved.join(', ')}`);else if(Object.keys(parts).length)say2('잘라낸 옷이 없어요.')}
  catch(e){console.error(e);say2('옷장 저장에 실패했어요. "지금 영상으로 옷장에 담기"를 다시 눌러 주세요.')}finally{closetRun=false}}
-async function recordWear(snap){if(!db)return;try{for(const i of snap.items){if(!i.name&&!i.brand)continue;await upsert(ckey(i),{cat:catOf(i),brand:i.brand,name:i.name,store:i.store,price:i.price,cur:i.cur||st.cur,color:i.color},null,snap.date)}$('closetMsg').textContent='오늘 입은 옷을 옷장 기록에 더했어요.'}catch(e){}}
+async function recordWear(snap){if(!db)return;try{for(const i of snap.items){if(!i.name&&!i.brand)continue;await upsert(ckey(i),{cat:catOf(i),brand:i.brand,name:i.name,store:i.store,price:i.price,cur:i.cur||st.cur,color:nameOf(i.color)},null,snap.date)}$('closetMsg').textContent='오늘 입은 옷을 옷장 기록에 더했어요.'}catch(e){}}
 function closetSnap(){return{items:items(),date:dkey(vDate||new Date())}}
 $('closetNow').onclick=()=>{if(!loaded){$('closetMsg').textContent='먼저 옷 기입 탭에서 영상을 골라 주세요.';return}if(busy)return;buildCloset(T0(),T1(),closetSnap())};
 function renderCloset(){fillCF();const fk=ck,fm=$('mF').value,fcol=ccol,q=$('qC').value.trim().toLowerCase(),fb=$('bF').value;const list=closet.filter(c=>cf==='all'||(cf==='etc'?!['outer','top','bottom','shoes','hat'].includes(c.cat):c.cat===cf)).filter(c=>(!fk||kindOf(c)===fk)&&(!fm||matOf(c)===fm)&&(!fcol||colOf(c)===fcol)&&(!fb||c.brand===fb)&&(!q||[c.brand,c.name,c.store,kindOf(c),colOf(c)].join(' ').toLowerCase().includes(q))).filter(c=>{const se=$('sF').value,sx=$('stF').value;if(se&&seasonOf(c)!==se)return false;if(sx==='wish')return !!c.wish;if(c.wish)return false;if(sx==='fav')return !!c.fav;if(sx==='old')return daysSince(c.last)>=90;return true});
