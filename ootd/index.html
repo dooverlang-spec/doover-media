@@ -319,6 +319,9 @@ section h2 small{display:block;margin:4px 0 0;font-size:.8rem;font-weight:400;li
 .tl.film #tlStrip{opacity:1}.tl.film{background:#000!important;height:48px}.tl.film .sel{background:transparent!important}
 .tl.film::before{content:'';position:absolute;inset:0;border-radius:10px;pointer-events:none;background:linear-gradient(to right,rgba(0,0,0,.55) var(--a,0%),transparent var(--a,0%),transparent var(--b,100%),rgba(0,0,0,.55) var(--b,100%))}
 .wtip{font-size:.8rem;line-height:1.4}
+.item{grid-template-areas:'h o k n x' 'h . b s m' 'h . c p p'!important;grid-template-columns:24px 36px minmax(0,.8fr) minmax(0,1.2fr) 44px!important}
+.item .cob{width:36px!important;height:36px!important;min-height:36px!important;align-self:center;border-radius:50%!important;border:1px solid rgba(128,128,128,.35)}
+.item .cob.none{border:1.5px dashed rgba(128,128,128,.6);background:transparent}.item .cob.none::after{font-size:.7rem}
 body:has(.stage.full) #tabs,body:has(.stage.full) #nav{display:none!important}
 details>summary small{flex:1;margin-left:8px;color:var(--sub);font-size:.8rem;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
@@ -600,14 +603,18 @@ const onMatch=e=>{const t=e.target;if(!t.classList||!(t.classList.contains('nm')
 $('items').addEventListener('click',e=>{const b=e.target.closest('.cob');if(!b)return;hap();const d=b.closest('.item');
  if(pickRow===d){pickMode(null);return}if($('wEmpty').hidden){pickMode(d);return}
  const ip=document.createElement('input');ip.type='color';const cur=dotColor(d.querySelector('.co').value);ip.value=/^#[0-9a-f]{6}$/i.test(cur||'')?cur:'#808080';ip.oninput=()=>setRowCol(d,ip.value);ip.click()});
-$('items').addEventListener('pointerdown',e=>{const h=e.target.closest('.hdl');if(!h)return;e.preventDefault();const d=h.closest('.item'),L=$('items');try{h.setPointerCapture(e.pointerId)}catch(_){}
+// a drag must always end: iOS can drop pointerup (screenshot, notification, scroll takeover), which left a row floating
+let dragEnd=null;const dragStop=()=>{if(dragEnd)dragEnd()};for(const ev of['pointerup','pointercancel','touchend','touchcancel','blur','visibilitychange'])window.addEventListener(ev,dragStop,true);
+function unstick(){for(const x of $('items').querySelectorAll('.item.drag,.item[style*="transform"]')){x.classList.remove('drag');x.style.transform=''}}
+$('items').addEventListener('pointerdown',e=>{if(!dragEnd)unstick();const h=e.target.closest('.hdl');if(!h)return;e.preventDefault();const d=h.closest('.item'),L=$('items');try{h.setPointerCapture(e.pointerId)}catch(_){}
  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const off=e.clientY-d.getBoundingClientRect().top;d.classList.add('drag');hap();
  const mv=ev=>{const y=ev.clientY;for(const o of[...L.children]){if(o===d)continue;const r=o.getBoundingClientRect(),m=r.top+r.height/2,before=!!(o.compareDocumentPosition(d)&Node.DOCUMENT_POSITION_FOLLOWING);
    if(before&&y<m){L.insertBefore(d,o);hap();break}if(!before&&y>m){L.insertBefore(d,o.nextSibling);hap();break}}
   d.style.transform='';const top=d.getBoundingClientRect().top;d.style.transform=`translateY(${y-off-top}px)`;
-  const vh=innerHeight;if(y<120)scrollBy(0,-8);else if(y>vh-120)scrollBy(0,8)};
- const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);d.style.transform='';d.classList.remove('drag');capEdited=false;refresh()};
- h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
+  const vh=innerHeight,hb=($('wHead').getBoundingClientRect().bottom||0);if(y<Math.max(120,hb+60))scrollBy(0,-8);else if(y>vh-120)scrollBy(0,8)};
+ const up=()=>{if(dragEnd!==up)return;dragEnd=null;h.removeEventListener('lostpointercapture',up);h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);d.style.transform='';d.classList.remove('drag');capEdited=false;refresh()};
+ dragEnd=up;h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);h.addEventListener('lostpointercapture',up)});
+setInterval(()=>{if(!dragEnd)unstick()},1500);
 $('items').addEventListener('focusin',e=>{const d=e.target.closest&&e.target.closest('.item');if(d)lastRow=d});
 $('items').addEventListener('change',onMatch);$('items').addEventListener('input',onMatch);
 
