@@ -27,7 +27,7 @@ html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;touch-ac
 .wempty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:.78rem;line-height:1.4;color:var(--sub);padding:8px;background:var(--field)}
 .wside{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.wlab{font-weight:700;font-size:.9rem}.wlab small{font-weight:500;color:var(--sub)}
 .wpal{display:flex;flex-wrap:wrap;gap:6px;min-height:34px;align-items:center;font-size:.8rem;color:var(--sub)}.wpal button{width:34px;height:34px;min-height:0;padding:0;border-radius:8px;border:1px solid rgba(128,128,128,.35)}
-.wtip{font-size:.78rem;line-height:1.35;color:var(--sub);margin:0}.wbtns{margin-top:auto;display:flex;flex-direction:column;gap:6px}.wsm{min-height:36px;font-size:.82rem;padding:0 10px}.wclr{background:var(--field);color:#d70015;font-weight:700}
+.wtip{font-size:.78rem;line-height:1.35;color:var(--sub);margin:0}.wbtns{margin-top:auto;display:flex;flex-direction:column;gap:6px}.wsm{min-height:36px;font-size:.82rem;padding:0 10px}#fsTl .hd{display:none}#fsTl .tl{cursor:pointer}.wclr{background:var(--field);color:#d70015;font-weight:700}
 .item .cob{min-height:0;height:100%;min-width:0;padding:0;border-radius:10px;border:1px solid rgba(128,128,128,.35);background:var(--field);position:relative}
 .item .cob.none::after{content:"색";position:absolute;inset:0;display:grid;place-items:center;font-size:.85rem;color:var(--sub);font-weight:500}
 .item .cob.on{outline:3px solid var(--acc);outline-offset:2px}.whead.pickc #wShot{outline:3px solid var(--acc);outline-offset:-3px}
@@ -286,7 +286,7 @@ section .item:last-child{margin-bottom:12px}
 <div class="ctl"><button id="setA">여기서 시작</button><button id="pv" class="pvb" disabled>▶ 재생</button><button id="setB">여기서 끝</button></div>
 <div class="ctl more" style="margin-top:6px"><button id="hideBtn" class="hideb">✂ 여기부터 가리개 끄기</button><button id="fsOpen" disabled>⛶ 전체화면</button><button id="hideClr" hidden>끈 구간 모두 지우기</button></div>
 
-<div id="fsBar" hidden><button id="fsPlay">▶ 재생</button><button id="fsMinus" aria-label="가리개 작게" class="sm">−</button><button id="fsPlus" aria-label="가리개 크게" class="sm">+</button><button id="fsHide" class="hideb">✂ 끄기</button><button id="fsClose" class="sm" aria-label="닫기">✕</button><div id="fsTl" style="width:100%"></div><p id="fsHint">스티커·흐림을 손가락으로 끌면 그 장면의 위치를 고쳐요 (재생하면서 끌어도 돼요)</p></div>
+<div id="fsBar" hidden><button id="fsPlay">▶ 재생</button><button id="fsMinus" aria-label="가리개 작게" class="sm">−</button><button id="fsPlus" aria-label="가리개 크게" class="sm">+</button><button id="fsHide" class="hideb">✂ 끄기</button><button id="fsClose" class="sm" aria-label="닫기">✕</button><div id="fsTl" style="width:100%"></div><p id="fsHint">스티커·흐림을 손가락으로 끌면 그 장면의 위치를 고쳐요. 여기서는 막대가 위치 이동만 해요 (자르기는 전체화면 밖에서)</p></div>
 <p class="hint" id="hint">두 손가락 벌려 확대 · 끌어서 이동 · 주황 손잡이로 자르기</p>
 <input type="range" id="seek" min="0" max="1" step="0.01" value="0" hidden><input type="range" id="t0" min="0" max="1" step="0.1" value="0" hidden><input type="range" id="t1" min="0" max="1" step="0.1" value="1" hidden>
 </div>
@@ -864,7 +864,7 @@ let tlMode=null;
 const tlT=e=>{const r=$('tl').getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*v.duration};
 $('tl').addEventListener('pointerdown',e=>{if(!loaded||busy)return;$('tl').setPointerCapture(e.pointerId);const r=$('tl').getBoundingClientRect(),x=e.clientX;
  const xa=r.left+T0()/v.duration*r.width,xb=r.left+T1()/v.duration*r.width;
- tlMode=Math.abs(x-xa)<24&&Math.abs(x-xa)<=Math.abs(x-xb)?'a':Math.abs(x-xb)<24?'b':'seek';tlMove(e)});
+ tlMode=stageEl.classList.contains('full')?'seek':Math.abs(x-xa)<24&&Math.abs(x-xa)<=Math.abs(x-xb)?'a':Math.abs(x-xb)<24?'b':'seek';tlMove(e)});
 function tlMove(e){if(!tlMode)return;const t=tlT(e);
  if(tlMode==='a'){$('t0').value=Math.min(t,T1()-0.5);$('t0').dispatchEvent(new Event('input'))}
  else if(tlMode==='b'){$('t1').value=Math.max(t,T0()+0.5);$('t1').dispatchEvent(new Event('input'))}
