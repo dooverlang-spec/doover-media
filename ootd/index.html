@@ -248,6 +248,10 @@ section .item:last-child{margin-bottom:12px}
 .mgrid button.on{outline:3px solid var(--acc);outline-offset:1px}.mgrid button b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:900}
 .mpick{flex:1;display:flex;align-items:center;gap:8px;background:var(--field);border-radius:10px;padding:0 10px;min-height:44px;font-weight:600;font-size:.9rem}.mpick input{width:34px;height:34px;border:0;padding:0;background:none}
 </style>
+<style>
+.sugs{display:flex;flex-direction:column;gap:6px;margin:8px 0 16px}.sugb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--field);border:0;border-radius:12px;padding:6px 10px 6px 6px;min-height:56px;color:var(--ink);font-weight:500;font-size:.9rem}
+.sugb img{width:44px;height:44px;object-fit:cover;border-radius:8px;background:#eee;flex:0 0 44px}.sugb span{flex:1}.sugb em{font-style:normal;color:var(--acc);font-weight:700}
+</style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="OOTD"><meta name="theme-color" content="#ff5a1f"></head>
 <body>
 <header id="nav"><b id="navT">오늘의 OOTD</b><button id="newDraft" class="navbtn mk">초기화</button></header>
@@ -653,7 +657,7 @@ async function analyze(){if(!loaded||st.face!=='auto')return;const tok=++anaToke
  if(tok!==anaToken)return;analyzing=false;if(!busy)badge(null);
  const ok=samples.filter(x=>x.ok).length;rebuild();anaDone=trackPts.length>0;
  msg(anaDone?`분석 끝: ${Math.round(ok/samples.length*100)}% 구간에서 얼굴을 찾았고 나머지는 앞뒤로 이어서 가려요. 놓친 곳은 미리보기에서 얼굴을 톡.`:'얼굴을 못 찾았어요. 미리보기에서 얼굴을 톡 눌러 위치를 알려 주세요.');
- v.currentTime=T0();setTimeout(()=>{if(!busy&&!pv&&!items().length)matchVideo(false)},300)}
+ v.currentTime=T0();setTimeout(()=>{if(!busy&&!pv&&(!items().length||[...$('items').children].some(d=>!d.querySelector('.nm').value&&!d.querySelector('.br').value)))matchVideo(false)},300)}
 function cleanTrack(){// drop single-sample jumps, then merge manual keyframes
  const ok=samples.filter(x=>x.ok);const out=[];
  for(let i=0;i<ok.length;i++){const a=ok[i-1],b=ok[i],c=ok[i+1];if(a&&c){const da=Math.hypot(b.cx-a.cx,b.cy-a.cy),dc=Math.hypot(b.cx-c.cx,b.cy-c.cy),dac=Math.hypot(a.cx-c.cx,a.cy-c.cy);if(da>b.r*4&&dc>b.r*4&&dac<b.r*2)continue}out.push(b)}
@@ -1126,22 +1130,33 @@ async function histOf(url){if(!url)return null;if(fpC.has(url))return fpC.get(ur
   if(n<60)h=null;else for(let i=0;i<64;i++)h[i]/=n}
  fpC.set(url,h);return h}
 const simH=(a,b)=>{let s2=0;for(let i=0;i<64;i++)s2+=Math.min(a[i],b[i]);return s2};
+// shape/texture fingerprint of a clothing photo (MediaPipe image embedder, on the phone) to tell same-colour clothes apart
+let embm=null,embBad=false;const embC=new Map();
+async function loadEmb(){if(embm||embBad)return embm;try{const base=new URL('mp/',location.href).href;const mp=await import(base+'vision_bundle.mjs');const buf=new Uint8Array(await(await fetch(base+'embed_model.wasm')).arrayBuffer());
+ embm=await mp.ImageEmbedder.createFromOptions({wasmLoaderPath:base+'vision_wasm_internal.js',wasmBinaryPath:base+'vision_wasm_internal.wasm'},{baseOptions:{modelAssetBuffer:buf,delegate:'CPU'},runningMode:'IMAGE',l2Normalize:true})}catch(e){console.warn(e);embBad=true}return embm}
+async function embOf(url){if(!url||!embm)return null;if(embC.has(url))return embC.get(url);let e=null;try{const im=await loadImg(url);if(im){const r=embm.embed(im);e=r&&r.embeddings&&r.embeddings[0]&&r.embeddings[0].floatEmbedding;e=e?Float32Array.from(e):null}}catch(x){console.warn(x)}embC.set(url,e);return e}
+const cosE=(a,b)=>{let d=0;for(let i=0;i<a.length;i++)d+=a[i]*b[i];return d};
+// one 0..1 score: colour histogram + embedder similarity (rescaled so unrelated clothes land near 0)
+async function simClothes(urlA,hA,c){const h2=await histOf(c.img);if(!h2)return null;const hs=simH(hA,h2);const eA=await embOf(urlA),eB=eA?await embOf(c.img):null;
+ if(!eA||!eB)return{s:hs,h:hs,e:null};const cs=cosE(eA,eB),es=Math.max(0,Math.min(1,(cs-.35)/.5));return{s:.45*hs+.55*es,h:hs,e:cs}}
 const PCAT={upper:['top','outer'],lower:['bottom'],shoes:['shoes'],hat:['hat']},PNAME={upper:'상의와',lower:'하의와',shoes:'신발과',hat:'모자와'};
 let vidMatch=null,matchRun=false,pickSel=new Set();
+$('matchMsg').addEventListener('click',e=>{const b=e.target.closest('.sugb');if(!b)return;const c=closet.find(x=>x.id===b.dataset.cid);if(c&&addFromCloset(c,true)){hap();refresh()}b.remove()});
 const inItems=c=>items().some(i=>(i.brand||'').toLowerCase()===(c.brand||'').toLowerCase()&&i.name.toLowerCase()===String(c.name||'').toLowerCase());
 function addFromCloset(c,auto){if(inItems(c))return false;const empty=[...$('items').children].find(d=>!d.querySelector('.nm').value&&!d.querySelector('.br').value);
  const d=empty||(addItem({}),$('items').lastElementChild);fillRow(d,{brand:c.brand||'',name:c.name,store:c.store||'',price:c.price||'',cur:c.cur||'',color:colOf(c)||''},true);d.classList.toggle('auto',!!auto);capEdited=false;return true}
 async function matchVideo(force){if(matchRun||!loaded||busy||(vidMatch&&!force))return vidMatch;const cand=closet.filter(c=>!c.wish&&!c.unnamed&&c.name&&typeof c.img==='string'&&c.img.startsWith('data:image/'));if(!cand.length)return null;
  matchRun=true;const was=busy;busy=true;let parts=null;$('matchMsg').hidden=false;$('matchMsg').innerHTML='<span class="spin"></span>영상 속 옷을 옷장과 맞춰 보는 중…';
  try{parts=await grabParts(T0(),T1(),t=>{$('matchMsg').innerHTML='<span class="spin"></span>영상 속 옷을 옷장과 맞춰 보는 중… '+(t.match(/\d+%/)||[''])[0]})}catch(e){console.warn(e)}finally{busy=was;try{v.currentTime=T0()}catch(e){}}
- const out=[];if(parts)for(const p of['upper','lower','shoes','hat']){if(!parts[p])continue;const h=await histOf(parts[p].url);if(!h)continue;const sc=[];
-  for(const c of cand){if(!PCAT[p].includes(c.cat))continue;const h2=await histOf(c.img);if(h2)sc.push({c,s:simH(h,h2)})}
+ const out=[];if(parts){$('matchMsg').innerHTML='<span class="spin"></span>예전에 입은 옷인지 비교하는 중…';await loadEmb()}if(parts)for(const p of['upper','lower','shoes','hat']){if(!parts[p])continue;const h=await histOf(parts[p].url);if(!h)continue;const sc=[];
+  for(const c of cand){if(!PCAT[p].includes(c.cat))continue;const r=await simClothes(parts[p].url,h,c);if(r)sc.push({c,s:r.s,h:r.h,e:r.e})}
   sc.sort((a,b)=>b.s-a.s);if(sc.length)out.push({p,url:parts[p].url,best:sc.slice(0,3)})}
  vidMatch=out;matchRun=false;
- const added=[],maybe=[];for(const m of out){const b=m.best[0],b2=m.best[1];if(b.s>=.7&&(!b2||b.s-b2.s>=.06)){if(addFromCloset(b.c,true))added.push(b.c)}else if(b.s>=.4)maybe.push(m)}
+ window.__lastMatch=out.map(m=>({p:m.p,best:m.best.map(x=>({n:x.c.name,s:+x.s.toFixed(3),h:+x.h.toFixed(3),e:x.e==null?null:+x.e.toFixed(3)}))}));
+ const added=[],maybe=[];for(const m of out){const b=m.best[0],b2=m.best[1];if(b.s>=.68&&(!b2||b.s-b2.s>=.05)){if(addFromCloset(b.c,true))added.push(b.c);else if(inItems(b.c))added.push(b.c)}else if(b.s>=.42&&!inItems(b.c))maybe.push(m)}
  if(added.length)refresh();
  $('matchMsg').innerHTML=!parts?'전신이 나온 장면을 못 찾아서 영상으로는 옷을 못 맞췄어요. "옷장에서 고르기"로 골라 주세요.':
-  (added.length?`영상에서 알아본 옷을 넣었어요: <b>${added.map(c=>esc((c.brand?c.brand+' ':'')+c.name)).join(', ')}</b> (틀리면 ✕로 지우세요)`:'영상 속 옷과 확실히 같은 옷은 못 찾았어요.')+(maybe.length?` · 닮은 옷 ${maybe.length}벌은 "옷장에서 고르기" 맨 위에 있어요.`:'');
+  (added.length?`예전에 입은 옷이라 먼저 채웠어요: <b>${added.map(c=>esc((c.brand?c.brand+' ':'')+c.name)).join(', ')}</b> (틀리면 ✕로 지우세요)`:'예전에 입은 옷과 확실히 같은 옷은 못 찾았어요.')+(maybe.length?`<div class="sugs">${maybe.map(m=>{const b=m.best[0].c;return`<button class="sugb" data-cid="${esc(b.id)}"><img alt="" src="${esc(m.url)}"><span>이 ${esc(PNAME[m.p].slice(0,-1))}, <b>${esc((b.brand?b.brand+' ':'')+b.name)}</b> 맞아요?</span><em>넣기</em></button>`}).join('')}</div>`:'');
  return out}
 function pickCard(c,extra){const img=typeof c.img==='string'&&c.img.startsWith('data:image/jpeg;base64,')?`<img class="im" alt="" src="${esc(c.img)}">`:`<div class="cph">${esc(CATS[c.cat]||'옷')}</div>`;
  return`<div class="cc${pickSel.has(c.id)?' on':''}" data-pk="${esc(c.id)}" role="button" aria-pressed="${pickSel.has(c.id)}">${img}<div class="b"><div class="t">${c.brand?esc(c.brand)+' ':''}${esc(c.name)}</div><div class="s">${c.n||0}번 입음</div>${extra||''}</div></div>`}
