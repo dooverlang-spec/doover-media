@@ -391,6 +391,7 @@ details>summary small{flex:1;margin-left:8px;color:var(--sub);font-size:.8rem;fo
 <label class="ck"><input type="checkbox" id="hook" checked>첫 1초 훅 (코디 + 큰 문구)</label>
 <input id="hookTxt" placeholder="첫 화면 문구 (비우면 자동)">
 <label class="ck"><input type="checkbox" id="stagger" checked>아이템 하나씩 순서대로 등장</label>
+<label class="ck"><input type="checkbox" id="popOne">아이템 하나씩 나왔다 들어갔다 (제자리에서 반복)</label>
 <label class="ck"><input type="checkbox" id="loopEnd" checked>끝→처음 이어서 반복 재생</label>
 <label class="ck"><input type="checkbox" id="capCta" checked>캡션 훅 + 댓글·공유 유도</label>
 <div class="lab">영상 길이 최대 <small>앞부분부터 써요 · 짧을수록 끝까지 봐요</small></div>
@@ -545,7 +546,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 if(st.tags)$('tags').value=st.tags;
 if(st.title)$('title').value=st.title;$('showNo').checked=st.noOn!==false;
 // settings that should outlive each video: remembered in st, not only in the per-video draft
-$('showPal').checked=false;st.showPal=false;for(const k of['showDate','showPrice','showTotal','autoParts','autoTags','audio','hook','stagger','loopEnd','capCta']){if(typeof st[k]==='boolean')$(k).checked=st[k];$(k).addEventListener('change',()=>{st[k]=$(k).checked;save()})}
+$('showPal').checked=false;st.showPal=false;for(const k of['showDate','showPrice','showTotal','autoParts','autoTags','audio','hook','stagger','popOne','loopEnd','capCta']){if(typeof st[k]==='boolean')$(k).checked=st[k];$(k).addEventListener('change',()=>{st[k]=$(k).checked;save()})}
 for(const k of['hookTxt','hook','capCta'])$(k).addEventListener(k==='hookTxt'?'input':'change',()=>{if(!busy)refresh()});
 if(st.fs)$('fsize').value=st.fs;
 let autoOff=false,autoPal=null,palMan=false,vidPal=null,palShot=null,palP=null,partsCache=null,bodyT=null,cutT=null,sceneT=null,vidTok=0;
@@ -666,7 +667,7 @@ function getNo(){const n=Math.round(+$('epNo').value);return $('showNo').checked
 const DOTC={블랙:'#191919',검정:'#191919',화이트:'#f2f2ee',흰색:'#f2f2ee',오프화이트:'#efeadf',그레이:'#8c8c8c',회색:'#8c8c8c',차콜:'#3c3e42',네이비:'#1e284b',남색:'#1e284b',베이지:'#d6c4a5',카키:'#6e6946',올리브:'#5f6437',브라운:'#6e4b32',갈색:'#6e4b32',카멜:'#be8c55',크림:'#eee4cd',아이보리:'#f3ecd9',
  인디고:'#2b3a67',데님:'#465f8c',연청:'#8fa8c8',중청:'#5b78a6',진청:'#2c3e66',스카이블루:'#96bee1',하늘색:'#96bee1',블루:'#2f5fb3',파랑:'#2f5fb3',버건디:'#6e1e2d',와인:'#6e1e2d',머스타드:'#cda032',옐로우:'#f0d24b',노랑:'#f0d24b',그린:'#3c7a4a',초록:'#3c7a4a',포레스트그린:'#285037',민트:'#aadcc8',레드:'#be2828',빨강:'#be2828',핑크:'#e6aab4',라벤더:'#b9aad7',퍼플:'#7a4f9e',보라:'#7a4f9e',오렌지:'#e6782a',실버:'#c0c0c0',골드:'#c9a227'};
 function dotColor(n){n=String(n||'').replace(/\s/g,'');if(!n)return null;if(DOTC[n])return DOTC[n];if(/^#[0-9a-f]{3,6}$/i.test(n))return n;for(const k of Object.keys(DOTC))if(n.includes(k))return DOTC[k];return null}
-function makeOverlay(LIM=1e9){const o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d');
+function makeOverlay(LIM=1e9,ONLY=null,OA=1){const o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d');
  const tag=st.style==='tag',P=72,list=items(),dt=today(),title=$('title').value.trim()||'오늘의 OOTD';
  c.textBaseline='alphabetic';
  const shadow=on=>{c.shadowColor=on?'rgba(0,0,0,.7)':'transparent';c.shadowBlur=on?26:0;c.shadowOffsetY=on?3:0};
@@ -693,7 +694,7 @@ function makeOverlay(LIM=1e9){const o=document.createElement('canvas');o.width=W
  const right=st.side==='right',x=right?W-140:P;c.textAlign=right?'right':'left';
  if(tag){c.fillStyle='rgba(255,255,255,.94)';rr(c,right?W-140-bw-56*K:P-28,top-52*K,bw+84*K,bh+84*K,26);c.fill()}
  else{const g=c.createLinearGradient(0,top-140,0,bottom+120);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.35,'rgba(0,0,0,.28)');g.addColorStop(.75,'rgba(0,0,0,.28)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,top-140,W,bh+260)}
- o.__rows=rows.length;let y=top;rows.forEach((r,ri)=>{c.globalAlpha=ri<LIM?1:0;y+=lh[0]-10*K;const dx=right?x-(tag?28*K:0):x+(tag?28*K:0);
+ o.__rows=rows.length;let y=top;rows.forEach((r,ri)=>{c.globalAlpha=ONLY!=null?(ri===ONLY?OA:0):ri<LIM?1:0;y+=lh[0]-10*K;const dx=right?x-(tag?28*K:0):x+(tag?28*K:0);
   if(r.total){c.fillStyle=tag?'rgba(0,0,0,.35)':'rgba(255,255,255,.8)';c.fillRect(right?dx-bw:dx,y-lh[0]+4*K,bw,3*K)}
   if(!r.total){c.beginPath();c.arc(right?dx+24*K:dx-24*K,y-18*K,(r.dot?15:7)*K,0,7);c.fillStyle=r.dot||'#ff5a1f';c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=6*K;c.fill();c.shadowBlur=0;c.shadowColor='transparent';if(r.dot){c.lineWidth=2*K;c.strokeStyle=tag?'rgba(0,0,0,.3)':'rgba(255,255,255,.95)';c.stroke()}}
   shadow(!tag);c.font=`900 ${Math.round(56*K)}px ${FONT}`;c.fillStyle=tag?'#111':'#fff';c.fillText(r.a,dx,y);
@@ -703,9 +704,12 @@ function makeOverlay(LIM=1e9){const o=document.createElement('canvas');o.width=W
 
 // staggered item reveal: first row at 0.3s, then one every 0.7s (outfit-breakdown pacing)
 let ovc={src:null,m:{}};
-function curOverlay(){if(!overlay||!overlay.__rows||!$('stagger').checked||!(busy||pv)||rSpinNow())return overlay;
+// one item at a time: each pops in at its own place, stays ~0.8s, disappears, then the next (loops)
+function curOverlay(){if(overlay&&overlay.__rows&&$('popOne').checked&&(busy||pv)&&!rSpinNow()){const n=overlay.__rows,rv=revealPlan(n),r=v.currentTime-rv.s-0.3;if(r<0)return ovPop(-1,0);const P=1.1,j=Math.floor(r/P)%n,ph=r%P,a=ph<.06?.35:ph<.12?.7:ph<.82?1:ph<.88?.7:ph<.94?.35:0;return ovPop(a?j:-1,a)}
+ if(!overlay||!overlay.__rows||!$('stagger').checked||!(busy||pv)||rSpinNow())return overlay;
  const n=overlay.__rows,rv=revealPlan(n),r=v.currentTime-rv.s,k=Math.max(0,Math.min(n,Math.floor((r-0.3)/rv.g)+1));if(k>=n)return overlay;
  if(ovc.src!==overlay)ovc={src:overlay,m:{}};return ovc.m[k]||(ovc.m[k]=makeOverlay(k))}
+function ovPop(j,a){if(ovc.src!==overlay)ovc={src:overlay,m:{}};const key='p'+j+'_'+a;return ovc.m[key]||(ovc.m[key]=j<0?makeOverlay(0):makeOverlay(1e9,j,a))}
 function revealPlan(n){const a=T0(),b=T1();if(st.shoot==='pan')return{s:a,g:Math.max(.5,(Math.min(b,a+(+st.maxLen||1e9))-a-0.6)/Math.max(1,n))};
  if(st.shoot==='walk'){const at=arriveT();if(at!=null)return{s:Math.max(a,at-0.3),g:.7}}if(st.shoot==='trans'&&cutT!=null)return{s:cutT,g:.7};return{s:a,g:.7}}
 // which part of the clip to keep when it is longer than the max length
