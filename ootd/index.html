@@ -1182,9 +1182,10 @@ async function exportOffline(t0,t1,keep){
  const doRou=async()=>{if(Math.abs(v.currentTime-t0)>0.04){v.currentTime=t0;await withTimeout(once(v,'seeked'),4000).catch(()=>{})}drawFrame();const base=document.createElement('canvas');base.width=W;base.height=H;base.getContext('2d').drawImage(cv,0,0);const bl=blurOf(base),D=introDur(RI),ni=Math.round(D*fps);
   for(let i=0;i<ni;i++){if(err)throw err;drawIntro(ctx,i/fps,RI,base,bl);if(!first&&i===0)first=snap();enc1(off+i);while(enc.encodeQueueSize>3)await new Promise(r=>setTimeout(r,4))}off+=ni};
  if((st.introOrder||'rou')==='rou'){if(RI)await doRou();if(hookOn())await doHook()}else{if(hookOn())await doHook();if(RI)await doRou()}
+ const shotI=bodyT!=null&&bodyT>=t0&&bodyT<=t0+n/fps?Math.max(0,Math.min(n-1,Math.round((bodyT-t0)*fps))):(n>>1);
  let stuck=0;for(let i=0;i<n;i++){if(err)throw err;
   const t=Math.min(t0+(i+0.5)/fps,v.duration-0.01);if(!await seekV(t))stuck++;
-  drawFrame();if(i===(n>>1))midShot=shotOf(cv);if(i===0&&!first)first=snap();const LF=12;if($('loopEnd').checked&&first&&n>LF*3&&i>=n-LF){ctx.save();ctx.globalAlpha=(i-(n-LF)+1)/(LF+1);ctx.drawImage(first,0,0);ctx.restore()}const fr=new VideoFrame(cv,{timestamp:Math.round((i+off)*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(fr,{keyFrame:(i+off)%60===0});fr.close();
+  if(i===shotI){const ov=overlay;overlay=null;drawFrame();overlay=ov;midShot=shotOf(cv);midThumb=shotOf(cv,216,.62)}drawFrame();if(i===0&&!first)first=snap();const LF=12;if($('loopEnd').checked&&first&&n>LF*3&&i>=n-LF){ctx.save();ctx.globalAlpha=(i-(n-LF)+1)/(LF+1);ctx.drawImage(first,0,0);ctx.restore()}const fr=new VideoFrame(cv,{timestamp:Math.round((i+off)*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(fr,{keyFrame:(i+off)%60===0});fr.close();
   while(enc.encodeQueueSize>3)await new Promise(r=>setTimeout(r,4));
   if(i%3===0){const p=(i+1)/n*(acfg?95:100);$('prog').style.width=p+'%';badge(p,'영상 만드는 중')}}
  await enc.flush();enc.close();window.__lastMiss=fine&&fine.miss;fine=false;if(err)throw err;
@@ -1196,8 +1197,8 @@ async function exportOffline(t0,t1,keep){
    while(ae.encodeQueueSize>8)await new Promise(r=>setTimeout(r,2))}
   await ae.flush();ae.close();if(aerr)note='소리를 넣다 문제가 생겨 소리 없이 만들었어요.'}
  muxer.finalize();return{blob:new Blob([muxer.target.buffer],{type:'video/mp4'}),note}}
-let midShot='';function shotOf(c){try{const t=document.createElement('canvas');t.width=540;t.height=960;t.getContext('2d').drawImage(c,0,0,540,960);return t.toDataURL('image/jpeg',.72)}catch(e){return ''}}
-$('go').onclick=async()=>{try{sortRows()}catch(e){}if(busy)return;midShot='';if(pv)stopPv();if(!loaded){say('먼저 옷 기입 탭에서 영상을 골라 주세요.',1);return}
+let midShot='',midThumb='';function shotOf(c,w=540,q=.72){try{const t=document.createElement('canvas');t.width=w;t.height=Math.round(w*16/9);t.getContext('2d').drawImage(c,0,0,t.width,t.height);return t.toDataURL('image/jpeg',q)}catch(e){return ''}}
+$('go').onclick=async()=>{try{sortRows()}catch(e){}if(busy)return;midShot='';midThumb='';if(pv)stopPv();if(!loaded){say('먼저 옷 기입 탭에서 영상을 골라 주세요.',1);return}
  const canOff=!!(window.VideoEncoder&&window.VideoFrame&&window.Mp4Muxer);
  if(!canOff&&(!window.MediaRecorder||!cv.captureStream)){say('이 브라우저는 영상 만들기를 지원하지 않아요. 사파리나 크롬에서 claude.ai로 열어 주세요.',1);return}
  const keep=$('audio').checked;
@@ -1271,7 +1272,7 @@ $('pv').onclick=async()=>{if(!loaded||busy)return;if(pv)return stopPv();
 let db=null,recs=[],tf='all';autoNo();try{refresh()}catch(e){}
 function record(thumb){const dt=vDate||new Date(),n=x=>{const m=String(x).match(/-?\d+(\.\d+)?/);return m?+m[0]:null};
  return{date:`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`,day:today().day,
-  title:$('title').value.trim()||'오늘의 OOTD',loc:$('loc').value.trim(),lo:n($('wLo').value),hi:n($('wHi').value),sky:$('wSky').value,cur:st.cur,items:items(),no:getNo(),thumb:thumb||'',shot:thumb?midShot:'',rou:rouOn()?{mode:st.rou.mode,cols:st.rou.cols||null,item:st.rou.item?st.rou.item.name:null}:null,created:Date.now()}}
+  title:$('title').value.trim()||'오늘의 OOTD',loc:$('loc').value.trim(),lo:n($('wLo').value),hi:n($('wHi').value),sky:$('wSky').value,cur:st.cur,items:items(),no:getNo(),thumb:midThumb||thumb||'',shot:thumb?midShot:'',rou:rouOn()?{mode:st.rou.mode,cols:st.rou.cols||null,item:st.rou.item?st.rou.item.name:null}:null,created:Date.now()}}
 async function saveRecord(thumb){if(!db){$('logMsg').textContent='코디 기록은 claude.ai나 Claude 앱에서 열었을 때만 저장돼요.';return}
  const r=record(thumb);if(!r.items.length&&r.lo==null&&r.hi==null)return;
  if(r.loc){st.lastLoc=r.loc;save()}
@@ -1372,7 +1373,8 @@ function bodyOf(){let r;try{r=pose.detect(fc)}catch(e){return null}const lm=r&&r
  const key=[11,12,23,24,25,26,27,28];const vis=key.filter(i=>L[i].ok).length;const span=Math.max(...L.map(p=>p.y))-Math.min(...L.map(p=>p.y));
  // facing the camera beats turned away: person's left shoulder (11) shows on the image's right, face visible, shoulders wide
  const T=Math.max(1,Math.abs((L[23].y+L[24].y)/2-(L[11].y+L[12].y)/2)),sw=Math.abs(L[11].x-L[12].x)/T,fr=L[11].x>L[12].x?1:-1,face=[0,2,5].every(i=>(lm[i].visibility??1)>.6)?1:0;
- return{L,front:fr>0&&face,score:vis*10+span/fc.height*10+(L[27].ok&&L[28].ok?20:0)+fr*30*Math.min(1,sw/.45)+face*20+Math.min(sw,.8)*15}}
+ const hw=Math.abs(L[23].x-L[24].x)/T,mx=(L[11].x+L[12].x)/2,sx=Math.abs(L[11].x-L[12].x)||1,cen=1-Math.min(1,Math.abs(L[0].x-mx)/(sx*.5)),side=sw<.28||hw<.16;
+ return{L,front:fr>0&&face&&!side,score:vis*10+span/fc.height*10+(L[27].ok&&L[28].ok?20:0)+fr*45*Math.min(1,sw/.45)+face*20+Math.min(sw,.8)*25+Math.min(hw,.5)*30+cen*25-(side?60:0)-(fr<0?40:0)}}
 function cutPart(m,mw,mh,cls,x0,y0,x1,y1,minFrac){x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(mw,Math.ceil(x1));y1=Math.min(mh,Math.ceil(y1));if(x1<=x0||y1<=y0)return null;
  const bw=x1-x0,bh=y1-y0,sel=new Uint8Array(bw*bh);for(let y=0;y<bh;y++)for(let x=0;x<bw;x++)if(cls.includes(m[(y0+y)*mw+x0+x]))sel[y*bw+x]=1;
  // keep only the biggest connected piece (drops stray bits like a hand or a neighbour's sleeve)
@@ -1393,7 +1395,7 @@ function cutPart(m,mw,mh,cls,x0,y0,x1,y1,minFrac){x0=Math.max(0,Math.floor(x0));
 function grabParts(t0,t1,say2){const tk=vidTok;return lockA(()=>partsCache&&partsCache.tok===tk?partsCache.parts:grabParts0(t0,t1,say2))}
 async function grabParts0(t0,t1,say2){await loadSeg();for(let i=0;i<50&&!pose;i++)await new Promise(r=>setTimeout(r,200));if(!pose)throw new Error('pose');
  const vw=v.videoWidth,vh=v.videoHeight,sc=Math.min(1,1280/Math.max(vw,vh));fc.width=Math.round(vw*sc);fc.height=Math.round(vh*sc);
- let best=null,bt=t0;if(sceneT!=null){const V=await seekA(sceneT);fcx.drawImage(V,0,0,fc.width,fc.height);best=bodyOf();bt=sceneT}const N=best?0:10;for(let i=0;i<N;i++){const t=t0+(t1-t0)*(i+.5)/N;const V=await seekA(t);
+ let best=null,bt=t0;if(sceneT!=null){const V=await seekA(sceneT);fcx.drawImage(V,0,0,fc.width,fc.height);best=bodyOf();bt=sceneT}const N=best?0:18;for(let i=0;i<N;i++){const t=t0+(t1-t0)*(i+.5)/N;const V=await seekA(t);
   fcx.drawImage(V,0,0,fc.width,fc.height);const b=bodyOf();if(b&&(!best||b.score>best.score)){best=b;bt=t}say2(`옷장에 담는 중… 전신 장면 찾기 ${Math.round((i+1)/N*60)}%`)}
  if(!best)return null;bodyT=bt;{const V=await seekA(bt);fcx.drawImage(V,0,0,fc.width,fc.height);best=bodyOf()||best}
  say2('옷장에 담는 중… 옷 잘라내기 80%');await new Promise(r=>setTimeout(r,0));
@@ -1523,7 +1525,11 @@ $('eyeClr').onclick=()=>{eyeCols=[];eyeDraw()};
 $('eyeX').onclick=()=>closeSheet($('eye'));
 $('eyeOk').onclick=()=>{vidPal=eyeCols.length?eyeCols.map(c=>c.slice()):null;closeSheet($('eye'));renderPal();refresh()};
 async function palRun(){if((vidPal&&palShot)||palP||!loaded)return palP;palP=(async()=>{const keep=vidPal;const el=$('palRow');el.innerHTML='<span class="spin"></span><span>찾는 중…</span>';$('wTip').textContent='옷이 다 보이는 장면을 찾는 중이에요…';
- try{let a=T0();if(st.shoot==='trans'){if(cutT==null)cutT=await findCut(T0(),T1());if(cutT!=null)a=cutT}await grabParts(a,T1(),()=>{})}catch(e){console.warn(e)}if(keep)vidPal=keep;renderPal();wearShot();refresh()})();return palP}
+ try{let a=T0();if(st.shoot==='trans'){if(cutT==null)cutT=await findCut(T0(),T1());if(cutT!=null)a=cutT}await grabParts(a,T1(),()=>{})}catch(e){console.warn(e)}if(keep)vidPal=keep;renderPal();wearShot();refresh();fixOldShot()})();return palP}
+async function fixOldShot(){try{if(!db||bodyT==null||!vDate)return;const dk=dkey(vDate),tk=vidTok,old=recs.filter(r=>r.date===dk&&r.shot!==undefined);if(!old.length)return;
+ for(let i=0;i<120&&(analyzing||!anaDone)&&st.face==='auto';i++)await new Promise(r=>setTimeout(r,1000));while(pv||busy)await new Promise(r=>setTimeout(r,1000));if(tk!==vidTok)return;
+ const back=v.currentTime;v.currentTime=bodyT;await withTimeout(once(v,'seeked'),4000).catch(()=>{});const ov=overlay;overlay=null;drawFrame();overlay=ov;const sh=shotOf(cv),th=shotOf(cv,216,.62);v.currentTime=back;await withTimeout(once(v,'seeked'),4000).catch(()=>{});drawFrame();if(!sh)return;
+ for(const r of old){const{id,...x}=r;await db.collection('ootd').doc(id).set({...x,shot:sh,thumb:th})}toast(`${dk} 기록 사진을 앞모습으로 바꿨어요`)}catch(e){console.warn(e)}}
 let closet=[],cf='all';
 const KINDS={outer:[['아우터',/아우터|outer/],['코트',/코트|coat/],['트렌치',/트렌치|trench/],['패딩',/패딩|다운|down|puffer/],['자켓',/자켓|재킷|jacket|블루종|점퍼|아노락/],['블레이저',/블레이저|blazer/],['가디건',/가디건|카디건|cardigan/],['플리스',/플리스|후리스|fleece/],['베스트',/베스트|조끼|vest/]],
  top:[['티셔츠',/티셔츠|반팔|긴팔|티(\s|$)|tee|t-shirt|롱슬리브/],['셔츠',/셔츠|shirt|블라우스/],['니트',/니트|스웨터|knit|sweater|터틀넥/],['스웨트',/맨투맨|스웨트|sweat/],['후디',/후드|후디|hood/],['폴로',/폴로|polo/]],
