@@ -31,7 +31,7 @@ html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;touch-ac
 .tpls button{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:6px;border-radius:14px;background:var(--field);border:2px solid transparent;min-height:0;text-align:left;color:var(--ink)}
 .tpls button.on{border-color:var(--acc);background:light-dark(#fff,#2c2c2e)}
 .tpls .mock{aspect-ratio:4/5;border-radius:10px;background:linear-gradient(#3a3a3c,#1c1c1e);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:6px;font-weight:900;font-size:.9rem;line-height:1.1;overflow:hidden}
-.tpls .mock small{display:block;font-size:.62rem;font-weight:700;opacity:.75;margin-top:4px}.tpls b{font-size:.84rem;padding:0 2px}.tpls i{font-style:normal;font-size:.7rem;color:var(--sub);line-height:1.3;padding:0 2px 2px}
+.tpls .mock small{display:block;font-size:.62rem;font-weight:700;opacity:.75;margin-top:4px}.tpls b{font-size:.84rem;padding:0 2px}.tpls em.hot{font-style:normal;font-size:.62rem;font-weight:800;color:#fff;background:var(--acc);border-radius:6px;padding:1px 5px;position:absolute;top:6px;left:6px;font-family:system-ui}.tpls .mock{position:relative}.tpls i{font-style:normal;font-size:.7rem;color:var(--sub);line-height:1.3;padding:0 2px 2px}
 .tplnow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--field);border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:.88rem}.tplnow button{min-height:32px;padding:0 12px;font-size:.8rem}
 .phist{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}.phist button{flex:0 0 64px;height:80px;padding:0;border-radius:10px;overflow:hidden;border:2px solid transparent;background:var(--field);min-height:0}.phist button.on{border-color:var(--acc)}.phist img{width:100%;height:100%;object-fit:cover;display:block}
 .scbar{display:flex;align-items:center;gap:10px;margin-top:10px}.scbar input{flex:1;margin:0}.scbar button{min-width:44px;min-height:44px;padding:0;font-size:1.5rem;line-height:1}#scCv{max-width:100%;max-height:56vh;border-radius:12px;display:block}.rcwrap{position:relative;display:flex;justify-content:center}#rcCv{max-width:100%;max-height:56vh;touch-action:none;border-radius:12px;display:block}.rcbox{position:absolute;border:3px solid var(--acc);border-radius:6px;background:rgba(255,90,31,.12);pointer-events:none}.rcbox[hidden]{display:none}
@@ -815,6 +815,8 @@ function rSpinNow(){try{return rSpin}catch(e){return false}}
 // first-second hook: the outfit itself + one specific line (total price, temperature or episode)
 function hookLines(){const u=$('hookTxt').value.trim();if(u){const a=u.split(/\s*(?:\n|\/)\s*/).filter(Boolean);return a.length>1?a.slice(0,2):['',a[0]]}
  const list=items(),pr=list.filter(i=>num(i.price)!=null);
+ if(st.tplHook&&TPLS.some(t=>t.id===st.tpl&&t.hook)){const lo=num($('wLo').value),hi=num($('wHi').value),tp=hi??lo,no=getNo(),tot=pr.length?sumBy(list):'';const f=x=>x.replace('{total}',tot).replace('{temp}',tp??'').replace('{no}',no||'');
+  const[a,b]=st.tplHook.map(f);const bad=/\{|^°C|^#$/;if(!(st.tplHook.join().includes('{total}')&&!tot)&&!(st.tplHook.join().includes('{temp}')&&tp==null)&&!bad.test(a)&&b)return[a,b]}
  if(pr.length>=2&&($('showPrice').checked||$('showTotal').checked))return['오늘 코디 총액',sumBy(list)];
  const lo=num($('wLo').value),hi=num($('wHi').value);if(hi!=null||lo!=null){const t=hi??lo;return[`${t}°C 날씨엔`,'이렇게 입었어요']}
  const no=getNo();return[no?`#${no} 오늘의 OOTD`:'오늘의 OOTD','오늘 뭐 입었냐면']}
@@ -827,7 +829,7 @@ function drawHook(c,t,base){const k=1+0.07*Math.max(0,1-t/0.28)**2;c.save();c.fi
  let fs=150;c.font=`900 ${fs}px ${FONT}`;while(fs>80&&c.measureText(b).width>W-216){fs-=6;c.font=`900 ${fs}px ${FONT}`}c.fillText(b,W/2,a?400+fs+24:470);c.restore()}
 function hookCap(){const[a,b]=hookLines();return[a,b].filter(Boolean).join(' ')}
 const CTAS=['오늘 코디 몇 점이에요? 댓글로 점수 남겨 주세요','이 중에 제일 탐나는 아이템은? 댓글로 알려 주세요','비슷한 날씨에 뭐 입을지 고민하는 친구한테 보내 주세요'];
-function ctaLine(){const d=today();const h=[...String(d.dot)].reduce((s,ch)=>s+ch.charCodeAt(0),0);return CTAS[h%CTAS.length]}
+function ctaLine(){if(st.tplCta&&TPLS.some(t=>t.id===st.tpl&&t.cta))return st.tplCta;const d=today();const h=[...String(d.dot)].reduce((s,ch)=>s+ch.charCodeAt(0),0);return CTAS[h%CTAS.length]}
 
 // ---- face cover (on-device MediaPipe face detector, files shipped with this page) ----
 let detBad=false,det=null,detLoading=null,trk=null,lastScan=-1,faceFound=false;
@@ -1498,14 +1500,27 @@ const TPLS=[
  {id:'mirror',name:'거울 셀카',d:'거울 앞에서 폰 들고',m:'거울<br>셀카',sub:'반복 없이 깔끔',set:{shoot:'mirror',font:'dohyeon',loopEnd:false}},
  {id:'pan',name:'위→아래 훑기',d:'모자부터 신발까지 훑기',m:'TOP<br>↓<br>SHOES',sub:'훑는 순서대로',set:{shoot:'pan',font:'bagel'}},
  {id:'trans',name:'변신 전환',d:'박수·점프로 옷 바뀌기',m:'BEFORE<br>AFTER',sub:'전환 뒤부터',set:{shoot:'trans',font:'gugi'}},
- {id:'plain',name:'심플 기록',d:'훅 없이 담백하게, 길이 그대로',m:'오늘의<br>OOTD',sub:'기록용',set:{shoot:'walk',font:'sansb',hook:false,stagger:false,loopEnd:false,capCta:false,maxLen:'0'}}];
-const TDEF={hook:true,stagger:true,loopEnd:true,capCta:true,maxLen:'15',showPrice:false,showTotal:false};
-function renderTpl(){const cur=st.tpl;$('tpls').innerHTML=TPLS.map(t=>{const f=FONTS.find(x=>x.id===t.set.font);return`<button data-t="${t.id}" class="${cur===t.id?'on':''}"><div class="mock" style="font-family:${f&&f.fam?`'${f.fam}',`:''}system-ui">${t.m}<small>${esc(t.sub)}</small></div><b>${esc(t.name)}</b><i>${esc(t.d)}</i></button>`}).join('');
+ {id:'plain',name:'심플 기록',d:'훅 없이 담백하게, 길이 그대로',m:'오늘의<br>OOTD',sub:'기록용',set:{shoot:'walk',font:'sansb',hook:false,stagger:false,loopEnd:false,capCta:false,maxLen:'0'}},
+ // ---- popular short-form OOTD formats (2026 research: outfit breakdown, rate my fit, palette, price/budget, weather, opinion bait, label/folder, series, beat pop, mood)
+ {id:'breakdown',hot:1,name:'코디 해부',d:'아이템을 하나씩 짚어 주는 브레이크다운',m:'OUTFIT<br>BREAKDOWN',sub:'하나씩 등장',hook:['오늘 코디','해부해 봄'],cta:'이 중에 제일 탐나는 아이템은? 댓글로 알려 주세요',set:{shoot:'walk',font:'poster',stagger:true,popOne:false,colStyle:'dot',headMode:'intro',showPrice:true}},
+ {id:'rate',hot:1,name:'몇 점이에요?',d:'점수 매기기로 댓글 유도',m:'몇 점?<br><small>/10</small>',sub:'점수 댓글 훅',hook:['오늘 코디','몇 점?'],cta:'10점 만점에 몇 점이에요? 숫자로만 댓글 남겨 주세요',set:{shoot:'walk',font:'mag',headMode:'intro',colStyle:'dot'}},
+ {id:'palette',hot:1,name:'오늘의 팔레트',d:'색 룰렛 → 컬러칩 카드로 색 조합 강조',m:'TODAY’S<br>PALETTE',sub:'컬러칩 카드',hook:['오늘의 색 조합','이렇게 입었어요'],cta:'이 색 조합 어때요? 따라 입을 거면 저장해 두세요',set:{shoot:'walk',font:'cover',colStyle:'card',headMode:'hide',introOrder:'rou'}},
+ {id:'budget',hot:1,name:'전부 합쳐 얼마',d:'총액을 첫 화면에, 아이템마다 가격',m:'전부 합쳐<br>₩',sub:'가성비 훅',hook:['전부 합쳐','{total}'],cta:'총액 예상했던 거랑 비슷해요? 댓글로 알려 주세요',set:{shoot:'walk',font:'bagel',showPrice:true,showTotal:true,maxLen:'30',headMode:'hide'}},
+ {id:'weather',hot:1,name:'오늘 날씨 코디',d:'기온을 첫 화면에, 날씨 정보 계속 보이기',m:'12°C<br>코디',sub:'날씨 훅',hook:['{temp}°C 날씨엔','이렇게 입었어요'],cta:'비슷한 날씨에 뭐 입을지 고민하는 친구한테 보내 주세요',set:{shoot:'walk',font:'dohyeon',headMode:'show',colStyle:'dot'}},
+ {id:'ask',hot:1,name:'이 조합 괜찮아?',d:'의견을 묻는 질문 훅',m:'이 조합<br>괜찮아?',sub:'의견 댓글 훅',hook:['솔직하게','이 조합 괜찮아?'],cta:'솔직하게 댓글로 말해 주세요. 다음 코디에 반영할게요',set:{shoot:'walk',font:'jua',headMode:'intro'}},
+ {id:'label',hot:1,name:'라벨 붙이기',d:'옷마다 태그 카드 라벨 (폴더 코디 느낌)',m:'[ TOP ]<br>[ PANTS ]',sub:'태그 라벨',hook:['오늘 코디','라벨 붙여 봄'],cta:'라벨 중에 정보 더 궁금한 거 있으면 물어봐 주세요',set:{shoot:'walk',font:'plex',style:'tag',stagger:true,headMode:'hide'}},
+ {id:'series',hot:1,name:'매일 시리즈',d:'번호 붙은 연재형, 팔로우 유도',m:'#N<br>출근룩',sub:'시리즈 번호',hook:['#{no}','오늘의 OOTD'],cta:'내일 코디도 올릴게요. 놓치지 않게 팔로우해 두세요',set:{shoot:'walk',font:'sansb',headMode:'show'}},
+ {id:'beat',hot:1,name:'비트 팝',d:'아이템이 박자처럼 하나씩 팍팍, 짧게 반복',m:'POP<br>POP<br>POP',sub:'15초 반복',hook:['10초 만에','오늘 코디'],cta:'마음에 들면 저장해 두고 따라 입어 보세요',set:{shoot:'walk',font:'gugi',popOne:true,maxLen:'15',loopEnd:true,headMode:'hide'}},
+ {id:'mood',hot:1,name:'무드 기록',d:'조용한 감성, 세리프 글씨 + 컬러칩',m:'<i style="font-style:italic">mood</i><br>of today',sub:'감성 · 세리프',hook:['','오늘의 무드'],cta:'이런 무드 좋아하면 저장해 두세요',set:{shoot:'walk',font:'hahmlet',colStyle:'card',headMode:'intro',stagger:false,showPrice:false}}];
+const TDEF={hook:true,stagger:true,loopEnd:true,capCta:true,maxLen:'15',showPrice:false,showTotal:false,popOne:false,colStyle:'dot',headMode:'show',style:'shadow',introOrder:'rou'};
+function renderTpl(){const cur=st.tpl;$('tpls').innerHTML=[...TPLS.filter(t=>t.hot),...TPLS.filter(t=>!t.hot)].map(t=>{const f=FONTS.find(x=>x.id===t.set.font);return`<button data-t="${t.id}" class="${cur===t.id?'on':''}"><div class="mock" style="font-family:${f&&f.fam?`'${f.fam}',`:''}system-ui">${t.hot?'<em class="hot">인기</em>':''}${t.m}<small>${esc(t.sub)}</small></div><b>${esc(t.name)}</b><i>${esc(t.d)}</i></button>`}).join('');
  const T=TPLS.find(x=>x.id===cur);$('tplNow').innerHTML=`<span>템플릿 <b>${T?esc(T.name):'직접 설정'}</b></span><button id="tplChg">바꾸기</button>`;$('toWear').textContent=T?`「${T.name}」 템플릿으로 시작 · 다음: 옷 기입`:'다음: 옷 기입'}
 async function applyTpl(id){const T=TPLS.find(x=>x.id===id);if(!T)return;const S={...TDEF,...T.set};st.tpl=id;save();
  const sh=[...$('shoot').children,...$('shoot2').children].find(b=>b.dataset.v===S.shoot);if(sh&&st.shoot!==S.shoot)sh.click();
  const ml=$('maxLen').querySelector(`[data-v="${S.maxLen}"]`);if(ml)ml.click();
- for(const k of['hook','stagger','loopEnd','capCta','showPrice','showTotal']){if($(k).checked!==S[k]){$(k).checked=S[k];$(k).dispatchEvent(new Event('change'))}}
+ for(const k of['hook','stagger','loopEnd','capCta','showPrice','showTotal','popOne']){if($(k).checked!==S[k]){$(k).checked=S[k];$(k).dispatchEvent(new Event('change'))}}
+ for(const k of['colStyle','headMode','style','introOrder']){const b=$(k)&&$(k).querySelector(`[data-v="${S[k]}"]`);if(b&&st[k]!==S[k])b.click()}
+ st.tplHook=T.hook||null;st.tplCta=T.cta||'';save();
  renderTpl();capEdited=false;refresh();try{await setFont(S.font,true)}catch(e){}}
 $('tpls').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;hap();applyTpl(b.dataset.t)});
 $('tplNow').addEventListener('click',e=>{if(e.target.closest('#tplChg')){hap();setTab('pick')}});
