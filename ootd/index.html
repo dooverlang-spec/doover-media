@@ -1496,7 +1496,7 @@ const avg=r=>r.lo!=null&&r.hi!=null?(r.lo+r.hi)/2:(r.hi??r.lo);
 function renderLog(){const q=$('qF').value.trim().toLowerCase(),sky=$('skyF').value;
  const list=recs.filter(r=>{const a=avg(r);if(tf!=='all'){if(a==null)return false;if(tf==='m'&&!(a<0))return false;if(tf==='0'&&!(a>=0&&a<10))return false;if(tf==='10'&&!(a>=10&&a<20))return false;if(tf==='20'&&!(a>=20))return false}
   if(sky&&r.sky!==sky)return false;if(q&&!(r.items||[]).some(i=>((i.brand||'')+' '+(i.name||'')+' '+(i.store||'')).toLowerCase().includes(q))&&!String(r.loc||'').toLowerCase().includes(q))return false;return true});
- if(!recs.length){$('log').innerHTML='<div class="empt" style="grid-column:1/-1"><svg viewBox="0 0 28 28"><rect x="4" y="6" width="20" height="18" rx="3"/><path d="M4 11.5h20M9.5 3.5v4.5M18.5 3.5v4.5"/></svg><b>아직 코디 기록이 없어요</b>영상을 만들면 그날 입은 옷과 날씨가 여기에 쌓여요.</div>';$('logMsg').textContent='';return}
+ if(!recs.length){$('log').innerHTML='<div class="empt" style="grid-column:1/-1"><svg viewBox="0 0 28 28"><rect x="4" y="6" width="20" height="18" rx="3"/><path d="M4 11.5h20M9.5 3.5v4.5M18.5 3.5v4.5"/></svg><b>아직 코디 기록이 없어요</b>캐러셀을 저장하면 그날 입은 옷과 날씨가 여기에 쌓여요.</div>';$('logMsg').textContent='';return}
  $('logMsg').textContent=`${list.length}개 코디`+(list.length!==recs.length?` (전체 ${recs.length}개)`:'');
  $('log').innerHTML=list.map(r=>{const w=[r.lo!=null&&r.hi!=null?`${r.lo}~${r.hi}°C`:(r.lo??r.hi)!=null?`${r.lo??r.hi}°C`:'',r.sky].filter(Boolean).join(' · ');
   const img=typeof r.thumb==='string'&&r.thumb.startsWith('data:image/jpeg;base64,')?`<img alt="" src="${esc(r.thumb)}">`:'';
