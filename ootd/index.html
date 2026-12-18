@@ -530,6 +530,15 @@ section h2 small{display:block;margin:4px 0 0;font-size:.8rem;font-weight:400;li
 .item .cob.none{border:1.5px dashed rgba(128,128,128,.6);background:transparent}.item .cob.none::after{font-size:.7rem}
 body:has(.stage.full) #tabs,body:has(.stage.full) #nav{display:none!important}
 details>summary small{flex:1;margin-left:8px;color:var(--sub);font-size:.8rem;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* closet compact header (Nathan 2026-12-18): title + count + buttons on one row in the nav band */
+body[data-tab="closet"] main{padding-top:calc(env(safe-area-inset-top) + var(--sp1))}
+body[data-tab="closet"] #nav:not(.show){pointer-events:none;opacity:0}
+body.calm[data-tab="closet"] #bigT{display:none}
+body[data-tab="closet"] .chead{display:flex;align-items:center;gap:var(--sp1);margin:0}
+body[data-tab="closet"] .chead .wt{display:flex;flex-direction:row;align-items:baseline;gap:var(--sp1);flex:1;min-width:0}
+body[data-tab="closet"] .chead .wt::before{content:'옷장';font-family:var(--head,var(--ui));font-size:1.6rem;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.2;white-space:nowrap}
+body[data-tab="closet"] .chead #cCount{margin:0;white-space:nowrap}
+body[data-tab="closet"] .cats{padding-top:var(--sp1)}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="OOTD"><meta name="theme-color" content="#ff5a1f"></head>
 <body>
