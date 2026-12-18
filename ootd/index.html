@@ -2009,8 +2009,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('.seg button,.chi
 document.addEventListener('change',e=>{if(e.target.type==='checkbox'&&e.target.closest('label.ck'))hap()},true);
 {let raf=0;const onS=()=>{raf=0;if(document.body.classList.contains('kbd'))return;const y=window.scrollY;$('nav').classList.toggle('show',y>36);if(document.body.classList.contains('kbd'))return;const was=document.body.classList.contains('cmp'),cmp=document.body.dataset.tab==='make'&&!document.querySelector('.stage.full')&&(was?y>40:y>160);if(cmp!==document.body.classList.contains('cmp'))document.body.classList.toggle('cmp',cmp);document.querySelector('.head').classList.toggle('shadow',y>120)};addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(onS)},{passive:true});onS()}
 if(st.done){st.done=false;save();setTab('pick')}else setTab(st.tab||'pick');
-{const vv=window.visualViewport;document.addEventListener('focusin',e=>{const sh=e.target.closest&&e.target.closest('.sheetbg .sheet');if(!sh||!e.target.matches('input,textarea,select'))return;const f=()=>{if(vv)sh.style.maxHeight=Math.round(vv.height*.94)+'px';const r=e.target.getBoundingClientRect(),sr=sh.getBoundingClientRect(),vh=vv?vv.height:innerHeight;if(r.bottom>vh-16||r.top<sr.top+8)sh.scrollTo({top:sh.scrollTop+r.top-sr.top-sh.clientHeight/3,behavior:'smooth'})};setTimeout(f,120);setTimeout(f,450)});
- document.addEventListener('focusout',e=>{const sh=e.target.closest&&e.target.closest('.sheetbg .sheet');if(sh)setTimeout(()=>{if(!sh.contains(document.activeElement))sh.style.maxHeight=''},200)})}
+// sheets + keyboard (Nathan 2026-12-18): the sheet sits above the keyboard and the field being typed in scrolls into the visible part
+{const vv=window.visualViewport;let cur=null,t1=0;
+ const isT=el=>!!(el&&el.matches&&el.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),textarea')&&el.closest('.sheetbg .sheet'));
+ const fit=()=>{if(!cur)return;const bg=cur.closest('.sheetbg'),sh=cur.closest('.sheet');if(!bg||bg.hidden)return;const h=vv?vv.height:innerHeight,top=vv?vv.offsetTop:0;
+  bg.style.top=top+'px';bg.style.bottom='auto';bg.style.height=h+'px';sh.style.maxHeight=Math.round(h*.94)+'px';sh.style.paddingBottom='16px';
+  const r=cur.getBoundingClientRect(),sr=sh.getBoundingClientRect(),lim=Math.min(sr.bottom,top+h)-16;
+  if(r.bottom>lim||r.top<sr.top+8)sh.scrollTo({top:sh.scrollTop+(r.top-sr.top)-Math.max(24,(Math.min(sr.bottom,top+h)-sr.top)/3),behavior:'smooth'})};
+ const reset=bg=>{const sh=bg&&bg.querySelector('.sheet');if(!bg)return;bg.style.top=bg.style.bottom=bg.style.height='';if(sh){sh.style.maxHeight='';sh.style.paddingBottom=''}};
+ document.addEventListener('focusin',e=>{if(!isT(e.target))return;clearTimeout(t1);const old=cur&&cur.closest('.sheetbg');cur=e.target;if(old&&old!==cur.closest('.sheetbg'))reset(old);setTimeout(fit,80);setTimeout(fit,350);setTimeout(fit,700)});
+ document.addEventListener('focusout',e=>{if(!isT(e.target))return;clearTimeout(t1);t1=setTimeout(()=>{if(isT(document.activeElement))return;const bg=cur&&cur.closest('.sheetbg');cur=null;reset(bg)},200)});
+ if(vv){vv.addEventListener('resize',()=>{if(cur)requestAnimationFrame(fit)});vv.addEventListener('scroll',()=>{if(cur)requestAnimationFrame(fit)})}}
 for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!(e.target.closest&&e.target.closest('.stage')))e.preventDefault()},{passive:false});
 // iPhone-style typing: while the keyboard is up the page and preview stay still; only the form scrolls, between the preview and the keyboard
