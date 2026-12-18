@@ -416,6 +416,23 @@ body:not(.vl) #vidSec .file span{background:var(--acc);color:#fff;font-weight:80
 body:not(.vl) #vidSec .file{background:var(--acc)!important;border-color:var(--acc)!important}body:not(.vl) #vidSec .file span{background:transparent;color:#fff}body.vl #vidSec .file span{background:transparent}
 body.vl #vidSec :is(.guide,#camBtn,#wMsg,#draftMsg,h2 small){display:none}body.vl #pcSec{order:2}body.vl[data-tab=make] .head{order:3}
 #myCap .seg button{white-space:nowrap;padding:0 4px}.vcard .vrow>span{white-space:normal!important;min-width:0}
+
+@font-face{font-family:'UI Pretendard';font-weight:400;font-display:swap;src:url(fonts/pt-4.woff2) format('woff2')}@font-face{font-family:'UI Pretendard';font-weight:500 600;font-display:swap;src:url(fonts/pt-6.woff2) format('woff2')}@font-face{font-family:'UI Pretendard';font-weight:700 900;font-display:swap;src:url(fonts/pt-7.woff2) format('woff2')}
+/* ===== UI typeface themes + calm layout (Nathan 2026-12-18 "난잡해, 글씨체 바꿔") ===== */
+body[class*="th-"]{font-family:var(--ui)}body[class*="th-"] :is(button,input,select,textarea){font-family:inherit}
+body.th-a{--ui:'UI Pretendard',Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif}
+body.th-b{--ui:'UI Plex','UI Pretendard',-apple-system,sans-serif}
+body.th-c{--ui:'UI Pretendard',Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;--head:'UI Hahmlet',serif}
+body[class*="th-"] :is(h1,h2,h3.myt,.hbig>b,.shelf .csec b,.myh b,#bigT){font-family:var(--head,var(--ui));letter-spacing:-.02em}
+body.calm :is(b,strong,h1,h2,h3,.main,.t){font-weight:700}body.calm #bigT{font-weight:700}
+body.calm .wt em{display:none}body.calm[data-tab="closet"] #bigT{display:block}body.calm .chead{margin-top:0}
+body.calm .shelf .csec em{display:none}body.calm .shelf .csec b{font-size:1.06rem;font-weight:700;color:var(--ink2)}body.calm .shelf .csec span{background:none;box-shadow:none;color:var(--sub);font-weight:500;padding:0}body.calm .shelf .csec span::after{content:" ›"}
+body.calm #closet .cc .fv:not(.on){display:none}body.calm #closet .cc .vbar{display:none}body.calm #closet .cc .s .br{display:none}body.calm #closet .cc .t{font-weight:600}
+body.calm .cats b{font-weight:600}body.calm .cats small{display:none}body.calm .cats i{width:56px;height:56px}
+body.calm .lbar #lN{display:none}body.calm .lbar:has(.fact:empty) .fbtn{margin-left:auto}
+body.calm #vidSec h2 small,body.calm #vidSec .guide{display:none}body.calm #camBtn{min-height:44px;font-size:.9rem;font-weight:600}
+body.calm .pchint{display:none}body.calm .mkd summary small{display:none}
+body.calm .myt{text-transform:none;letter-spacing:0}body.calm .lab small{display:none}body.calm .vcard .s{display:none}
 </style>
 <style>
 .rwrap{margin:10px auto 12px;max-width:440px;border-radius:14px;overflow:hidden;background:#F1EEE8;box-shadow:0 1px 0 rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.08)}
@@ -2514,6 +2531,10 @@ if(/[?&]noanim/.test(location.search))document.documentElement.classList.add('no
 document.addEventListener('touchstart',e=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!e.target.closest('input,textarea,select,label,button,[contenteditable]'))a.blur()},{passive:true});
 new MutationObserver(()=>{let k=0;for(const e of $('closet').querySelectorAll('.cc')){if(!e.style.getPropertyValue('--i'))e.style.setProperty('--i',Math.min(k,7));k++}}).observe($('closet'),{childList:true,subtree:true});
 setTimeout(()=>{const m=$('logMsg');if(m&&m.querySelector('.spin')){m.innerHTML='기록을 불러오지 못했어요.<button class="lretry" id="logRetry">다시 시도</button>';$('logRetry').onclick=()=>location.reload()}},6000);
+
+// ---- UI typeface theme (st.uiTh: a/b/c) + calm layout ----
+{const UIF={b:[['UI Plex','plex-5',500],['UI Plex','plex-7',700]],c:[['UI Hahmlet','hahmlet-7',700]]};
+ const th=new URLSearchParams(location.search).get('th')||st.uiTh||'';if(th){document.body.classList.add('th-'+th,'calm');for(const[fam,file,w]of UIF[th]||[])fetch(new URL('fonts/'+file+'.wasm',location.href)).then(r=>r.arrayBuffer()).then(b=>{const f=new FontFace(fam,b,{weight:String(w)});return f.load().then(()=>document.fonts.add(f))}).catch(()=>{})}}
 // ---- app layout (Nathan 2026-12-18): 추천 / 만들기 / 옷장 / 기록 / 마이. Settings live in 마이, closet is just the clothes ----
 (()=>{const mv=(e,to)=>{if(typeof e==='string')e=$(e);if(e&&to)to.appendChild(e);return e};
  const mh=$('mixHome');mh.insertAdjacentHTML('afterbegin','<h2>오늘 코디 섞기 <small>내 옷장에서 계절에 맞춰 골라 줘요</small></h2>');mv('mixBtn',mh).classList.add('mixbig');$('rouSec').before(mh);
