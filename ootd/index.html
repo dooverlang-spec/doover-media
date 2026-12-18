@@ -539,6 +539,11 @@ body[data-tab="closet"] .chead .wt{display:flex;flex-direction:row;align-items:b
 body[data-tab="closet"] .chead .wt::before{content:'옷장';font-family:var(--head,var(--ui));font-size:1.6rem;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.2;white-space:nowrap}
 body[data-tab="closet"] .chead #cCount{margin:0;white-space:nowrap}
 body[data-tab="closet"] .cats{padding-top:var(--sp1)}
+/* brand / store suggestions above the field (Nathan 2026-12-18) */
+#sug{position:fixed;z-index:200;display:flex;gap:var(--sp1);overflow-x:auto;padding:var(--sp1);background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:0 4px 16px rgba(0,0,0,.12);scrollbar-width:none;max-width:calc(100vw - 2*var(--sp2))}
+#sug::-webkit-scrollbar{display:none}
+#sug button{flex:none;min-height:40px;padding:0 var(--sp2);border-radius:var(--r-chip);background:var(--field,var(--tint-bg));color:var(--ink);font-weight:600;white-space:nowrap}
+#sug button b{color:var(--acc);font-weight:700}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="OOTD"><meta name="theme-color" content="#ff5a1f"></head>
 <body>
@@ -2590,6 +2595,23 @@ function kbEnhance(sel){if(sel.dataset.kb)return;sel.dataset.kb=1;const b=docume
 function kbScan(root){for(const sel of(root||document).querySelectorAll('select.ki,#ncK,select[data-f="kind"]'))kbEnhance(sel);for(const b of document.querySelectorAll('.kbtn')){const sel=b.previousElementSibling;if(sel&&sel.tagName==='SELECT'&&b.textContent!==kbLabel(sel)){b.textContent=kbLabel(sel);b.classList.toggle('kph',!sel.value)}}}
 new MutationObserver(()=>kbScan()).observe(document.querySelector('main'),{childList:true,subtree:true});new MutationObserver(()=>kbScan()).observe(document.body,{childList:true});kbScan();
 for(const id of['cDetB','rc'])if($(id))new MutationObserver(()=>kbScan($(id))).observe($(id),{childList:true,subtree:true});
+// brand / store suggestions: type the first letters, already-used names float above the field, one tap fills it (Nathan 2026-12-18)
+{const box=document.createElement('div');box.id='sug';box.hidden=true;document.body.appendChild(box);let cur=null;
+ const kindOfF=el=>el.matches('#ncB,[data-f="brand"],input.br')?'brand':el.matches('#ncS,[data-f="store"],input.sr')?'store':'';
+ const pool=k=>{const m=new Map();const add=v=>{v=String(v||'').trim();if(v)m.set(v.toLowerCase(),[v,(m.get(v.toLowerCase())||[v,0])[1]+1])};try{closet.forEach(c=>add(c[k]))}catch(e){}try{(st.hist||[]).forEach(h=>add(h[k]))}catch(e){}return[...m.values()]};
+ const hide=()=>{box.hidden=true;cur=null};
+ const show=el=>{const k=kindOfF(el);if(!k)return hide();const q=el.value.trim().toLowerCase();if(!q)return hide();
+  const D=x=>x.toLowerCase().normalize('NFD').replace(/[ㄱ-ㅎ]/g,c=>{const i='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'.indexOf(c);return i<0?c:String.fromCharCode(0x1100+i)}),dq=D(q);const L=pool(k).filter(([v])=>v.toLowerCase()!==q&&D(v).includes(dq)).sort((a,b)=>(D(b[0]).startsWith(dq)-D(a[0]).startsWith(dq))||b[1]-a[1]).slice(0,8);
+  if(!L.length)return hide();cur=el;box.innerHTML=L.map(([v])=>{const i=v.toLowerCase().indexOf(q);return`<button type="button" data-v="${esc(v)}">${i<0?esc(v):`${esc(v.slice(0,i))}<b>${esc(v.slice(i,i+q.length))}</b>${esc(v.slice(i+q.length))}`}</button>`}).join('');box.hidden=false;place();loop()};
+ const loop=()=>{if(box.hidden||!cur)return;place();requestAnimationFrame(loop)};
+ const place=()=>{if(!cur||box.hidden)return;const r=cur.getBoundingClientRect(),vv=window.visualViewport,top0=vv?vv.offsetTop:0;const row=cur.closest('label,.item,.row')||cur,rr=row.getBoundingClientRect();
+  box.style.left='16px';const h=box.offsetHeight||56;let y=rr.top-h-6;if(y<top0+4)y=rr.bottom+6;box.style.top=Math.round(y)+'px'};
+ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('input'))kindOfF(e.target)?show(e.target):0},true);
+ document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input')&&kindOfF(e.target))show(e.target)});
+ document.addEventListener('focusout',()=>setTimeout(()=>{if(!kindOfF(document.activeElement||document.body))hide()},150));
+ box.addEventListener('pointerdown',e=>e.preventDefault());
+ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;const el=cur;el.value=b.dataset.v;hap&&hap();el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));hide()});
+ addEventListener('scroll',place,true);if(window.visualViewport){visualViewport.addEventListener('resize',place);visualViewport.addEventListener('scroll',place)}}
 // ---- app layout (Nathan 2026-12-18): 추천 / 만들기 / 옷장 / 기록 / 마이. Settings live in 마이, closet is just the clothes ----
 (()=>{const mv=(e,to)=>{if(typeof e==='string')e=$(e);if(e&&to)to.appendChild(e);return e};
  const mh=$('mixHome');mh.insertAdjacentHTML('afterbegin','<h2>오늘 코디 섞기 <small>내 옷장에서 계절에 맞춰 골라 줘요</small></h2>');mv('mixBtn',mh).classList.add('mixbig');$('rouSec').before(mh);
