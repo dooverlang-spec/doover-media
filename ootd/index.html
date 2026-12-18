@@ -435,7 +435,7 @@ body.calm .pchint{display:none}body.calm .mkd summary small{display:none}
 body.calm .myt{text-transform:none;letter-spacing:0}body.calm .lab small{display:none}body.calm .vcard .s{display:none}
 
 /* kind picker */
-.kbhid{display:none!important}.kbtn{min-height:40px;padding:0 var(--sp1) 0 12px;border-radius:var(--r-btn);background:var(--field);color:var(--ink);font-weight:600;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.kbtn::after{content:"›";color:var(--sub);font-weight:400}.kbtn.ph{color:var(--sub);font-weight:500}
+.kbhid{display:none!important}.kbtn{min-height:40px;padding:0 var(--sp1) 0 12px;border-radius:var(--r-btn);background:var(--field);color:var(--ink);font-weight:600;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.kbtn::after{content:"›";color:var(--sub);font-weight:400}.kbtn.kph{color:var(--sub);font-weight:500}
 .item .kbtn{grid-area:k}.glist label .kbtn{width:auto;flex:1;justify-content:flex-end;background:transparent;padding:0}
 #kp{z-index:80}.kpsheet{height:82vh;display:flex;flex-direction:column}.kpsheet .srch{margin:0 0 var(--sp1)}
 .kpc{display:flex;gap:6px;overflow-x:auto;padding:2px 0 var(--sp1);scrollbar-width:none}.kpc::-webkit-scrollbar{display:none}.kpc button{flex:0 0 auto;min-height:40px;padding:0 var(--sp2);border-radius:20px;background:var(--field);color:var(--ink);font-weight:600}.kpc button.on{background:var(--ink);color:var(--bg)}
@@ -2567,9 +2567,9 @@ $('kpL').addEventListener('click',e=>{const h=e.target.closest('.kph');if(h){hap
  const k=e.target.closest('[data-k]');if(!k)return;hap();const v=k.dataset.k,cb=kpCb;kpCb=null;closeSheet($('kp'));if(cb)cb(v)});
 // every kind <select> becomes a button that opens the picker (item rows, new-item sheet, closet detail)
 function kbLabel(sel){return sel.value||'종류 고르기'}
-function kbEnhance(sel){if(sel.dataset.kb)return;sel.dataset.kb=1;const b=document.createElement('button');b.type='button';b.className='kbtn'+(sel.value?'':' ph');b.textContent=kbLabel(sel);sel.after(b);sel.classList.add('kbhid');
- b.onclick=()=>{hap();kpShow(sel.value,v=>{if(![...sel.options].some(o=>o.value===v||o.text===v)){const o=document.createElement('option');o.textContent=v;sel.appendChild(o)}sel.value=v;b.textContent=kbLabel(sel);b.classList.remove('ph');sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))})}}
-function kbScan(root){for(const sel of(root||document).querySelectorAll('select.ki,#ncK,select[data-f="kind"]'))kbEnhance(sel);for(const b of document.querySelectorAll('.kbtn')){const sel=b.previousElementSibling;if(sel&&sel.tagName==='SELECT'&&b.textContent!==kbLabel(sel)){b.textContent=kbLabel(sel);b.classList.toggle('ph',!sel.value)}}}
+function kbEnhance(sel){if(sel.dataset.kb)return;sel.dataset.kb=1;const b=document.createElement('button');b.type='button';b.className='kbtn'+(sel.value?'':' kph');b.textContent=kbLabel(sel);sel.after(b);sel.classList.add('kbhid');
+ b.onclick=()=>{hap();kpShow(sel.value,v=>{if(![...sel.options].some(o=>o.value===v||o.text===v)){const o=document.createElement('option');o.textContent=v;sel.appendChild(o)}sel.value=v;b.textContent=kbLabel(sel);b.classList.remove('kph');sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))})}}
+function kbScan(root){for(const sel of(root||document).querySelectorAll('select.ki,#ncK,select[data-f="kind"]'))kbEnhance(sel);for(const b of document.querySelectorAll('.kbtn')){const sel=b.previousElementSibling;if(sel&&sel.tagName==='SELECT'&&b.textContent!==kbLabel(sel)){b.textContent=kbLabel(sel);b.classList.toggle('kph',!sel.value)}}}
 new MutationObserver(()=>kbScan()).observe(document.querySelector('main'),{childList:true,subtree:true});new MutationObserver(()=>kbScan()).observe(document.body,{childList:true});kbScan();
 for(const id of['cDetB','rc'])if($(id))new MutationObserver(()=>kbScan($(id))).observe($(id),{childList:true,subtree:true});
 // ---- app layout (Nathan 2026-12-18): 추천 / 만들기 / 옷장 / 기록 / 마이. Settings live in 마이, closet is just the clothes ----
