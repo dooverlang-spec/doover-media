@@ -1,5 +1,5 @@
 // offline: the whole app (page, fonts, on-device AI models) works with no internet and no Claude after the first open
-const C='ootd-v57';
+const C='ootd-v58';
 const CORE=['./','index.html','shim.js','manifest.webmanifest','mp/mp4-muxer.js','icon-180.png','icon-192.png','icon-512.png'];
 // big model files: fetched in the background after install so the first offline use already has them
 const WARM=['mp/vision_bundle.mjs','mp/vision_wasm_internal.js','mp/vision_wasm_internal.wasm','mp/face_model.wasm','mp/pose_model.wasm','mp/seg_model.wasm','mp/embed_model.wasm','mp/places.json','fonts/corm-i.wasm','fonts/corm-b.wasm','fonts/pt-4.woff2','fonts/pt-6.woff2','fonts/pt-7.woff2','fonts/plex-5.wasm','fonts/plex-7.wasm','fonts/hahmlet-7.wasm'];
