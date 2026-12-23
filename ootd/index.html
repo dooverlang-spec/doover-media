@@ -542,6 +542,7 @@ body[data-tab="closet"] .cats{padding-top:var(--sp1)}
 /* brand / store suggestions above the field (Nathan 2026-12-18) */
 #sug{position:fixed;z-index:200;display:flex;gap:var(--sp1);overflow-x:auto;padding:var(--sp1);background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:0 4px 16px rgba(0,0,0,.12);scrollbar-width:none;max-width:calc(100vw - 2*var(--sp2))}
 #sug::-webkit-scrollbar{display:none}
+#sug[hidden]{display:none}
 #sug button{flex:none;min-height:40px;padding:0 var(--sp2);border-radius:var(--r-chip);background:var(--field,var(--tint-bg));color:var(--ink);font-weight:600;white-space:nowrap}
 #sug button b{color:var(--acc);font-weight:700}
 </style>
