@@ -548,6 +548,7 @@ body[data-tab="closet"] .cats{padding-top:var(--sp1)}
 #sug[hidden]{display:none}
 #sug button{flex:none;min-height:40px;padding:0 var(--sp2);border-radius:var(--r-chip);background:var(--field,var(--tint-bg));color:var(--ink);font-weight:600;white-space:nowrap}
 #sug button b{color:var(--acc);font-weight:700}
+.kpgen{margin:0 0 var(--sp1)}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="OOTD"><meta name="theme-color" content="#ff5a1f"></head>
 <body>
@@ -759,13 +760,13 @@ body[data-tab="closet"] .cats{padding-top:var(--sp1)}
 <h3 class="myt">옷 값어치</h3><div id="myVal"></div>
 <h3 class="myt">캡션 · 통화</h3><div class="mycard" id="myCap"></div>
 <h3 class="myt">위시리스트</h3><div class="mycard" id="myWish"></div>
-<h3 class="myt">화면</h3><div class="mycard"><div class="lab">글자 크기 <small>폰 설정을 따르되 너무 크거나 작아지지 않게 맞춰요</small></div><div class="myfs" id="myFs"><button data-v="sys">폰 설정</button><button data-v="0.9">아주 작게</button><button data-v="0.95">작게</button><button data-v="1">보통</button><button data-v="1.1">크게</button><button data-v="1.2">아주 크게</button></div><div class="lab">글씨체</div><div class="myfs" id="myTh"><button data-v="a">프리텐다드</button><button data-v="b">IBM 플렉스</button><button data-v="c">함렛 제목</button></div></div>
+<h3 class="myt">화면</h3><div class="mycard"><div class="lab">글자 크기 <small>폰 설정을 따르되 너무 크거나 작아지지 않게 맞춰요</small></div><div class="myfs" id="myFs"><button data-v="sys">폰 설정</button><button data-v="0.9">아주 작게</button><button data-v="0.95">작게</button><button data-v="1">보통</button><button data-v="1.1">크게</button><button data-v="1.2">아주 크게</button></div><div class="lab">옷 종류 성별</div><div class="myfs" id="myGen"><button data-v="m">남성</button><button data-v="w">여성</button><button data-v="all">전체</button></div><div class="lab">글씨체</div><div class="myfs" id="myTh"><button data-v="a">프리텐다드</button><button data-v="b">IBM 플렉스</button><button data-v="c">함렛 제목</button></div></div>
 <h3 class="myt">데이터</h3><div class="mycard" id="myData"></div>
 </section>
 <div id="pcSh" class="sheetbg" hidden role="dialog" aria-modal="true"><div class="sheet"><div class="grab"></div><button id="pcX" class="x" aria-label="닫기">✕</button><h2 style="margin:4px 0 8px">사진 여러 장 <small id="pcK"></small></h2><div id="pcS" class="pcs"></div><div class="pcwhat" id="pcWhat"></div><div id="pcEdit"><div class="pcrow"><button id="pcPrev" aria-label="앞 장면">‹ 앞 장면</button><button id="pcNext" aria-label="뒤 장면">뒤 장면 ›</button><button id="pcZo" aria-label="멀리">−</button><button id="pcZi" aria-label="가까이">+</button></div><div class="pcrow"><button id="pcDeco" class="pcdeco">스티커 · 모자이크</button><button id="pcOff" class="pcoff">이 장 빼기</button></div></div><div class="lab" style="display:flex;align-items:center"><span id="pcGn" style="flex:1">후보</span><small>누르면 넣고 빼요 · 누른 순서대로 올라가요</small></div><div class="pcgrid" id="pcG"></div><button id="pcRe" style="width:100%;margin-top:8px">추천대로 다시 고르기</button><div class="lab">처음에 골라 둘 장 수 <small>인기 OOTD 캐러셀은 8~10장</small></div><div class="seg" id="pcNs"><button data-v="6">6장</button><button data-v="8">8장</button><button data-v="10" class="on">10장</button></div><div class="lab">사진 비율</div><div class="seg" id="pcR"><button data-v="45" class="on">4:5 (기본)</button><button data-v="34">3:4 (크게)</button></div><div class="lab">글자 <small>아이템 이름·가격을 밑에 작게</small></div><div class="seg" id="pcTx"><button data-v="small" class="on">작게 넣기</button><button data-v="none">사진만</button></div><div class="lab">글씨체 <small>표지 총액·아이템 글자에 들어가요</small></div><div class="fpick" id="pcFont"></div><label class="ck"><input type="checkbox" id="pcSumC">마지막 장에 아이템·가격 정리 카드</label><button class="main" id="pcSave" style="margin-top:14px" disabled>사진 저장 · 캡션 복사</button><p class="note" id="pcMsg"></p></div></div>
 <div id="kp" class="sheetbg" hidden role="dialog" aria-modal="true" aria-label="종류 고르기"><div class="sheet kpsheet"><div class="grab"></div><button id="kpX" class="x" aria-label="닫기">✕</button><h2 style="margin:4px 0 8px">종류 고르기</h2>
 <div class="srch"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><input id="kpQ" type="search" placeholder="찾기 (예: 자켓, 니트)" aria-label="종류 찾기"></div>
-<div class="kpc" id="kpC"></div><div id="kpL" class="kpl"></div></div></div>
+<div class="seg kpgen" id="kpGen"><button data-v="m">남성</button><button data-v="w">여성</button><button data-v="all">전체</button></div><div class="kpc" id="kpC"></div><div id="kpL" class="kpl"></div></div></div>
 <div id="deco" hidden role="dialog" aria-modal="true" aria-label="스티커 모자이크"><div class="dtop"><button id="dX">취소</button><b>꾸미기</b><button id="dOk" class="dok">완료</button></div>
 <div class="dwrap"><canvas id="dCv"></canvas></div>
 <div class="dtools"><div class="seg" id="dMode"><button data-v="mos" class="on">모자이크</button><button data-v="stk">스티커</button></div>
@@ -861,18 +862,18 @@ const CURS=[['₩','₩ 원'],['¥','¥ 엔'],['$','$'],['€','€']];
 const RATE={'¥':1,'₩':.11,'$':150,'€':160};// rough, for sorting only
 const KGROUPS=[['모자','hat',['캡','스냅백','캠프캡','비니','버킷햇','베레모','페도라','모자']],
  ['아우터','outer',['패딩','숏패딩','롱패딩','경량패딩','패딩베스트','코트','싱글코트','더블코트','롱코트','트렌치코트','더플코트','발마칸코트','무스탕','블루종','항공점퍼','코치자켓','바시티자켓','자켓','레더자켓','라이더자켓','데님자켓','워크자켓','초어자켓','필드자켓','헌팅자켓','퀼팅자켓','셔켓','트랙자켓','바람막이','아노락','마운틴파카','블레이저','수트자켓','가디건','플리스','후드집업','베스트','아우터']],
- ['상의','top',['티셔츠','반팔티','긴팔티','민소매','크롭티','셔츠','옥스포드셔츠','데님셔츠','체크셔츠','스트라이프셔츠','린넨셔츠','하와이안셔츠','폴로','럭비셔츠','니트','크루넥니트','브이넥니트','케이블니트','니트베스트','터틀넥','맨투맨','후드','반집업','헨리넥','블라우스','상의']],
- ['하의','bottom',['청바지','슬랙스','치노','카고팬츠','조거','트랙팬츠','스웨트팬츠','코듀로이팬츠','퍼티그팬츠','페인터팬츠','반바지','와이드팬츠','레깅스','바지','스커트','미니스커트','롱스커트']],
- ['신발','shoes',['스니커즈','러닝화','하이탑','캔버스화','부츠','첼시부츠','워커','로퍼','구두','보트슈즈','뮬','클로그','샌들','슬리퍼','신발']],
+ ['상의','top',['티셔츠','반팔티','긴팔티','민소매','크롭티','셔츠','옥스포드셔츠','데님셔츠','체크셔츠','스트라이프셔츠','린넨셔츠','하와이안셔츠','폴로','럭비셔츠','니트','크루넥니트','브이넥니트','케이블니트','니트베스트','터틀넥','맨투맨','후드','반집업','헨리넥','블라우스','캐미솔','뷔스티에','원피스','미니원피스','롱원피스','셔츠원피스','니트원피스','점프수트','상의']],
+ ['하의','bottom',['청바지','슬랙스','치노','카고팬츠','조거','트랙팬츠','스웨트팬츠','코듀로이팬츠','퍼티그팬츠','페인터팬츠','반바지','와이드팬츠','레깅스','바지','스커트','미니스커트','미디스커트','롱스커트','플리츠스커트','데님스커트']],
+ ['신발','shoes',['스니커즈','러닝화','하이탑','캔버스화','부츠','첼시부츠','워커','로퍼','구두','보트슈즈','뮬','클로그','샌들','슬리퍼','힐','펌프스','플랫슈즈','메리제인','슬링백힐','앵클부츠','신발']],
  ['가방','bag',['백팩','토트백','크로스백','숄더백','메신저백','슬링백','웨이스트백','에코백','클러치','가방']],
- ['소품','etc',['머플러','장갑','벨트','넥타이','안경','선글라스','시계','목걸이','반지','팔찌','귀걸이','양말','기타']]];
+ ['소품','etc',['머플러','장갑','벨트','넥타이','안경','선글라스','시계','목걸이','반지','팔찌','귀걸이','양말','헤어핀','스타킹','기타']]];
 const KMID={hat:[['캡',['캡','스냅백','캠프캡']],['비니',['비니']],['햇',['버킷햇','베레모','페도라']],['그 외',['모자']]],
  outer:[['패딩',['패딩','숏패딩','롱패딩','경량패딩','패딩베스트']],['코트',['코트','싱글코트','더블코트','롱코트','트렌치코트','더플코트','발마칸코트','무스탕']],['점퍼·블루종',['블루종','항공점퍼','코치자켓','바시티자켓','트랙자켓']],['자켓',['자켓','레더자켓','라이더자켓','데님자켓','워크자켓','초어자켓','필드자켓','헌팅자켓','퀼팅자켓','셔켓']],['블레이저·수트',['블레이저','수트자켓']],['아웃도어',['바람막이','아노락','마운틴파카','플리스']],['가디건·집업',['가디건','후드집업','베스트']],['그 외',['아우터']]],
- top:[['티셔츠',['티셔츠','반팔티','긴팔티','민소매','크롭티','헨리넥']],['셔츠',['셔츠','옥스포드셔츠','데님셔츠','체크셔츠','스트라이프셔츠','린넨셔츠','하와이안셔츠']],['카라티',['폴로','럭비셔츠']],['니트',['니트','크루넥니트','브이넥니트','케이블니트','니트베스트','터틀넥']],['맨투맨·후드',['맨투맨','후드','반집업']],['그 외',['블라우스','상의']]],
- bottom:[['청바지',['청바지']],['팬츠',['슬랙스','치노','와이드팬츠','코듀로이팬츠','바지']],['워크·밀리터리',['카고팬츠','퍼티그팬츠','페인터팬츠']],['트레이닝',['조거','트랙팬츠','스웨트팬츠','레깅스']],['반바지',['반바지']],['스커트',['스커트','미니스커트','롱스커트']]],
- shoes:[['운동화',['스니커즈','러닝화','하이탑','캔버스화']],['부츠',['부츠','첼시부츠','워커']],['구두·로퍼',['로퍼','구두','보트슈즈']],['샌들·슬리퍼',['샌들','슬리퍼','뮬','클로그']],['그 외',['신발']]],
+ top:[['티셔츠',['티셔츠','반팔티','긴팔티','민소매','크롭티','헨리넥']],['셔츠',['셔츠','옥스포드셔츠','데님셔츠','체크셔츠','스트라이프셔츠','린넨셔츠','하와이안셔츠']],['카라티',['폴로','럭비셔츠']],['니트',['니트','크루넥니트','브이넥니트','케이블니트','니트베스트','터틀넥']],['맨투맨·후드',['맨투맨','후드','반집업']],['블라우스',['블라우스','캐미솔','뷔스티에']],['원피스',['원피스','미니원피스','롱원피스','셔츠원피스','니트원피스','점프수트']],['그 외',['상의']]],
+ bottom:[['청바지',['청바지']],['팬츠',['슬랙스','치노','와이드팬츠','코듀로이팬츠','바지']],['워크·밀리터리',['카고팬츠','퍼티그팬츠','페인터팬츠']],['트레이닝',['조거','트랙팬츠','스웨트팬츠','레깅스']],['반바지',['반바지']],['스커트',['스커트','미니스커트','미디스커트','롱스커트','플리츠스커트','데님스커트']]],
+ shoes:[['운동화',['스니커즈','러닝화','하이탑','캔버스화']],['부츠',['부츠','첼시부츠','워커','앵클부츠']],['구두·로퍼',['로퍼','구두','보트슈즈']],['샌들·슬리퍼',['샌들','슬리퍼','뮬','클로그']],['힐·플랫',['힐','펌프스','플랫슈즈','메리제인','슬링백힐']],['그 외',['신발']]],
  bag:[['백팩',['백팩']],['크로스·슬링',['크로스백','메신저백','슬링백','웨이스트백']],['토트·숄더',['토트백','숄더백','에코백']],['기타 가방',['클러치','가방']]],
- etc:[['패션소품',['머플러','장갑','벨트','넥타이','양말']],['안경',['안경','선글라스']],['액세서리',['목걸이','반지','팔찌','귀걸이','시계']],['기타 소품',['기타']]]};
+ etc:[['패션소품',['머플러','장갑','벨트','넥타이','양말']],['안경',['안경','선글라스']],['액세서리',['목걸이','반지','팔찌','귀걸이','시계']],['헤어·레그',['헤어핀','스타킹']],['기타 소품',['기타']]]};
 const KOPTS=KGROUPS.flatMap(g=>g[2]),KCAT=Object.assign({'맨투맨·후드':'top'},...KGROUPS.map(([,c,L])=>Object.fromEntries(L.map(k=>[k,c])))),CAT2K={hat:'모자',outer:'아우터',top:'상의',bottom:'바지',shoes:'신발',bag:'가방'};
 const KOLD={'스웨트':'맨투맨','후디':'후드','맨투맨·후드':'맨투맨','데님':'청바지','카고':'카고팬츠','쇼츠':'반바지','와이드':'와이드팬츠','볼캡':'캡','더비':'구두','토트':'토트백','트렌치':'트렌치코트'};
 const kPart=k=>({hat:'hat',outer:'upper',top:'upper',bottom:'lower',shoes:'shoes'})[KCAT[k]];
@@ -1842,7 +1843,7 @@ function fillCF(){const cur={m:$('mF').value};const uniq=f=>[...new Set(closet.m
 $('kChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('m'in b.dataset){cm=cf!=='all'&&cm!==b.dataset.m?b.dataset.m:'';ck=''}else{ck=ck===b.dataset.k?'':b.dataset.k;cm=''}renderCloset()});
 $('kChips2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ck=ck===b.dataset.k?'':b.dataset.k;renderCloset()});
 document.addEventListener('click',async e=>{const b=e.target.closest('.spec button[data-sk]');if(!b)return;hap();const on=!b.classList.contains('on');for(const x of b.parentNode.children)x.classList.remove('on');if(on)b.classList.add('on');const id=b.closest('.spec').dataset.sid;if(!id||!db)return;const c=closet.find(x=>x.id===id);if(!c)return;const{id:_,...rest}=c;try{await db.collection('closet').doc(id).set({...rest,[b.dataset.sk]:on?b.dataset.sv:'',updated:Date.now()})}catch(err){toast('저장에 실패했어요')}});
-function midsOf(cf){return cf==='etc'?[...(KMID.bag||[]),...(KMID.etc||[])]:(KMID[cf]||[])}
+function midsOf(cf){const M=cf==='etc'?[...(KMID.bag||[]),...(KMID.etc||[])]:(KMID[cf]||[]);if(typeof genMids!=='function')return M;return genMids(M,k=>closet.some(c=>kindSub(c)===k))}
 function kindOk(c,fk){if(fk)return kindSub(c)===fk;if(cm&&cf!=='all'){const m=midsOf(cf).find(x=>x[0]===cm);return !!m&&m[1].includes(kindSub(c))}return true}
 function kindSub(c){return kindFor(c)||kindOf(c)}
 $('colChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ccol=ccol===b.dataset.c?'':b.dataset.c;renderCloset()});
@@ -2581,7 +2582,10 @@ setTimeout(()=>{const m=$('logMsg');if(m&&m.querySelector('.spin')){m.innerHTML=
 
 // ---- kind picker (Nathan 2026-12-18): big category tabs → tap a group (e.g. 자켓) to open its kinds right under it; replaces long native lists everywhere ----
 let kpCb=null,kpCat='outer',kpOpenM='',kpCur='';
-const kpMids=c=>(KMID[c]||[]);
+// gender (Nathan 2026-12-19 "성별 선택하게 하고 뜨는 거 다르게"): st.gen 'm' hides women-only kinds, 'w' hides men-only and puts women's groups first, 'all' shows everything
+var KW=new Set(['블라우스','캐미솔','뷔스티에','원피스','미니원피스','롱원피스','셔츠원피스','니트원피스','점프수트','스커트','미니스커트','미디스커트','롱스커트','플리츠스커트','데님스커트','힐','펌프스','플랫슈즈','메리제인','슬링백힐','헤어핀','스타킹','클러치']);var KMEN=new Set(['넥타이','수트자켓']);
+function genMids(mids,keep){const g=st.gen||'all';if(g==='all')return mids;const hide=g==='m'?KW:KMEN;let out=mids.map(([m,L])=>[m,L.filter(k=>!hide.has(k)||(keep&&keep(k)))]).filter(([,L])=>L.length);if(g==='w'){const wq=L=>L.some(k=>KW.has(k))?0:1;out=out.map((x,i)=>[x,i]).sort((a,b)=>wq(a[0][1])-wq(b[0][1])||a[1]-b[1]).map(x=>x[0])}return out}
+const kpMids=c=>genMids(KMID[c]||[],k=>k===kpCur||KOLD[kpCur]===k);
 function kpShow(cur,cb){kpCb=cb;kpCur=cur||'';const c=KCAT[kpCur]||KCAT[KOLD[kpCur]]||kpCat;kpCat=c;const k2=KOPTS.includes(kpCur)?kpCur:KOLD[kpCur]||'';kpOpenM=k2?((kpMids(c).find(m=>m[1].includes(k2))||[''])[0]):'';$('kpQ').value='';kpDraw();openSheet($('kp'));setTimeout(()=>{const o=$('kpL').querySelector('.kpg.open');if(o)o.scrollIntoView({block:'nearest'})},60)}
 function kpChip(k,lab){const on=k===kpCur||KOLD[kpCur]===k;return`<button data-k="${esc(k)}" class="kpk${on?' on':''}">${esc(lab||k)}</button>`}
 function kpDraw(){const q=$('kpQ').value.trim();$('kpC').hidden=!!q;
@@ -2617,6 +2621,9 @@ for(const id of['cDetB','rc'])if($(id))new MutationObserver(()=>kbScan($(id))).o
  box.addEventListener('pointerdown',e=>e.preventDefault());
  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;const el=cur;el.value=b.dataset.v;hap&&hap();el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));hide()});
  addEventListener('scroll',place,true);if(window.visualViewport){visualViewport.addEventListener('resize',place);visualViewport.addEventListener('scroll',place)}}
+{const paint=()=>{const g=st.gen||'all';for(const id of['myGen','kpGen'])for(const b of $(id).children)b.classList.toggle('on',b.dataset.v===g)};
+ const set=e=>{const b=e.target.closest('button[data-v]');if(!b)return;hap();st.gen=b.dataset.v;save();paint();if(!$('kp').hidden){const M=kpMids(kpCat);if(!M.some(m=>m[0]===kpOpenM))kpOpenM='';kpDraw()}try{renderCloset()}catch(_){}};
+ $('myGen').addEventListener('click',set);$('kpGen').addEventListener('click',set);paint()}
 // ---- app layout (Nathan 2026-12-18): 추천 / 만들기 / 옷장 / 기록 / 마이. Settings live in 마이, closet is just the clothes ----
 (()=>{const mv=(e,to)=>{if(typeof e==='string')e=$(e);if(e&&to)to.appendChild(e);return e};
  const mh=$('mixHome');mh.insertAdjacentHTML('afterbegin','<h2>오늘 코디 섞기 <small>내 옷장에서 계절에 맞춰 골라 줘요</small></h2>');mv('mixBtn',mh).classList.add('mixbig');$('rouSec').before(mh);
