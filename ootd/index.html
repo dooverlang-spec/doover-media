@@ -542,6 +542,7 @@ body[data-tab="closet"] .cats{padding-top:var(--sp1)}
 /* brand / store suggestions above the field (Nathan 2026-12-18) */
 #sug{position:fixed;z-index:200;display:flex;gap:var(--sp1);overflow-x:auto;padding:var(--sp1);background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:0 4px 16px rgba(0,0,0,.12);scrollbar-width:none;max-width:calc(100vw - 2*var(--sp2))}
 #sug::-webkit-scrollbar{display:none}
+#sug[hidden]{display:none}
 #sug button{flex:none;min-height:40px;padding:0 var(--sp2);border-radius:var(--r-chip);background:var(--field,var(--tint-bg));color:var(--ink);font-weight:600;white-space:nowrap}
 #sug button b{color:var(--acc);font-weight:700}
 </style>
@@ -2605,7 +2606,7 @@ for(const id of['cDetB','rc'])if($(id))new MutationObserver(()=>kbScan($(id))).o
   const D=x=>x.toLowerCase().normalize('NFD').replace(/[ㄱ-ㅎ]/g,c=>{const i='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'.indexOf(c);return i<0?c:String.fromCharCode(0x1100+i)}),dq=D(q);const L=pool(k).filter(([v])=>v.toLowerCase()!==q&&D(v).includes(dq)).sort((a,b)=>(D(b[0]).startsWith(dq)-D(a[0]).startsWith(dq))||b[1]-a[1]).slice(0,8);
   if(!L.length)return hide();cur=el;box.innerHTML=L.map(([v])=>{const i=v.toLowerCase().indexOf(q);return`<button type="button" data-v="${esc(v)}">${i<0?esc(v):`${esc(v.slice(0,i))}<b>${esc(v.slice(i,i+q.length))}</b>${esc(v.slice(i+q.length))}`}</button>`}).join('');box.hidden=false;place();loop()};
  const loop=()=>{if(box.hidden||!cur)return;place();requestAnimationFrame(loop)};
- const place=()=>{if(!cur||box.hidden)return;const r=cur.getBoundingClientRect(),vv=window.visualViewport,top0=vv?vv.offsetTop:0;const row=cur.closest('label,.item,.row')||cur,rr=row.getBoundingClientRect();
+ const place=()=>{if(!cur||box.hidden)return;if(!cur.isConnected||!cur.offsetParent||document.activeElement!==cur||cur.closest('[hidden]'))return hide();const r=cur.getBoundingClientRect(),vv=window.visualViewport,top0=vv?vv.offsetTop:0;const row=cur.closest('label,.item,.row')||cur,rr=row.getBoundingClientRect();
   box.style.left='16px';const h=box.offsetHeight||56;let y=rr.top-h-6;if(y<top0+4)y=rr.bottom+6;box.style.top=Math.round(y)+'px'};
  document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('input'))kindOfF(e.target)?show(e.target):0},true);
  document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input')&&kindOfF(e.target))show(e.target)});
